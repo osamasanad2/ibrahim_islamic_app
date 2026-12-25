@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'audio_handler.dart';
 
 class AudioService {
+  QuranAudioHandler? get _activeHandler => _handler ?? QuranAudioHandler.instance;
+
   AudioPlayer get _player {
-    if (_handler != null) return _handler!.player;
+    final handler = _activeHandler;
+    if (handler != null) return handler.player;
     return _fallbackPlayer;
   }
 
@@ -18,41 +22,23 @@ class AudioService {
   ProcessingState get processingState => _player.processingState;
   Stream<ProcessingState> get processingStateStream => _player.processingStateStream;
 
-  bool get useHandler => _handler != null;
+  bool get useHandler => _activeHandler != null;
 
   AudioService() {
     _handler = QuranAudioHandler.instance;
   }
 
-  QuranAudioHandler? get _activeHandler => _handler ?? QuranAudioHandler.instance;
-
   Future<void> play(String url, {int? surahNumber, String? surahName, String? reciterName, String? reciterCode}) async {
     final isLocalFile = url.startsWith('file://');
     final localPath = isLocalFile ? Uri.parse(url).toFilePath() : null;
-
-    final handler = _activeHandler;
-    if (handler != null && surahNumber != null && !isLocalFile) {
-      try {
-        await handler.customAction('playSurah', {
-          'number': surahNumber,
-          'url': url,
-          'name': surahName ?? '',
-          'reciter': reciterName ?? '',
-          'reciterCode': reciterCode ?? 'afs',
-        });
-        return;
-      } catch (_) {
-        // Fallback to direct player below
-      }
-    }
 
     await _player.stop();
     if (localPath != null) {
       await _player.setFilePath(localPath);
     } else {
-      await _player.setUrl(url);
+      await _player.setUrl(url).timeout(const Duration(seconds: 20));
     }
-    await _player.play();
+    unawaited(_player.play());
   }
 
   Future<void> pause() async => _player.pause();
