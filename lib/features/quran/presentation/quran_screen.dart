@@ -51,10 +51,10 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     final surahsAsync = ref.watch(surahListProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.navy,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('القرآن الكريم'),
-        backgroundColor: AppColors.navy,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
           IconButton(
@@ -91,7 +91,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.navyLight,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                   border: Border.all(
                     color: AppColors.gold.withValues(alpha: 0.55),
@@ -198,7 +198,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16),
           prefixIcon: const Icon(Icons.search, color: AppColors.gold),
           filled: true,
-          fillColor: AppColors.navyLight,
+          fillColor: Theme.of(context).cardColor,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
             borderSide: BorderSide.none,
@@ -236,7 +236,7 @@ class _SurahTile extends StatelessWidget {
           vertical: AppDimensions.md,
         ),
         decoration: BoxDecoration(
-          color: AppColors.navyLight,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
           border: Border.all(color: AppColors.goldMuted),
         ),

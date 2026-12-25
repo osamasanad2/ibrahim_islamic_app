@@ -75,10 +75,10 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
   Widget build(BuildContext context) {
     if (!_loaded) {
       return Scaffold(
-        backgroundColor: AppColors.navy,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: const Text('المكتبة الإسلامية'),
-          backgroundColor: AppColors.navy,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
         ),
         body: const Center(child: CircularProgressIndicator(color: AppColors.gold)),
@@ -86,10 +86,10 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.navy,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('المكتبة الإسلامية'),
-        backgroundColor: AppColors.navy,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
       ),
       body: CustomScrollView(
@@ -108,14 +108,14 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                       hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16),
                       prefixIcon: const Icon(Icons.search, color: AppColors.gold),
                       filled: true,
-                      fillColor: AppColors.navyLight,
+                      fillColor: Theme.of(context).cardColor,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                         borderSide: BorderSide.none,
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                        borderSide: const BorderSide(color: AppColors.goldMuted),
+                        borderSide: BorderSide(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                       ),
                     ),
                   ),
@@ -136,9 +136,9 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                             margin: const EdgeInsets.only(left: AppDimensions.sm),
                             padding: const EdgeInsets.symmetric(horizontal: AppDimensions.md, vertical: AppDimensions.sm),
                             decoration: BoxDecoration(
-                              color: selected ? AppColors.gold : AppColors.navyLight,
+                              color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).cardColor,
                               borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-                              border: Border.all(color: selected ? AppColors.gold : AppColors.goldMuted),
+                              border: Border.all(color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                             ),
                             child: Text(
                               _categories[i],
@@ -165,9 +165,9 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.navyLight,
+                        color: Theme.of(context).cardColor,
                         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                        border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+                        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6)),
                       ),
                       child: const Row(
                         children: [
@@ -367,9 +367,9 @@ class _BookCardState extends State<_BookCard> {
         margin: const EdgeInsets.only(bottom: AppDimensions.sm),
         padding: const EdgeInsets.all(AppDimensions.md),
         decoration: BoxDecoration(
-          color: AppColors.navyLight,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-          border: Border.all(color: AppColors.goldMuted),
+          border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,8 +588,8 @@ class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
         minChildSize: 0.5,
         maxChildSize: 0.92,
         builder: (context, controller) => Container(
-          decoration: const BoxDecoration(
-            color: AppColors.navy,
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
@@ -645,7 +645,7 @@ class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.navyLight,
+                        color: Theme.of(context).cardColor,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isDone
