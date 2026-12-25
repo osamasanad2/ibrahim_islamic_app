@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -184,8 +185,24 @@ class AyahTafsirSheet extends StatefulWidget {
 
 class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   static final Map<String, String> _cache = {};
+  static final Map<String, Map<String, dynamic>> _surahSeriesCache = {};
   static Map<String, String>? _muyassarMap;
   static List<dynamic>? _asbabData;
+
+  static const List<Map<String, String>> _ayahReciters = [
+    {'id': 'ar.shaatree', 'name': 'أبو بكر الشاطري'},
+    {'id': 'ar.husary', 'name': 'محمود الحصري'},
+    {'id': 'ar.minshawi', 'name': 'المنشاوي'},
+    {'id': 'ar.mahermuaiqly', 'name': 'ماهر المعيقلي'},
+    {'id': 'ar.alafasy', 'name': 'مشاري العفاسي'},
+    {'id': 'ar.abdulbasitmurattal', 'name': 'عبد الباسط'},
+    {'id': 'ar.abdurrahmaansudais', 'name': 'عبد الرحمن السديس'},
+    {'id': 'ar.saoodshuraym', 'name': 'سعود الشريم'},
+    {'id': 'ar.ahmedajamy', 'name': 'أحمد العجمي'},
+    {'id': 'ar.hudhaify', 'name': 'علي الحذيفي'},
+    {'id': 'ar.muhammadayyoub', 'name': 'محمد أيوب'},
+    {'id': 'ar.muhammadjibreel', 'name': 'محمد جبريل'},
+  ];
 
   final LocalStorage _storage = LocalStorage();
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -199,19 +216,37 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   int _selectedSourceIndex = 0;
   bool _showBooksList = false;
   bool _loadingContent = true;
+  bool _contentLoadFailed = false;
   String _contentText = '';
   double _fontSize = 18.0;
   bool _isPlayingAudio = false;
   bool _isContinuousMode = false;
   bool _isLoadingAudio = false;
   bool _isBookmarked = false;
+  String _selectedReciterId = 'ar.shaatree';
+  int? _rangeStartAyah;
+  int? _rangeEndAyah;
+  int? _rangeSurah;
   final Map<String, bool> _downloadedTafsirs = {};
   final Map<String, double> _downloadProgress = {};
+
+  bool get _isRangeLoopActive =>
+      _rangeStartAyah != null && _rangeEndAyah != null && _rangeSurah != null;
+
+  String get _selectedReciterName => _ayahReciters.firstWhere(
+        (r) => r['id'] == _selectedReciterId,
+        orElse: () => _ayahReciters.first,
+      )['name']!;
 
   @override
   void initState() {
     super.initState();
     _currentAyahId = widget.initialAyahId;
+    final savedReciter = _storage.getString('ayah_sheet_reciter_id');
+    if (savedReciter.isNotEmpty &&
+        _ayahReciters.any((r) => r['id'] == savedReciter)) {
+      _selectedReciterId = savedReciter;
+    }
     _playerStateSub = _audioPlayer.playerStateStream.listen((state) {
       if (!mounted) return;
       final playing = state.playing &&
@@ -379,12 +414,14 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       setState(() {
         _contentText = _cache[cacheKey]!;
         _loadingContent = false;
+        _contentLoadFailed = false;
       });
       return;
     }
 
     setState(() {
       _loadingContent = true;
+      _contentLoadFailed = false;
       _contentText = '';
     });
 
@@ -397,6 +434,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
         setState(() {
           _contentText = text;
           _loadingContent = false;
+          _contentLoadFailed = false;
         });
         return;
       } catch (_) {}
@@ -414,11 +452,12 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       setState(() {
         _contentText = offlineText;
         _loadingContent = false;
+        _contentLoadFailed = false;
       });
       return;
     }
 
-    // Check persistent disk cache for other tafsirs & AI analyses
+    // Check persistent disk cache for other tafsirs & sciences
     final diskCached = await _readDiskTafsirCache(cacheKey);
     if (diskCached != null) {
       if (!mounted) return;
@@ -426,48 +465,61 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       setState(() {
         _contentText = diskCached;
         _loadingContent = false;
+        _contentLoadFailed = false;
       });
       return;
     }
 
     String result = '';
+    bool failed = false;
     try {
-      switch (source.type) {
-        case _StudyTabType.apiTafsir:
-          if (source.quranComTafsirId != null) {
-            result = await _fetchQuranComTafsir(
-              source.quranComTafsirId!,
-              ayah.surah,
+      if (OfflineTafsirManager.downloadableSurahSeries.containsKey(source.id)) {
+        result = await _fetchSurahSeriesFromCdn(
+          source.id,
+          ayah.surah,
+          ayah.number,
+        );
+      } else {
+        switch (source.type) {
+          case _StudyTabType.apiTafsir:
+            if (source.quranComTafsirId != null) {
+              result = await _fetchQuranComTafsir(
+                source.quranComTafsirId!,
+                ayah.surah,
+                ayah.number,
+              );
+            } else {
+              result = await _fetchAlQuranCloudTafsir(
+                source.id,
+                ayah.surah,
+                ayah.number,
+              );
+            }
+            break;
+          case _StudyTabType.asbab:
+            result = await _loadAsbabAlNuzul(ayah.surah, ayah.number, ayah.text);
+            break;
+          case _StudyTabType.aiAnalysis:
+            result = await _fetchAiAnalysis(
+              source.aiPromptTemplate!,
+              _surahName,
               ayah.number,
+              ayah.text,
             );
-          } else {
-            result = await _fetchAlQuranCloudTafsir(
-              source.id,
-              ayah.surah,
-              ayah.number,
-            );
-          }
-          break;
-        case _StudyTabType.asbab:
-          result = await _loadAsbabAlNuzul(ayah.surah, ayah.number, ayah.text);
-          break;
-        case _StudyTabType.aiAnalysis:
-          result = await _fetchAiAnalysis(
-            source.aiPromptTemplate!,
-            _surahName,
-            ayah.number,
-            ayah.text,
-          );
-          break;
+            break;
+        }
       }
-    } catch (e) {
-      result = 'تعذر تحميل المحتوى حالياً. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.';
+    } catch (_) {
+      failed = true;
+      result = OfflineTafsirManager.instance.isDownloadable(source.id)
+          ? 'تعذر تحميل ${source.title} حالياً لعدم توفر اتصال بالإنترنت. يمكنك تحميله للعمل بدون نت.'
+          : 'تعذر تحميل المحتوى حالياً. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.';
     }
 
     if (!mounted) return;
-    final isCacheable = result.isNotEmpty &&
+    final isCacheable = !failed &&
+        result.isNotEmpty &&
         !result.startsWith('تعذر') &&
-        !result.startsWith('لعرض الإعراب') &&
         !result.startsWith('لا يتوفر');
     if (isCacheable) {
       _cache[cacheKey] = result;
@@ -476,7 +528,45 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     setState(() {
       _contentText = result;
       _loadingContent = false;
+      _contentLoadFailed = failed;
     });
+  }
+
+  Future<String> _fetchSurahSeriesFromCdn(
+    String sourceId,
+    int surah,
+    int ayah,
+  ) async {
+    final seriesPath = OfflineTafsirManager.downloadableSurahSeries[sourceId];
+    if (seriesPath == null) {
+      return 'لا يتوفر نص لهذا المصدر لهذه الآية حالياً.';
+    }
+    final surahKey = '${sourceId}_$surah';
+    Map<String, dynamic>? surahData = _surahSeriesCache[surahKey];
+    if (surahData == null) {
+      final paddedSurah = surah.toString().padLeft(3, '0');
+      final uri = Uri.parse(
+        'https://cdn.jsdelivr.net/gh/meibassam/Quran-Data-JSON@main/$seriesPath/$paddedSurah.json',
+      );
+      final res = await http.get(uri).timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) {
+        throw Exception('HTTP ${res.statusCode}');
+      }
+      final decoded = jsonDecode(res.body);
+      if (decoded is Map<String, dynamic>) {
+        surahData = decoded;
+        _surahSeriesCache[surahKey] = surahData;
+      }
+    }
+    final ayahsMap = surahData?['ayahs'];
+    if (ayahsMap is Map) {
+      final raw = ayahsMap['$ayah'];
+      if (raw != null) {
+        final cleaned = _stripHtml(raw.toString());
+        if (cleaned.isNotEmpty) return cleaned;
+      }
+    }
+    return 'لا يتوفر نص لهذا المصدر لهذه الآية حالياً.';
   }
 
   Future<String> _fetchAlQuranCloudTafsir(
@@ -609,7 +699,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
         if (response.trim().isNotEmpty) return response.trim();
       }
     } catch (_) {}
-    return 'لعرض الإعراب والبلاغة ومعاني الكلمات بالذكاء الاصطناعي، يرجى إضافة مفتاح API (Gemini أو OpenRouter) في إعدادات المساعد الذكي والتأكد من الاتصال بالإنترنت.';
+    return 'لا يتوفر نص لهذا المصدر لهذه الآية حالياً.';
   }
 
   Future<File> _getAyahAudioFile(int ayahId) async {
@@ -618,7 +708,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     if (!await audioDir.exists()) {
       await audioDir.create(recursive: true);
     }
-    return File('${audioDir.path}/shaatree_$ayahId.mp3');
+    return File('${audioDir.path}/${_selectedReciterId}_$ayahId.mp3');
   }
 
   Future<void> _playAyahAudio(Ayah ayah, {required bool continuous}) async {
@@ -630,7 +720,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
 
     try {
       final url =
-          'https://cdn.islamic.network/quran/audio/128/ar.shaatree/${ayah.id}.mp3';
+          'https://cdn.islamic.network/quran/audio/128/$_selectedReciterId/${ayah.id}.mp3';
       final file = await _getAyahAudioFile(ayah.id);
 
       if (await file.exists() && await file.length() > 1024) {
@@ -669,6 +759,23 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
 
   Future<void> _advanceContinuousPlayback() async {
     if (!_isContinuousMode || _allAyahs.isEmpty || _currentAyah == null) return;
+    if (_isRangeLoopActive) {
+      final targetNum =
+          (_currentAyah!.surah == _rangeSurah && _currentAyah!.number >= _rangeEndAyah!)
+              ? _rangeStartAyah!
+              : (_currentAyah!.surah == _rangeSurah
+                  ? _currentAyah!.number + 1
+                  : _rangeStartAyah!);
+      final nextIdx = _allAyahs.indexWhere(
+        (a) => a.surah == _rangeSurah && a.number == targetNum,
+      );
+      if (nextIdx >= 0) {
+        final nextAyah = _allAyahs[nextIdx];
+        _selectAyahById(nextAyah.id);
+        await _playAyahAudio(nextAyah, continuous: true);
+        return;
+      }
+    }
     final idx = _allAyahs.indexWhere((a) => a.id == _currentAyah!.id);
     final nextIdx = idx + 1;
     if (nextIdx >= 0 && nextIdx < _allAyahs.length) {
@@ -680,6 +787,16 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
         setState(() => _isContinuousMode = false);
       }
     }
+  }
+
+  Future<void> _clearRangeLoop() async {
+    setState(() {
+      _rangeStartAyah = null;
+      _rangeEndAyah = null;
+      _rangeSurah = null;
+      _isContinuousMode = false;
+    });
+    await _audioPlayer.stop();
   }
 
   Future<void> _togglePlayAyah() async {
@@ -702,6 +819,319 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       return;
     }
     await _playAyahAudio(ayah, continuous: true);
+  }
+
+  Future<void> _showReciterPickerSheet() async {
+    final night = widget.isNightMode;
+    final sheetBg = night ? const Color(0xFF141B29) : const Color(0xFFFBF8F1);
+    final cardBg = night ? const Color(0xFF1D2638) : Colors.white;
+    final textColor = night ? Colors.white : const Color(0xFF1F1B16);
+    final mutedColor = night ? Colors.white60 : Colors.black54;
+    final gold = night ? AppColors.gold : const Color(0xFFB5892A);
+
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Container(
+            decoration: BoxDecoration(
+              color: sheetBg,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: mutedColor.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    child: Text(
+                      'اختر القارئ',
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+                      itemCount: _ayahReciters.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 6),
+                      itemBuilder: (_, idx) {
+                        final reciter = _ayahReciters[idx];
+                        final id = reciter['id']!;
+                        final name = reciter['name']!;
+                        final selected = id == _selectedReciterId;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => Navigator.of(ctx).pop(id),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 11,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cardBg,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: selected
+                                    ? gold
+                                    : mutedColor.withValues(alpha: 0.15),
+                                width: selected ? 1.5 : 1,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.record_voice_over_rounded,
+                                  size: 20,
+                                  color: selected ? gold : mutedColor,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    name,
+                                    style: TextStyle(
+                                      fontFamily: 'Amiri',
+                                      fontSize: 16,
+                                      fontWeight: selected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                      color: textColor,
+                                    ),
+                                  ),
+                                ),
+                                if (selected)
+                                  Icon(Icons.check_circle_rounded,
+                                      color: gold, size: 20),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (picked == null || picked == _selectedReciterId || !mounted) return;
+    await _storage.saveString('ayah_sheet_reciter_id', picked);
+    final wasPlaying = _isPlayingAudio;
+    final wasContinuous = _isContinuousMode;
+    setState(() => _selectedReciterId = picked);
+    if (wasPlaying && _currentAyah != null) {
+      await _audioPlayer.stop();
+      await _playAyahAudio(_currentAyah!, continuous: wasContinuous);
+    }
+  }
+
+  Future<void> _showRangeLoopDialog() async {
+    final ayah = _currentAyah;
+    if (ayah == null) return;
+    final surahAyahCount = _allAyahs.where((a) => a.surah == ayah.surah).length;
+    if (surahAyahCount <= 0) return;
+
+    final defaultFrom =
+        (_isRangeLoopActive && _rangeSurah == ayah.surah) ? _rangeStartAyah! : ayah.number;
+    final defaultTo = (_isRangeLoopActive && _rangeSurah == ayah.surah)
+        ? _rangeEndAyah!
+        : math.min(ayah.number + 4, surahAyahCount);
+
+    final fromController = TextEditingController(text: '$defaultFrom');
+    final toController = TextEditingController(text: '$defaultTo');
+    String? errorText;
+
+    final night = widget.isNightMode;
+    final dialogBg = night ? const Color(0xFF1D2638) : const Color(0xFFFBF8F1);
+    final textColor = night ? Colors.white : const Color(0xFF1F1B16);
+    final mutedColor = night ? Colors.white60 : Colors.black54;
+    final gold = night ? AppColors.gold : const Color(0xFFB5892A);
+
+    final result = await showDialog<({int from, int to})>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: AlertDialog(
+                backgroundColor: dialogBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                title: Text(
+                  'تحديد نطاق التكرار - $_surahName',
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                    color: textColor,
+                  ),
+                ),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'عدد آيات السورة: $surahAyahCount',
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 14,
+                        color: mutedColor,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: fromController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            style: TextStyle(color: textColor),
+                            decoration: InputDecoration(
+                              labelText: 'أول آية',
+                              labelStyle: TextStyle(
+                                fontFamily: 'Amiri',
+                                color: mutedColor,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: gold, width: 1.5),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: toController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            style: TextStyle(color: textColor),
+                            decoration: InputDecoration(
+                              labelText: 'آخر آية',
+                              labelStyle: TextStyle(
+                                fontFamily: 'Amiri',
+                                color: mutedColor,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: gold, width: 1.5),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        errorText!,
+                        style: const TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 13,
+                          color: Colors.redAccent,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(
+                      'إلغاء',
+                      style: TextStyle(fontFamily: 'Amiri', color: mutedColor),
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: gold,
+                      foregroundColor: night ? Colors.black : Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () {
+                      final from = int.tryParse(fromController.text.trim());
+                      final to = int.tryParse(toController.text.trim());
+                      if (from == null ||
+                          to == null ||
+                          from < 1 ||
+                          to > surahAyahCount ||
+                          from > to) {
+                        setDialogState(() {
+                          errorText =
+                              'يرجى إدخال أرقام آيات صحيحة بين 1 و $surahAyahCount بحيث تكون أول آية ≤ آخر آية.';
+                        });
+                        return;
+                      }
+                      Navigator.of(ctx).pop((from: from, to: to));
+                    },
+                    child: const Text(
+                      'بدء التكرار',
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    fromController.dispose();
+    toController.dispose();
+
+    if (result == null || !mounted) return;
+    final startIdx = _allAyahs.indexWhere(
+      (a) => a.surah == ayah.surah && a.number == result.from,
+    );
+    if (startIdx < 0) return;
+
+    final startAyah = _allAyahs[startIdx];
+    setState(() {
+      _rangeSurah = ayah.surah;
+      _rangeStartAyah = result.from;
+      _rangeEndAyah = result.to;
+    });
+    await _audioPlayer.stop();
+    _selectAyahById(startAyah.id);
+    await _playAyahAudio(startAyah, continuous: true);
   }
 
   Future<void> _toggleBookmark() async {
@@ -815,6 +1245,80 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                           ),
                         ),
                         const SizedBox(height: 8),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: _showReciterPickerSheet,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: gold.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: gold.withValues(alpha: 0.35),
+                                  ),
+                                ),
+                                child: Text(
+                                  'القارئ: $_selectedReciterName ▾',
+                                  style: TextStyle(
+                                    fontFamily: 'Amiri',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: gold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (_isRangeLoopActive)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2E7D32)
+                                      .withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: const Color(0xFF2E7D32)
+                                        .withValues(alpha: 0.4),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'نطاق: آية $_rangeStartAyah ← $_rangeEndAyah',
+                                      style: const TextStyle(
+                                        fontFamily: 'Amiri',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF2E7D32),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(10),
+                                      onTap: _clearRangeLoop,
+                                      child: const Icon(
+                                        Icons.close_rounded,
+                                        size: 16,
+                                        color: Color(0xFF2E7D32),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
                         Divider(height: 1, color: mutedColor.withValues(alpha: 0.15)),
                         const SizedBox(height: 6),
                         Row(
@@ -832,15 +1336,24 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                               onTap: _togglePlayAyah,
                             ),
                             _QuickAction(
-                              icon: (_isPlayingAudio && _isContinuousMode)
+                              icon: (_isPlayingAudio && _isContinuousMode && !_isRangeLoopActive)
                                   ? Icons.stop_circle_rounded
                                   : Icons.playlist_play_rounded,
-                              label: (_isPlayingAudio && _isContinuousMode)
+                              label: (_isPlayingAudio && _isContinuousMode && !_isRangeLoopActive)
                                   ? 'إيقاف'
                                   : 'قراءة من هنا',
                               color: gold,
                               textColor: textColor,
                               onTap: _toggleContinuousPlay,
+                            ),
+                            _QuickAction(
+                              icon: Icons.repeat_rounded,
+                              label: 'نطاق',
+                              color: _isRangeLoopActive
+                                  ? const Color(0xFF2E7D32)
+                                  : gold,
+                              textColor: textColor,
+                              onTap: _showRangeLoopDialog,
                             ),
                             _QuickAction(
                               icon: _isBookmarked
@@ -1100,15 +1613,64 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                         : SingleChildScrollView(
                             controller: scrollController,
                             padding: const EdgeInsets.fromLTRB(18, 6, 18, 16),
-                            child: SelectableText(
-                              _contentText,
-                              textAlign: TextAlign.justify,
-                              style: TextStyle(
-                                fontFamily: 'Amiri',
-                                fontSize: _fontSize,
-                                height: 1.85,
-                                color: textColor,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                SelectableText(
+                                  _contentText,
+                                  textAlign: TextAlign.justify,
+                                  style: TextStyle(
+                                    fontFamily: 'Amiri',
+                                    fontSize: _fontSize,
+                                    height: 1.85,
+                                    color: textColor,
+                                  ),
+                                ),
+                                if (_contentLoadFailed &&
+                                    OfflineTafsirManager.instance.isDownloadable(
+                                      _kStudySources[_selectedSourceIndex].id,
+                                    ) &&
+                                    _downloadedTafsirs[
+                                            _kStudySources[_selectedSourceIndex]
+                                                .id] !=
+                                        true) ...[
+                                  const SizedBox(height: 14),
+                                  Center(
+                                    child: ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: gold,
+                                        foregroundColor:
+                                            night ? Colors.black : Colors.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                        ),
+                                      ),
+                                      onPressed: () async {
+                                        final src = _kStudySources[
+                                            _selectedSourceIndex];
+                                        await _startDownloadTafsir(src);
+                                        if (mounted &&
+                                            _downloadedTafsirs[src.id] ==
+                                                true) {
+                                          _loadCurrentSource();
+                                        }
+                                      },
+                                      icon: const Icon(
+                                        Icons.download_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text(
+                                        'تحميل بدون نت',
+                                        style: TextStyle(
+                                          fontFamily: 'Amiri',
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                   ),
@@ -1198,7 +1760,7 @@ class _QuickAction extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
