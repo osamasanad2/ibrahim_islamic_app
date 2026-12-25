@@ -14,6 +14,7 @@ import '../../../core/ai/ai_service.dart';
 import '../../../core/ai/chat_message.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/storage/local_storage.dart';
+import '../data/offline_tafsir_manager.dart';
 
 enum _StudyTabType { apiTafsir, asbab, aiAnalysis }
 
@@ -48,6 +49,14 @@ const List<_StudySource> _kStudySources = [
     color: Color(0xFF2E7D32),
     type: _StudyTabType.apiTafsir,
     quranComTafsirId: 16,
+  ),
+  _StudySource(
+    id: 'jalalayn',
+    title: 'تفسير الجلالين',
+    shortTitle: 'الجلالين',
+    icon: Icons.menu_book_rounded,
+    color: Color(0xFF2E7D32),
+    type: _StudyTabType.apiTafsir,
   ),
   _StudySource(
     id: 'saadi',
@@ -93,6 +102,15 @@ const List<_StudySource> _kStudySources = [
     color: Color(0xFF2E7D5B),
     type: _StudyTabType.apiTafsir,
     quranComTafsirId: 94,
+  ),
+  _StudySource(
+    id: 'waseet',
+    title: 'التفسير الوسيط',
+    shortTitle: 'الوسيط',
+    icon: Icons.auto_stories_rounded,
+    color: Color(0xFF00838F),
+    type: _StudyTabType.apiTafsir,
+    quranComTafsirId: 93,
   ),
   _StudySource(
     id: 'asbab',
@@ -187,6 +205,8 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   bool _isContinuousMode = false;
   bool _isLoadingAudio = false;
   bool _isBookmarked = false;
+  final Map<String, bool> _downloadedTafsirs = {};
+  final Map<String, double> _downloadProgress = {};
 
   @override
   void initState() {
@@ -205,6 +225,61 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       }
     });
     _initAyahData();
+    _refreshDownloadedStatus();
+  }
+
+  Future<void> _refreshDownloadedStatus() async {
+    final manager = OfflineTafsirManager.instance;
+    final Map<String, bool> statuses = {};
+    for (final src in _kStudySources) {
+      if (manager.isDownloadable(src.id)) {
+        statuses[src.id] = await manager.isDownloaded(src.id);
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _downloadedTafsirs
+        ..clear()
+        ..addAll(statuses);
+    });
+  }
+
+  Future<void> _startDownloadTafsir(_StudySource src) async {
+    if (_downloadProgress.containsKey(src.id)) return;
+    setState(() => _downloadProgress[src.id] = 0.0);
+    try {
+      await OfflineTafsirManager.instance.downloadTafsir(
+        src.id,
+        onProgress: (progress) {
+          if (!mounted) return;
+          setState(() => _downloadProgress[src.id] = progress);
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _downloadProgress.remove(src.id);
+        _downloadedTafsirs[src.id] = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تم تحميل ${src.title} للعمل بدون إنترنت',
+            textDirection: TextDirection.rtl,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _downloadProgress.remove(src.id));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تعذر تحميل ${src.title}. تأكد من الاتصال بالإنترنت',
+            textDirection: TextDirection.rtl,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -327,6 +402,22 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       } catch (_) {}
     }
 
+    // 100% offline downloaded full-Quran tafsir / irab / balagha / gharib
+    final offlineText = await OfflineTafsirManager.instance.getAyahTafsir(
+      source.id,
+      ayah.surah,
+      ayah.number,
+    );
+    if (offlineText != null && offlineText.trim().isNotEmpty) {
+      if (!mounted) return;
+      _cache[cacheKey] = offlineText;
+      setState(() {
+        _contentText = offlineText;
+        _loadingContent = false;
+      });
+      return;
+    }
+
     // Check persistent disk cache for other tafsirs & AI analyses
     final diskCached = await _readDiskTafsirCache(cacheKey);
     if (diskCached != null) {
@@ -343,11 +434,19 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     try {
       switch (source.type) {
         case _StudyTabType.apiTafsir:
-          result = await _fetchQuranComTafsir(
-            source.quranComTafsirId!,
-            ayah.surah,
-            ayah.number,
-          );
+          if (source.quranComTafsirId != null) {
+            result = await _fetchQuranComTafsir(
+              source.quranComTafsirId!,
+              ayah.surah,
+              ayah.number,
+            );
+          } else {
+            result = await _fetchAlQuranCloudTafsir(
+              source.id,
+              ayah.surah,
+              ayah.number,
+            );
+          }
           break;
         case _StudyTabType.asbab:
           result = await _loadAsbabAlNuzul(ayah.surah, ayah.number, ayah.text);
@@ -378,6 +477,28 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       _contentText = result;
       _loadingContent = false;
     });
+  }
+
+  Future<String> _fetchAlQuranCloudTafsir(
+    String sourceId,
+    int surah,
+    int ayah,
+  ) async {
+    final edition = OfflineTafsirManager.downloadableEditions[sourceId];
+    if (edition == null) {
+      return 'لا يتوفر نص لهذا التفسير لهذه الآية حالياً.';
+    }
+    final uri = Uri.parse(
+      'https://api.alquran.cloud/v1/ayah/$surah:$ayah/$edition',
+    );
+    final res = await http.get(uri).timeout(const Duration(seconds: 12));
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final raw = (data['data']?['text'] as String?) ?? '';
+      final cleaned = raw.trim();
+      if (cleaned.isNotEmpty) return cleaned;
+    }
+    return 'لا يتوفر نص لهذا التفسير لهذه الآية حالياً.';
   }
 
   Future<String> _fetchQuranComTafsir(int tafsirId, int surah, int ayah) async {
@@ -766,6 +887,10 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                       itemBuilder: (context, idx) {
                         final src = _kStudySources[idx];
                         final selected = idx == _selectedSourceIndex;
+                        final isDownloadable =
+                            OfflineTafsirManager.instance.isDownloadable(src.id);
+                        final isDownloaded = _downloadedTafsirs[src.id] == true;
+                        final progress = _downloadProgress[src.id];
                         return InkWell(
                           borderRadius: BorderRadius.circular(14),
                           onTap: () {
@@ -776,7 +901,10 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                             _loadCurrentSource();
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
                               color: cardBg,
                               borderRadius: BorderRadius.circular(14),
@@ -797,11 +925,129 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                                     style: TextStyle(
                                       fontFamily: 'Amiri',
                                       fontSize: 16,
-                                      fontWeight: selected ? FontWeight.bold : FontWeight.w600,
+                                      fontWeight: selected
+                                          ? FontWeight.bold
+                                          : FontWeight.w600,
                                       color: textColor,
                                     ),
                                   ),
                                 ),
+                                if (src.id == 'muyassar')
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF2E7D32)
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Text(
+                                      'مُضمّن بدون نت ✓',
+                                      style: TextStyle(
+                                        fontFamily: 'Amiri',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF2E7D32),
+                                      ),
+                                    ),
+                                  )
+                                else if (isDownloadable && isDownloaded)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF2E7D32)
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Text(
+                                      'متاح بدون نت ✓',
+                                      style: TextStyle(
+                                        fontFamily: 'Amiri',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF2E7D32),
+                                      ),
+                                    ),
+                                  )
+                                else if (isDownloadable && progress != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: gold.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: 12,
+                                          height: 12,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            value: progress > 0 ? progress : null,
+                                            color: gold,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          '${(progress * 100).round()}%',
+                                          style: TextStyle(
+                                            fontFamily: 'Amiri',
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: gold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                else if (isDownloadable)
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: () => _startDownloadTafsir(src),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: gold.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: gold.withValues(alpha: 0.4),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.download_rounded,
+                                            size: 14,
+                                            color: gold,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            'تحميل بدون نت',
+                                            style: TextStyle(
+                                              fontFamily: 'Amiri',
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: gold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                const SizedBox(width: 4),
                                 Icon(Icons.chevron_left, color: mutedColor, size: 20),
                               ],
                             ),
