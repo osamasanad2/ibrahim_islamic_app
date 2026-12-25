@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'generated/app_localizations.dart';
 import 'core/router/app_router.dart';
-import 'core/theme/app_theme.dart';
+import 'core/theme/portfolio_themes.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/theme/font_size_provider.dart';
 import 'core/constants/app_strings.dart';
@@ -15,6 +15,8 @@ class IbrahimApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeNotifierProvider);
+    final paletteId = ref.watch(portfolioPaletteProvider);
+    final palette = portfolioPaletteById(paletteId);
     final fontScale = ref.watch(fontScaleNotifierProvider);
     final locale = ref.watch(localeProvider);
     final rtl = isRTL(locale);
@@ -22,8 +24,8 @@ class IbrahimApp extends ConsumerWidget {
     return MaterialApp.router(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      theme: buildPortfolioTheme(palette, isDark: false),
+      darkTheme: buildPortfolioTheme(palette, isDark: true),
       themeMode: themeMode,
       routerConfig: router,
       locale: locale,

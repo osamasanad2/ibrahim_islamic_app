@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/theme/portfolio_themes.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/theme/font_size_provider.dart';
 import '../../../core/storage/local_storage.dart';
@@ -16,6 +17,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeNotifierProvider);
+    final activePaletteId = ref.watch(portfolioPaletteProvider);
     final fontScale = ref.watch(fontScaleNotifierProvider);
     final locale = ref.watch(localeProvider);
     final storage = LocalStorage();
@@ -37,6 +39,8 @@ class ProfileScreen extends ConsumerWidget {
             _buildProfileHeader(),
             const SizedBox(height: AppDimensions.xl),
             _buildStatsRow(quranPage, bookmarks.length, spiritualLevel),
+            const SizedBox(height: AppDimensions.xl),
+            _buildPortfolioThemesCard(context, ref, activePaletteId),
             const SizedBox(height: AppDimensions.xl),
             _buildMenuSection(context, ref, themeMode, fontScale, locale),
             const SizedBox(height: AppDimensions.xl),
@@ -109,6 +113,145 @@ class ProfileScreen extends ConsumerWidget {
             Text(label, style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 11)),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildPortfolioThemesCard(
+    BuildContext context,
+    WidgetRef ref,
+    String activePaletteId,
+  ) {
+    final activePalette = portfolioPaletteById(activePaletteId);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeAccent =
+        isDark ? activePalette.darkPrimary : activePalette.lightPrimary;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppDimensions.lg),
+      decoration: BoxDecoration(
+        color: AppColors.navyLight,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+        border: Border.all(color: activeAccent.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.palette_outlined, color: activeAccent, size: 22),
+              const SizedBox(width: AppDimensions.sm),
+              const Expanded(
+                child: Text(
+                  'ثيمات التطبيق (10 ثيمات)',
+                  style: TextStyle(
+                    color: AppColors.textOnDark,
+                    fontFamily: 'Amiri',
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                activePalette.nameAr,
+                style: TextStyle(
+                  color: activeAccent,
+                  fontFamily: 'Amiri',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDimensions.md),
+          Wrap(
+            spacing: AppDimensions.sm,
+            runSpacing: AppDimensions.md,
+            children: kPortfolioThemes.map((palette) {
+              final isSelected = palette.id == activePaletteId;
+              final swatchColor =
+                  isDark ? palette.darkPrimary : palette.lightPrimary;
+
+              return InkWell(
+                onTap: () {
+                  ref
+                      .read(portfolioPaletteProvider.notifier)
+                      .setPalette(palette.id);
+                },
+                borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                child: Container(
+                  width: 96,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? swatchColor.withValues(alpha: 0.16)
+                        : AppColors.navy.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                    border: Border.all(
+                      color: isSelected
+                          ? swatchColor
+                          : AppColors.goldMuted.withValues(alpha: 0.35),
+                      width: isSelected ? 1.5 : 0.8,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [
+                              palette.lightPrimary,
+                              palette.darkPrimary,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.white
+                                : Colors.white.withValues(alpha: 0.25),
+                            width: isSelected ? 2 : 1,
+                          ),
+                        ),
+                        child: isSelected
+                            ? const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 18,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        palette.nameAr,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isSelected
+                              ? swatchColor
+                              : AppColors.textOnDarkMuted,
+                          fontFamily: 'Amiri',
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
