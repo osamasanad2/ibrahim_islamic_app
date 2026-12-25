@@ -15,6 +15,7 @@ import '../../../core/ai/ai_service.dart';
 import '../../../core/ai/chat_message.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/storage/local_storage.dart';
+import '../../../core/utils/offline_audio_manager.dart';
 import '../data/offline_tafsir_manager.dart';
 
 enum _StudyTabType { apiTafsir, asbab, aiAnalysis }
