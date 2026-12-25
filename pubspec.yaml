@@ -99,6 +99,7 @@ flutter:
     - assets/fiqh/
     - assets/stories/
     - assets/audio/
+    - assets/quiz/
 
 fonts:
     - family: Amiri
