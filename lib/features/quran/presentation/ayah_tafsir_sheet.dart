@@ -618,7 +618,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     if (!await audioDir.exists()) {
       await audioDir.create(recursive: true);
     }
-    return File('${audioDir.path}/$ayahId.mp3');
+    return File('${audioDir.path}/shaatree_$ayahId.mp3');
   }
 
   Future<void> _playAyahAudio(Ayah ayah, {required bool continuous}) async {
@@ -630,7 +630,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
 
     try {
       final url =
-          'https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayah.id}.mp3';
+          'https://cdn.islamic.network/quran/audio/128/ar.shaatree/${ayah.id}.mp3';
       final file = await _getAyahAudioFile(ayah.id);
 
       if (await file.exists() && await file.length() > 1024) {
