@@ -17,6 +17,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final List<String> _filters = ['الكل', 'الأذكار', 'الأدعية', 'الأحاديث', 'العبادات', 'الكتب', 'التفسير', 'السيرة'];
 
   final List<Map<String, dynamic>> _items = [
+    {'emoji': '🎙️', 'name': 'تسميع القرآن بالذكاء الاصطناعي', 'detail': 'اختبر حفظك مع تصحيح فوري', 'category': 'الكل', 'route': '/quran-recitation'},
+    {'emoji': '🧠', 'name': 'المُحفّظ الذكي', 'detail': 'مراجعة بالتكرار المتباعد', 'category': 'الكل', 'route': '/hifz-coach'},
+    {'emoji': '📆', 'name': 'مُتتبع الختمة الذكي', 'detail': 'خطة مرنة تعيد توزيع الورد', 'category': 'الكل', 'route': '/smart-khatmah'},
+    {'emoji': '💚', 'name': 'آية لحالتك الآن', 'detail': 'خريطة المشاعر والقرآن والدعاء', 'category': 'الكل', 'route': '/mood-quran'},
+    {'emoji': '🎨', 'name': 'استوديو بطاقات الآيات', 'detail': 'صمّم وشارك بطاقات قرآنية كصور', 'category': 'الكل', 'route': '/ayah-card-studio'},
+    {'emoji': '🌙', 'name': 'وضع السكينة قبل النوم', 'detail': 'تلاوات هادئة مع مؤقت إيقاف', 'category': 'الكل', 'route': '/sleep-audio'},
     {'emoji': '💰', 'name': 'حاسبة الزكاة', 'detail': 'احسب زكاتك بدقة', 'category': 'الكل', 'route': '/zakat'},
     {'emoji': '📅', 'name': 'التقويم الهجري', 'detail': 'المناسبات والتواريخ', 'category': 'الكل', 'route': '/calendar'},
     {'emoji': '🕋', 'name': 'دليل الحج والعمرة', 'detail': 'خطوات النسك بوضوح', 'category': 'الكل', 'route': '/hajj'},
