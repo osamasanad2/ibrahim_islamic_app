@@ -163,16 +163,70 @@ ThemeData buildPortfolioTheme(
   final base = isDark ? AppTheme.darkTheme : AppTheme.lightTheme;
   final accent = isDark ? palette.darkPrimary : palette.lightPrimary;
   final onAccent = isDark ? Colors.black : Colors.white;
+  final bgColor = isDark ? palette.darkBg : palette.lightBg;
+  final cardColor = isDark ? palette.darkCard : Colors.white;
+  final onSurface = base.colorScheme.onSurface;
+  final mutedColor = onSurface.withValues(alpha: 0.55);
+  final borderColor = accent.withValues(alpha: isDark ? 0.28 : 0.22);
   final inactiveTrack = base.colorScheme.outline;
-  final mutedColor = base.colorScheme.onSurface.withValues(alpha: 0.45);
 
   return base.copyWith(
     primaryColor: accent,
+    scaffoldBackgroundColor: bgColor,
+    cardColor: cardColor,
     colorScheme: base.colorScheme.copyWith(
       primary: accent,
       onPrimary: onAccent,
-      primaryContainer: accent.withValues(alpha: isDark ? 0.16 : 0.12),
+      secondary: accent,
+      onSecondary: onAccent,
+      surface: cardColor,
+      onSurface: onSurface,
+      primaryContainer: accent.withValues(alpha: isDark ? 0.18 : 0.12),
       onPrimaryContainer: accent,
+      outline: borderColor,
+    ),
+    appBarTheme: base.appBarTheme.copyWith(
+      backgroundColor: bgColor,
+      foregroundColor: onSurface,
+      surfaceTintColor: Colors.transparent,
+      iconTheme: IconThemeData(color: accent),
+      titleTextStyle: TextStyle(
+        color: accent,
+        fontFamily: 'Amiri',
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    bottomNavigationBarTheme: base.bottomNavigationBarTheme.copyWith(
+      backgroundColor: cardColor,
+      selectedItemColor: accent,
+      unselectedItemColor: mutedColor,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: cardColor,
+      indicatorColor: accent.withValues(alpha: isDark ? 0.22 : 0.16),
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return IconThemeData(color: accent);
+        }
+        return IconThemeData(color: mutedColor);
+      }),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return TextStyle(
+            color: accent,
+            fontFamily: 'Inter',
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          );
+        }
+        return TextStyle(
+          color: mutedColor,
+          fontFamily: 'Inter',
+          fontSize: 11,
+          fontWeight: FontWeight.w400,
+        );
+      }),
     ),
     floatingActionButtonTheme: base.floatingActionButtonTheme.copyWith(
       backgroundColor: accent,
@@ -196,6 +250,91 @@ ThemeData buildPortfolioTheme(
         ),
       ),
     ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: accent,
+        foregroundColor: onAccent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: 'Amiri',
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: accent,
+        side: BorderSide(color: accent, width: 1.2),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: 'Amiri',
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: accent,
+        textStyle: const TextStyle(
+          fontFamily: 'Amiri',
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      backgroundColor: cardColor,
+      selectedColor: accent.withValues(alpha: isDark ? 0.25 : 0.18),
+      checkmarkColor: accent,
+      side: BorderSide(color: borderColor),
+      labelStyle: TextStyle(
+        color: onSurface,
+        fontFamily: 'Inter',
+        fontSize: 13,
+      ),
+      secondaryLabelStyle: TextStyle(
+        color: accent,
+        fontFamily: 'Inter',
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: cardColor,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor, width: 0.7),
+      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: cardColor,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: borderColor),
+      ),
+      titleTextStyle: TextStyle(
+        color: accent,
+        fontFamily: 'Amiri',
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: cardColor,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
     progressIndicatorTheme: base.progressIndicatorTheme.copyWith(
       color: accent,
       linearTrackColor: inactiveTrack,
@@ -217,9 +356,6 @@ ThemeData buildPortfolioTheme(
       inactiveTrackColor: inactiveTrack,
       thumbColor: accent,
       overlayColor: accent.withValues(alpha: 0.12),
-    ),
-    bottomNavigationBarTheme: base.bottomNavigationBarTheme.copyWith(
-      selectedItemColor: accent,
     ),
   );
 }

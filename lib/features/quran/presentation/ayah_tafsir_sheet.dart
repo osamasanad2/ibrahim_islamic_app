@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,12 +8,12 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:mushaf_text/mushaf_text.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/ai/ai_service.dart';
 import '../../../core/ai/chat_message.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/storage/local_storage.dart';
-import '../../../core/utils/quran_audio.dart';
 
 enum _StudyTabType { apiTafsir, asbab, aiAnalysis }
 
@@ -164,10 +166,12 @@ class AyahTafsirSheet extends StatefulWidget {
 
 class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   static final Map<String, String> _cache = {};
+  static Map<String, String>? _muyassarMap;
   static List<dynamic>? _asbabData;
 
   final LocalStorage _storage = LocalStorage();
   final AudioPlayer _audioPlayer = AudioPlayer();
+  StreamSubscription<PlayerState>? _playerStateSub;
 
   late int _currentAyahId;
   List<Ayah> _allAyahs = [];
@@ -180,24 +184,33 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   String _contentText = '';
   double _fontSize = 18.0;
   bool _isPlayingAudio = false;
+  bool _isContinuousMode = false;
+  bool _isLoadingAudio = false;
   bool _isBookmarked = false;
 
   @override
   void initState() {
     super.initState();
     _currentAyahId = widget.initialAyahId;
-    _audioPlayer.playerStateStream.listen((state) {
+    _playerStateSub = _audioPlayer.playerStateStream.listen((state) {
       if (!mounted) return;
-      setState(() {
-        _isPlayingAudio = state.playing &&
-            state.processingState != ProcessingState.completed;
-      });
+      final playing = state.playing &&
+          state.processingState != ProcessingState.completed;
+      if (_isPlayingAudio != playing) {
+        setState(() => _isPlayingAudio = playing);
+      }
+      if (state.processingState == ProcessingState.completed &&
+          _isContinuousMode) {
+        _advanceContinuousPlayback();
+      }
     });
     _initAyahData();
   }
 
   @override
   void dispose() {
+    _isContinuousMode = false;
+    _playerStateSub?.cancel();
     _audioPlayer.dispose();
     super.dispose();
   }
@@ -233,9 +246,52 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     final idx = _allAyahs.indexWhere((a) => a.id == _currentAyah!.id);
     final nextIdx = idx + delta;
     if (nextIdx >= 0 && nextIdx < _allAyahs.length) {
+      _isContinuousMode = false;
       _audioPlayer.stop();
       _selectAyahById(_allAyahs[nextIdx].id);
     }
+  }
+
+  Future<File> _getTafsirCacheFile(String cacheKey) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final cacheDir = Directory('${dir.path}/tafsir_cache');
+    if (!await cacheDir.exists()) {
+      await cacheDir.create(recursive: true);
+    }
+    return File('${cacheDir.path}/$cacheKey.txt');
+  }
+
+  Future<String?> _readDiskTafsirCache(String cacheKey) async {
+    try {
+      final file = await _getTafsirCacheFile(cacheKey);
+      if (await file.exists()) {
+        final content = await file.readAsString();
+        if (content.trim().isNotEmpty) return content;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _writeDiskTafsirCache(String cacheKey, String content) async {
+    try {
+      final file = await _getTafsirCacheFile(cacheKey);
+      await file.writeAsString(content);
+    } catch (_) {}
+  }
+
+  Future<String> _loadMuyassarTafsir(int surah, int ayah) async {
+    if (_muyassarMap == null) {
+      final data = await rootBundle.load('assets/tafsir/muyassar.json.gz');
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      final jsonStr = utf8.decode(gzip.decode(bytes));
+      final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
+      _muyassarMap = decoded.map((k, v) => MapEntry(k, v.toString()));
+    }
+    return _muyassarMap?['$surah:$ayah'] ??
+        'لا يتوفر نص لهذا التفسير لهذه الآية حالياً.';
   }
 
   Future<void> _loadCurrentSource() async {
@@ -256,6 +312,32 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       _loadingContent = true;
       _contentText = '';
     });
+
+    // 100% offline bundled Tafsir Al-Muyassar
+    if (source.id == 'muyassar') {
+      try {
+        final text = await _loadMuyassarTafsir(ayah.surah, ayah.number);
+        if (!mounted) return;
+        _cache[cacheKey] = text;
+        setState(() {
+          _contentText = text;
+          _loadingContent = false;
+        });
+        return;
+      } catch (_) {}
+    }
+
+    // Check persistent disk cache for other tafsirs & AI analyses
+    final diskCached = await _readDiskTafsirCache(cacheKey);
+    if (diskCached != null) {
+      if (!mounted) return;
+      _cache[cacheKey] = diskCached;
+      setState(() {
+        _contentText = diskCached;
+        _loadingContent = false;
+      });
+      return;
+    }
 
     String result = '';
     try {
@@ -284,8 +366,13 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     }
 
     if (!mounted) return;
-    if (result.isNotEmpty && !result.startsWith('تعذر')) {
+    final isCacheable = result.isNotEmpty &&
+        !result.startsWith('تعذر') &&
+        !result.startsWith('لعرض الإعراب') &&
+        !result.startsWith('لا يتوفر');
+    if (isCacheable) {
       _cache[cacheKey] = result;
+      await _writeDiskTafsirCache(cacheKey, result);
     }
     setState(() {
       _contentText = result;
@@ -404,24 +491,96 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     return 'لعرض الإعراب والبلاغة ومعاني الكلمات بالذكاء الاصطناعي، يرجى إضافة مفتاح API (Gemini أو OpenRouter) في إعدادات المساعد الذكي والتأكد من الاتصال بالإنترنت.';
   }
 
-  Future<void> _togglePlayAyah() async {
-    final ayah = _currentAyah;
-    if (ayah == null) return;
-    if (_isPlayingAudio) {
-      await _audioPlayer.pause();
-      return;
+  Future<File> _getAyahAudioFile(int ayahId) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final audioDir = Directory('${dir.path}/ayah_audio');
+    if (!await audioDir.exists()) {
+      await audioDir.create(recursive: true);
     }
+    return File('${audioDir.path}/$ayahId.mp3');
+  }
+
+  Future<void> _playAyahAudio(Ayah ayah, {required bool continuous}) async {
+    if (_isLoadingAudio) return;
+    setState(() {
+      _isContinuousMode = continuous;
+      _isLoadingAudio = true;
+    });
+
     try {
-      final url = QuranAudio.getAyahUrl(ayah.surah, ayah.number);
-      await _audioPlayer.setUrl(url);
+      final url =
+          'https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayah.id}.mp3';
+      final file = await _getAyahAudioFile(ayah.id);
+
+      if (await file.exists() && await file.length() > 1024) {
+        await _audioPlayer.setFilePath(file.path);
+      } else {
+        final res = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 20));
+        if (res.statusCode == 200 && res.bodyBytes.length > 1024) {
+          try {
+            await file.writeAsBytes(res.bodyBytes, flush: true);
+            await _audioPlayer.setFilePath(file.path);
+          } catch (_) {
+            await _audioPlayer.setUrl(url);
+          }
+        } else {
+          await _audioPlayer.setUrl(url);
+        }
+      }
+
+      if (!mounted) return;
       await _audioPlayer.play();
     } catch (_) {
       if (mounted) {
+        setState(() => _isContinuousMode = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تعذر تشغيل صوت الآية')),
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingAudio = false);
+      }
     }
+  }
+
+  Future<void> _advanceContinuousPlayback() async {
+    if (!_isContinuousMode || _allAyahs.isEmpty || _currentAyah == null) return;
+    final idx = _allAyahs.indexWhere((a) => a.id == _currentAyah!.id);
+    final nextIdx = idx + 1;
+    if (nextIdx >= 0 && nextIdx < _allAyahs.length) {
+      final nextAyah = _allAyahs[nextIdx];
+      _selectAyahById(nextAyah.id);
+      await _playAyahAudio(nextAyah, continuous: true);
+    } else {
+      if (mounted) {
+        setState(() => _isContinuousMode = false);
+      }
+    }
+  }
+
+  Future<void> _togglePlayAyah() async {
+    final ayah = _currentAyah;
+    if (ayah == null) return;
+    if (_isPlayingAudio) {
+      setState(() => _isContinuousMode = false);
+      await _audioPlayer.stop();
+      return;
+    }
+    await _playAyahAudio(ayah, continuous: false);
+  }
+
+  Future<void> _toggleContinuousPlay() async {
+    final ayah = _currentAyah;
+    if (ayah == null) return;
+    if (_isPlayingAudio && _isContinuousMode) {
+      setState(() => _isContinuousMode = false);
+      await _audioPlayer.stop();
+      return;
+    }
+    await _playAyahAudio(ayah, continuous: true);
   }
 
   Future<void> _toggleBookmark() async {
@@ -541,13 +700,26 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             _QuickAction(
-                              icon: _isPlayingAudio
-                                  ? Icons.pause_circle_filled
+                              icon: (_isPlayingAudio && !_isContinuousMode)
+                                  ? Icons.stop_circle_rounded
                                   : Icons.play_arrow_rounded,
-                              label: _isPlayingAudio ? 'إيقاف' : 'استماع',
+                              label: (_isPlayingAudio && !_isContinuousMode)
+                                  ? 'إيقاف'
+                                  : 'استماع',
                               color: gold,
                               textColor: textColor,
                               onTap: _togglePlayAyah,
+                            ),
+                            _QuickAction(
+                              icon: (_isPlayingAudio && _isContinuousMode)
+                                  ? Icons.stop_circle_rounded
+                                  : Icons.playlist_play_rounded,
+                              label: (_isPlayingAudio && _isContinuousMode)
+                                  ? 'إيقاف'
+                                  : 'قراءة من هنا',
+                              color: gold,
+                              textColor: textColor,
+                              onTap: _toggleContinuousPlay,
                             ),
                             _QuickAction(
                               icon: _isBookmarked

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 
 class ExploreScreen extends StatefulWidget {
@@ -65,11 +64,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final onPrimary = theme.colorScheme.onPrimary;
+    final primaryMuted = primary.withValues(alpha: 0.3);
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
     return Scaffold(
-      backgroundColor: AppColors.navy,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('استكشف'),
-        backgroundColor: AppColors.navy,
         elevation: 0,
       ),
       body: CustomScrollView(
@@ -84,20 +90,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     controller: _searchCtrl,
                     onChanged: (_) => setState(() {}),
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16),
+                    style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16),
                     decoration: InputDecoration(
                       hintText: 'ابحث في المكتبة...',
-                      hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16),
-                      prefixIcon: const Icon(Icons.search, color: AppColors.gold),
+                      hintStyle: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 16),
+                      prefixIcon: Icon(Icons.search, color: primary),
                       filled: true,
-                      fillColor: AppColors.navyLight,
+                      fillColor: cardBg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                         borderSide: BorderSide.none,
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                        borderSide: const BorderSide(color: AppColors.goldMuted),
+                        borderSide: BorderSide(color: primaryMuted),
                       ),
                     ),
                   ),
@@ -117,14 +123,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             margin: const EdgeInsets.only(left: AppDimensions.sm),
                             padding: const EdgeInsets.symmetric(horizontal: AppDimensions.md, vertical: AppDimensions.sm),
                             decoration: BoxDecoration(
-                              color: selected ? AppColors.gold : AppColors.navyLight,
+                              color: selected ? primary : cardBg,
                               borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-                              border: Border.all(color: selected ? AppColors.gold : AppColors.goldMuted),
+                              border: Border.all(color: selected ? primary : primaryMuted),
                             ),
                             child: Text(
                               _filters[i],
                               style: TextStyle(
-                                color: selected ? AppColors.navy : AppColors.textOnDark,
+                                color: selected ? onPrimary : onSurface,
                                 fontFamily: 'Inter',
                                 fontSize: 13,
                                 fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
@@ -171,18 +177,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
 class _FeaturedAICard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final cardBg = theme.cardColor;
+    final mutedText = theme.colorScheme.onSurface.withValues(alpha: 0.65);
+
     return GestureDetector(
       onTap: () => context.push('/ai-assistant'),
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.xl),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF1A2C4E), Color(0xFF0F1C3A)],
+          gradient: LinearGradient(
+            colors: [
+              cardBg,
+              Color.lerp(cardBg, primary, 0.14) ?? cardBg,
+            ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
-          border: Border.all(color: AppColors.gold, width: 1.5),
+          border: Border.all(color: primary, width: 1.5),
         ),
         child: Row(
           children: [
@@ -190,21 +204,21 @@ class _FeaturedAICard extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: AppColors.goldMuted,
+                color: primary.withValues(alpha: 0.16),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.gold, width: 2),
+                border: Border.all(color: primary, width: 2),
               ),
-              child: const Icon(Icons.mosque, color: AppColors.gold, size: 28),
+              child: Icon(Icons.mosque, color: primary, size: 28),
             ),
             const SizedBox(width: AppDimensions.lg),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'إبراهيم AI',
                     style: TextStyle(
-                      color: AppColors.gold,
+                      color: primary,
                       fontFamily: 'Amiri',
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -213,7 +227,7 @@ class _FeaturedAICard extends StatelessWidget {
                   Text(
                     'مساعدك الإسلامي الذكي — اسألني أي شيء',
                     style: TextStyle(
-                      color: AppColors.textOnDarkMuted,
+                      color: mutedText,
                       fontFamily: 'Amiri',
                       fontSize: 14,
                     ),
@@ -221,7 +235,7 @@ class _FeaturedAICard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 16),
+            Icon(Icons.arrow_forward_ios, color: primary, size: 16),
           ],
         ),
       ),
@@ -235,6 +249,12 @@ class _ExploreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
     return GestureDetector(
       onTap: () {
         final route = item['route'] as String?;
@@ -243,9 +263,9 @@ class _ExploreCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.md),
         decoration: BoxDecoration(
-          color: AppColors.navyLight,
+          color: cardBg,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-          border: Border.all(color: AppColors.goldMuted),
+          border: Border.all(color: primary.withValues(alpha: 0.3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,8 +275,8 @@ class _ExploreCard extends StatelessWidget {
             const SizedBox(height: AppDimensions.xs),
             Text(
               item['name'] as String,
-              style: const TextStyle(
-                color: AppColors.textOnDark,
+              style: TextStyle(
+                color: onSurface,
                 fontFamily: 'Amiri',
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -265,8 +285,8 @@ class _ExploreCard extends StatelessWidget {
             ),
             Text(
               item['detail'] as String,
-              style: const TextStyle(
-                color: AppColors.textOnDarkMuted,
+              style: TextStyle(
+                color: mutedText,
                 fontFamily: 'Inter',
                 fontSize: 11,
               ),

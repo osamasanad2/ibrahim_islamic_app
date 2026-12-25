@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/theme/portfolio_themes.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -25,92 +24,104 @@ class ProfileScreen extends ConsumerWidget {
     final quranPage = storage.getQuranPage();
     final spiritualLevel = storage.getSpiritualLevel();
 
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.navy,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('الملف الشخصي'),
-        backgroundColor: AppColors.navy,
         elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppDimensions.lg),
         child: Column(
           children: [
-            _buildProfileHeader(),
+            _buildProfileHeader(context),
             const SizedBox(height: AppDimensions.xl),
-            _buildStatsRow(quranPage, bookmarks.length, spiritualLevel),
+            _buildStatsRow(context, quranPage, bookmarks.length, spiritualLevel),
             const SizedBox(height: AppDimensions.xl),
             _buildPortfolioThemesCard(context, ref, activePaletteId),
             const SizedBox(height: AppDimensions.xl),
             _buildMenuSection(context, ref, themeMode, fontScale, locale),
             const SizedBox(height: AppDimensions.xl),
-            _buildFooter(),
+            _buildFooter(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildProfileHeader() {
+  Widget _buildProfileHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final cardBg = theme.cardColor;
+    final mutedText = theme.colorScheme.onSurface.withValues(alpha: 0.65);
+
     return Container(
       padding: const EdgeInsets.all(AppDimensions.xl),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.navyLight, Color(0xFF1E3A6E)],
+        gradient: LinearGradient(
+          colors: [cardBg, Color.lerp(cardBg, primary, 0.16) ?? cardBg],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
-        border: Border.all(color: AppColors.goldMuted),
+        border: Border.all(color: primary.withValues(alpha: 0.35)),
       ),
       child: Column(
         children: [
           Container(
             width: 88, height: 88,
             decoration: BoxDecoration(
-              color: AppColors.goldMuted,
+              color: primary.withValues(alpha: 0.16),
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.gold, width: 2),
+              border: Border.all(color: primary, width: 2),
             ),
-            child: const Center(
-              child: Icon(Icons.person, color: AppColors.gold, size: 44),
+            child: Center(
+              child: Icon(Icons.person, color: primary, size: 44),
             ),
           ),
           const SizedBox(height: AppDimensions.md),
-          const Text('المستخدم', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.w700)),
-          const Text('حساب محلي', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)),
+          Text('المستخدم', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.w700)),
+          Text('حساب محلي', style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)),
         ],
       ),
     );
   }
 
-  Widget _buildStatsRow(int quranPage, int bookmarkCount, int spiritualLevel) {
+  Widget _buildStatsRow(BuildContext context, int quranPage, int bookmarkCount, int spiritualLevel) {
     return Row(
       children: [
-        _buildStatCard('صفحات القرآن', '$quranPage/604', Icons.menu_book),
+        _buildStatCard(context, 'صفحات القرآن', '$quranPage/604', Icons.menu_book),
         const SizedBox(width: AppDimensions.md),
-        _buildStatCard('الإشارات', '$bookmarkCount', Icons.bookmark),
+        _buildStatCard(context, 'الإشارات', '$bookmarkCount', Icons.bookmark),
         const SizedBox(width: AppDimensions.md),
-        _buildStatCard('المستوى', '$spiritualLevel', Icons.track_changes),
+        _buildStatCard(context, 'المستوى', '$spiritualLevel', Icons.track_changes),
       ],
     );
   }
 
-  Widget _buildStatCard(String label, String value, IconData icon) {
+  Widget _buildStatCard(BuildContext context, String label, String value, IconData icon) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.md),
         decoration: BoxDecoration(
-          color: AppColors.navyLight,
+          color: cardBg,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-          border: Border.all(color: AppColors.goldMuted),
+          border: Border.all(color: primary.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
-            Icon(icon, color: AppColors.gold, size: 22),
+            Icon(icon, color: primary, size: 22),
             const SizedBox(height: AppDimensions.sm),
-            Text(value, style: const TextStyle(color: AppColors.white, fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700)),
-            Text(label, style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 11)),
+            Text(value, style: TextStyle(color: onSurface, fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(label, style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 11)),
           ],
         ),
       ),
@@ -122,16 +133,20 @@ class ProfileScreen extends ConsumerWidget {
     WidgetRef ref,
     String activePaletteId,
   ) {
+    final theme = Theme.of(context);
     final activePalette = portfolioPaletteById(activePaletteId);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = theme.brightness == Brightness.dark;
     final activeAccent =
         isDark ? activePalette.darkPrimary : activePalette.lightPrimary;
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.lg),
       decoration: BoxDecoration(
-        color: AppColors.navyLight,
+        color: cardBg,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(color: activeAccent.withValues(alpha: 0.45)),
       ),
@@ -142,11 +157,11 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Icon(Icons.palette_outlined, color: activeAccent, size: 22),
               const SizedBox(width: AppDimensions.sm),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'ثيمات التطبيق (10 ثيمات)',
                   style: TextStyle(
-                    color: AppColors.textOnDark,
+                    color: onSurface,
                     fontFamily: 'Amiri',
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -189,12 +204,12 @@ class ProfileScreen extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? swatchColor.withValues(alpha: 0.16)
-                        : AppColors.navy.withValues(alpha: 0.45),
+                        : theme.scaffoldBackgroundColor.withValues(alpha: 0.55),
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                     border: Border.all(
                       color: isSelected
                           ? swatchColor
-                          : AppColors.goldMuted.withValues(alpha: 0.35),
+                          : activeAccent.withValues(alpha: 0.25),
                       width: isSelected ? 1.5 : 0.8,
                     ),
                   ),
@@ -216,7 +231,7 @@ class ProfileScreen extends ConsumerWidget {
                           ),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.white
+                                ? Colors.white
                                 : Colors.white.withValues(alpha: 0.25),
                             width: isSelected ? 2 : 1,
                           ),
@@ -236,9 +251,7 @@ class ProfileScreen extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: isSelected
-                              ? swatchColor
-                              : AppColors.textOnDarkMuted,
+                          color: isSelected ? swatchColor : mutedText,
                           fontFamily: 'Amiri',
                           fontSize: 12,
                           fontWeight:
@@ -260,45 +273,53 @@ class ProfileScreen extends ConsumerWidget {
     return Column(
       children: [
         _buildMenuItem(
+          context: context,
           icon: Icons.notifications,
           title: 'الإشعارات',
           onTap: () => context.push('/notification-settings'),
         ),
         _buildMenuItem(
+          context: context,
           icon: Icons.dark_mode,
           title: 'المظهر',
           subtitle: _themeModeLabel(themeMode),
           onTap: () => ref.read(themeModeNotifierProvider.notifier).toggleTheme(),
         ),
         _buildMenuItem(
+          context: context,
           icon: Icons.language,
           title: 'اللغة',
           subtitle: _localeLabel(locale),
           onTap: () => _showLocaleSheet(context, ref),
         ),
         _buildMenuItem(
+          context: context,
           icon: Icons.text_fields,
           title: 'حجم الخط',
           subtitle: _fontSizeLabel(fontScale),
           onTap: () => _showFontSizeSheet(context, ref, fontScale),
         ),
         _buildMenuItem(
+          context: context,
           icon: Icons.bookmark,
           title: 'الإشارات',
           subtitle: '${LocalStorage().getBookmarks().length} إشارة',
           onTap: () => _showBookmarks(context),
         ),
         _buildMenuItem(
+          context: context,
           icon: Icons.share,
           title: 'مشاركة التطبيق',
           onTap: () => _shareApp(),
         ),
         _buildMenuItem(
+          context: context,
           icon: Icons.info_outline,
           title: 'عن التطبيق',
           onTap: () => _showAbout(context),
         ),
         _buildMenuItem(
+          context: context,
           icon: Icons.chat,
           title: 'مراسلة المطور',
           subtitle: 'واتساب',
@@ -309,24 +330,31 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildMenuItem({
+    required BuildContext context,
     required IconData icon,
     required String title,
     String? subtitle,
     Widget? trailing,
     VoidCallback? onTap,
   }) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
     return Container(
       margin: const EdgeInsets.only(bottom: AppDimensions.sm),
       decoration: BoxDecoration(
-        color: AppColors.navyLight,
+        color: cardBg,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-        border: Border.all(color: AppColors.goldMuted),
+        border: Border.all(color: primary.withValues(alpha: 0.3)),
       ),
       child: ListTile(
-        leading: Icon(icon, color: AppColors.gold),
-        title: Text(title, style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16)),
-        subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)) : null,
-        trailing: trailing ?? const Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 16),
+        leading: Icon(icon, color: primary),
+        title: Text(title, style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16)),
+        subtitle: subtitle != null ? Text(subtitle, style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)) : null,
+        trailing: trailing ?? Icon(Icons.arrow_forward_ios, color: primary, size: 16),
         onTap: onTap,
       ),
     );
@@ -373,43 +401,48 @@ class ProfileScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(AppDimensions.lg),
-        decoration: const BoxDecoration(
-          color: AppColors.navy,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40, height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.gold.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        return Container(
+          padding: const EdgeInsets.all(AppDimensions.lg),
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: AppDimensions.lg),
-            const Text('اللغة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
-            const Divider(color: AppColors.goldMuted),
-            ...List.generate(locales.length, (i) {
-              final isSelected = current.languageCode == locales[i].languageCode;
-              return ListTile(
-                title: Text(labels[i], style: const TextStyle(
-                  color: AppColors.textOnDark,
-                  fontFamily: 'Amiri',
-                  fontSize: 16,
-                )),
-                trailing: isSelected ? const Icon(Icons.check, color: AppColors.gold) : null,
-                onTap: () async {
-                  await ref.read(localeProvider.notifier).setLocale(locales[i]);
-                  Navigator.pop(ctx);
-                },
-              );
-            }),
-          ],
-        ),
-      ),
+              const SizedBox(height: AppDimensions.lg),
+              Text('اللغة', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Divider(color: primary.withValues(alpha: 0.25)),
+              ...List.generate(locales.length, (i) {
+                final isSelected = current.languageCode == locales[i].languageCode;
+                return ListTile(
+                  title: Text(labels[i], style: TextStyle(
+                    color: onSurface,
+                    fontFamily: 'Amiri',
+                    fontSize: 16,
+                  )),
+                  trailing: isSelected ? Icon(Icons.check, color: primary) : null,
+                  onTap: () async {
+                    await ref.read(localeProvider.notifier).setLocale(locales[i]);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                );
+              }),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -424,56 +457,66 @@ class ProfileScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(AppDimensions.lg),
-        decoration: const BoxDecoration(
-          color: AppColors.navy,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40, height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.gold.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        return Container(
+          padding: const EdgeInsets.all(AppDimensions.lg),
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: AppDimensions.lg),
-            const Text('حجم الخط', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
-            const Divider(color: AppColors.goldMuted),
-            ...options.map((opt) {
-              final scale = opt['scale'] as double;
-              final label = opt['label'] as String;
-              final isSelected = currentScale == scale;
-              return ListTile(
-                title: Text(label, style: TextStyle(
-                  color: AppColors.textOnDark,
-                  fontFamily: 'Amiri',
-                  fontSize: 16,
-                )),
-                trailing: isSelected ? const Icon(Icons.check, color: AppColors.gold) : null,
-                onTap: () {
-                  ref.read(fontScaleNotifierProvider.notifier).setFontScale(scale);
-                  Navigator.pop(ctx);
-                },
-              );
-            }),
-          ],
-        ),
-      ),
+              const SizedBox(height: AppDimensions.lg),
+              Text('حجم الخط', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Divider(color: primary.withValues(alpha: 0.25)),
+              ...options.map((opt) {
+                final scale = opt['scale'] as double;
+                final label = opt['label'] as String;
+                final isSelected = currentScale == scale;
+                return ListTile(
+                  title: Text(label, style: TextStyle(
+                    color: onSurface,
+                    fontFamily: 'Amiri',
+                    fontSize: 16,
+                  )),
+                  trailing: isSelected ? Icon(Icons.check, color: primary) : null,
+                  onTap: () {
+                    ref.read(fontScaleNotifierProvider.notifier).setFontScale(scale);
+                    Navigator.pop(ctx);
+                  },
+                );
+              }),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final primaryMuted = primary.withValues(alpha: 0.3);
+    final cardBg = theme.cardColor;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: AppDimensions.xl, horizontal: AppDimensions.lg),
       decoration: BoxDecoration(
-        color: AppColors.navyLight,
+        color: cardBg,
         borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
-        border: Border.all(color: AppColors.goldMuted),
+        border: Border.all(color: primaryMuted),
       ),
       child: Column(
         children: [
@@ -482,29 +525,29 @@ class ProfileScreen extends ConsumerWidget {
             child: Image.asset('assets/images/app_icon.png', height: 48, width: 48),
           ),
           const SizedBox(height: AppDimensions.md),
-          const Text(
+          Text(
             'تطبيق إبراهيم',
-            style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold),
+            style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: AppDimensions.sm),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.1),
+              color: primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-              border: Border.all(color: AppColors.goldMuted),
+              border: Border.all(color: primaryMuted),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.favorite, color: AppColors.gold, size: 16),
-                SizedBox(width: 8),
+                Icon(Icons.favorite, color: primary, size: 16),
+                const SizedBox(width: 8),
                 Text(
                   'لا تنسونا من صالح دعائكم',
-                  style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                SizedBox(width: 8),
-                Icon(Icons.favorite, color: AppColors.gold, size: 16),
+                const SizedBox(width: 8),
+                Icon(Icons.favorite, color: primary, size: 16),
               ],
             ),
           ),
@@ -527,39 +570,45 @@ class ProfileScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(AppDimensions.lg),
-        decoration: const BoxDecoration(
-          color: AppColors.navy,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.gold.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: AppDimensions.lg),
-            const Text('الإشارات', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
-            const Divider(color: AppColors.goldMuted),
-            if (bookmarks.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppDimensions.xxl),
-                child: Text('لا توجد إشارات بعد', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16)),
-              )
-            else
-              ...bookmarks.map((b) => ListTile(
-                title: Text(b, style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Inter', fontSize: 14)),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline, color: AppColors.error, size: 20),
-                  onPressed: () {
-                    storage.removeBookmark(b);
-                    Navigator.pop(context);
-                    _showBookmarks(context);
-                  },
-                ),
-              )),
-          ],
-        ),
-      ),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        final mutedText = onSurface.withValues(alpha: 0.65);
+        return Container(
+          padding: const EdgeInsets.all(AppDimensions.lg),
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: primary.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: AppDimensions.lg),
+              Text('الإشارات', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Divider(color: primary.withValues(alpha: 0.25)),
+              if (bookmarks.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppDimensions.xxl),
+                  child: Text('لا توجد إشارات بعد', style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 16)),
+                )
+              else
+                ...bookmarks.map((b) => ListTile(
+                  title: Text(b, style: TextStyle(color: onSurface, fontFamily: 'Inter', fontSize: 14)),
+                  trailing: IconButton(
+                    icon: Icon(Icons.delete_outline, color: theme.colorScheme.error, size: 20),
+                    onPressed: () {
+                      storage.removeBookmark(b);
+                      Navigator.pop(ctx);
+                      _showBookmarks(context);
+                    },
+                  ),
+                )),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -574,74 +623,82 @@ class ProfileScreen extends ConsumerWidget {
   void _showAbout(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: AppColors.navyLight,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusXl)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppDimensions.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 60, height: 60,
-                decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.mosque, color: AppColors.navy, size: 32),
-              ),
-              const SizedBox(height: AppDimensions.md),
-              const Text('إبراهيم', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 26, fontWeight: FontWeight.bold)),
-              const Text('الإصدار 1.0.0', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)),
-              const SizedBox(height: AppDimensions.md),
-              const Text('مرافقك الروحي اليومي', textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16)),
-              const SizedBox(height: AppDimensions.lg),
-              Container(
-                padding: const EdgeInsets.all(AppDimensions.md),
-                decoration: BoxDecoration(
-                  color: AppColors.gold.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                  border: Border.all(color: AppColors.goldMuted),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final primary = theme.colorScheme.primary;
+        final onPrimary = theme.colorScheme.onPrimary;
+        final cardBg = theme.cardColor;
+        final onSurface = theme.colorScheme.onSurface;
+        final mutedText = onSurface.withValues(alpha: 0.65);
+        return Dialog(
+          backgroundColor: cardBg,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusXl)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppDimensions.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 60, height: 60,
+                  decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(14)),
+                  child: Icon(Icons.mosque, color: onPrimary, size: 32),
                 ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.favorite, color: AppColors.gold, size: 18),
-                    SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'لا تنسونا من صالح دعائكم',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 17, fontWeight: FontWeight.bold),
+                const SizedBox(height: AppDimensions.md),
+                Text('إبراهيم', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 26, fontWeight: FontWeight.bold)),
+                Text('الإصدار 1.0.0', style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)),
+                const SizedBox(height: AppDimensions.md),
+                Text('مرافقك الروحي اليومي', textAlign: TextAlign.center,
+                  style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16)),
+                const SizedBox(height: AppDimensions.lg),
+                Container(
+                  padding: const EdgeInsets.all(AppDimensions.md),
+                  decoration: BoxDecoration(
+                    color: primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                    border: Border.all(color: primary.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.favorite, color: primary, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'لا تنسونا من صالح دعائكم',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 17, fontWeight: FontWeight.bold),
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 8),
-                    Icon(Icons.favorite, color: AppColors.gold, size: 18),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppDimensions.lg),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () { Navigator.pop(context); _openWhatsApp(); },
-                  icon: const Icon(Icons.chat, size: 18),
-                  label: const Text('مراسلة المطور عبر واتساب', style: TextStyle(fontFamily: 'Amiri', fontSize: 14)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF25D366),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMd)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                      const SizedBox(width: 8),
+                      Icon(Icons.favorite, color: primary, size: 18),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(height: AppDimensions.sm),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('إغلاق', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri')),
-              ),
-            ],
+                const SizedBox(height: AppDimensions.lg),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () { Navigator.pop(ctx); _openWhatsApp(); },
+                    icon: const Icon(Icons.chat, size: 18),
+                    label: const Text('مراسلة المطور عبر واتساب', style: TextStyle(fontFamily: 'Amiri', fontSize: 14)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF25D366),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMd)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.sm),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text('إغلاق', style: TextStyle(color: mutedText, fontFamily: 'Amiri')),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

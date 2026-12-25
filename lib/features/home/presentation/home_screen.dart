@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hijri/hijri_calendar.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/storage/local_storage.dart';
@@ -43,8 +42,15 @@ class HomeScreen extends ConsumerWidget {
     final hijriMonth = _hijriMonths[today.hMonth - 1];
     final suggestion = DailySuggestion.getForToday();
 
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final primaryMuted = primary.withValues(alpha: 0.3);
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
     return Scaffold(
-      backgroundColor: AppColors.navy,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -67,17 +73,17 @@ class HomeScreen extends ConsumerWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: AppDimensions.sm),
                             decoration: BoxDecoration(
-                              color: AppColors.navyLight,
+                              color: cardBg,
                               borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                              border: Border.all(color: AppColors.goldMuted),
+                              border: Border.all(color: primaryMuted),
                             ),
                             child: Column(
                               children: [
-                                const Icon(Icons.calendar_month, color: AppColors.gold, size: 14),
+                                Icon(Icons.calendar_month, color: primary, size: 14),
                                 const SizedBox(height: 2),
-                                Text(dayName, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 11, fontWeight: FontWeight.w700)),
+                                Text(dayName, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 11, fontWeight: FontWeight.w700)),
                                 const SizedBox(height: 2),
-                                Text('${today.hDay} $hijriMonth', style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 10)),
+                                Text('${today.hDay} $hijriMonth', style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 10)),
                               ],
                             ),
                           ),
@@ -90,18 +96,18 @@ class HomeScreen extends ConsumerWidget {
                           loading: () => Container(
                             height: 60,
                             decoration: BoxDecoration(
-                              color: AppColors.navyLight,
+                              color: cardBg,
                               borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                             ),
-                            child: const Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold))),
+                            child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: primary))),
                           ),
                           error: (_, __) => Container(
                             height: 60,
                             decoration: BoxDecoration(
-                              color: AppColors.navyLight,
+                              color: cardBg,
                               borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                             ),
-                            child: const Center(child: Icon(Icons.error_outline, color: AppColors.goldMuted)),
+                            child: Center(child: Icon(Icons.error_outline, color: primaryMuted)),
                           ),
                           data: (schedule) => _CompactPrayerCard(schedule: schedule),
                         ),
@@ -114,9 +120,9 @@ class HomeScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: AppDimensions.md, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.navyLight,
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                      border: Border.all(color: AppColors.goldMuted),
+                      border: Border.all(color: primaryMuted),
                     ),
                     child: Row(
                       children: [
@@ -128,7 +134,7 @@ class HomeScreen extends ConsumerWidget {
                             textDirection: TextDirection.rtl,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 13, height: 1.4),
+                            style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 13, height: 1.4),
                           ),
                         ),
                       ],
@@ -181,6 +187,13 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildMoodSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final primaryMuted = primary.withValues(alpha: 0.3);
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
     const moods = [
       ('😰', 'قلق'),
       ('🙏', 'شاكر'),
@@ -192,8 +205,8 @@ class HomeScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('كيف تشعر الآن؟',
-          style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
+        Text('كيف تشعر الآن؟',
+          style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: AppDimensions.md),
         SizedBox(
           height: 64,
@@ -207,9 +220,9 @@ class HomeScreen extends ConsumerWidget {
                   width: 56,
                   margin: const EdgeInsets.only(left: AppDimensions.sm),
                   decoration: BoxDecoration(
-                    color: AppColors.navyLight,
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                    border: Border.all(color: AppColors.goldMuted),
+                    border: Border.all(color: primaryMuted),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -217,7 +230,7 @@ class HomeScreen extends ConsumerWidget {
                       Text(moods[i].$1, style: const TextStyle(fontSize: 18)),
                       const SizedBox(height: 2),
                       Text(moods[i].$2,
-                        style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 10)),
+                        style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 10)),
                     ],
                   ),
                 ),
@@ -230,16 +243,22 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final primaryMuted = primary.withValues(alpha: 0.35);
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+
     return Container(
       margin: const EdgeInsets.fromLTRB(AppDimensions.lg, AppDimensions.lg, AppDimensions.lg, AppDimensions.sm),
       padding: const EdgeInsets.symmetric(horizontal: AppDimensions.md, vertical: AppDimensions.sm),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A111E), // Darker than standard Navy
+        color: cardBg,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-        border: Border.all(color: AppColors.goldMuted.withValues(alpha: 0.4), width: 1),
+        border: Border.all(color: primaryMuted, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -252,14 +271,14 @@ class HomeScreen extends ConsumerWidget {
             child: Image.asset('assets/images/app_icon.png', height: 36, width: 36),
           ),
           const SizedBox(width: 12),
-          const Column(
+          Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('إبراهيم',
-                style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold, height: 1.2)),
+                style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold, height: 1.2)),
               Text('رفيقك الديني',
-                style: TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, height: 1.2)),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.75), fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, height: 1.2)),
             ],
           ),
           const Spacer(),
@@ -268,11 +287,11 @@ class HomeScreen extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.navyLight.withValues(alpha: 0.5),
+                color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                border: Border.all(color: AppColors.goldMuted.withValues(alpha: 0.3)),
+                border: Border.all(color: primaryMuted),
               ),
-              child: const Icon(Icons.search, color: AppColors.gold, size: 20),
+              child: Icon(Icons.search, color: primary, size: 20),
             ),
           ),
         ],
@@ -324,13 +343,21 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final onPrimary = theme.colorScheme.onPrimary;
+
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
         height: 60,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFB8973C), AppColors.gold, Color(0xFFE8C97A)],
+          gradient: LinearGradient(
+            colors: [
+              primary.withValues(alpha: 0.85),
+              primary,
+              Color.lerp(primary, Colors.white, 0.2) ?? primary,
+            ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
@@ -339,7 +366,7 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
         padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm),
         child: Row(
           children: [
-            const Icon(Icons.mosque, color: AppColors.navy, size: 16),
+            Icon(Icons.mosque, color: onPrimary, size: 16),
             const SizedBox(width: 6),
             Expanded(
               child: Column(
@@ -348,16 +375,16 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
                 children: [
                   Text(
                     widget.schedule.nextPrayerName,
-                    style: const TextStyle(color: AppColors.navy, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: onPrimary, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                   Text(
                     'متبقي ${_formatDuration(_remaining)}',
-                    style: const TextStyle(color: AppColors.navy, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w500),
+                    style: TextStyle(color: onPrimary, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: AppColors.navy, size: 12),
+            Icon(Icons.arrow_forward_ios, color: onPrimary, size: 12),
           ],
         ),
       ),
@@ -371,21 +398,26 @@ class _CompactVerseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final primaryMuted = primary.withValues(alpha: 0.3);
+    final cardBg = theme.cardColor;
+
     return Container(
       padding: const EdgeInsets.all(AppDimensions.sm),
       decoration: BoxDecoration(
-        color: AppColors.navyLight,
+        color: cardBg,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: AppColors.goldMuted),
+        border: Border.all(color: primaryMuted),
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.menu_book, color: AppColors.gold, size: 13),
+              Icon(Icons.menu_book, color: primary, size: 13),
               const SizedBox(width: 4),
-              Text('آية اليوم', style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('آية اليوم', style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 6),
@@ -393,12 +425,12 @@ class _CompactVerseCard extends StatelessWidget {
             '﴿ ${verse.arabic} ﴾',
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
-            style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 16, height: 1.6, fontWeight: FontWeight.w400),
+            style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 16, height: 1.6, fontWeight: FontWeight.w400),
           ),
           const SizedBox(height: 2),
           Text(
             '— سورة ${verse.surah}، الآية ${verse.ayah}',
-            style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 10),
+            style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.65), fontFamily: 'Amiri', fontSize: 10),
           ),
         ],
       ),
@@ -412,52 +444,59 @@ class _CompactHadithCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final primaryMuted = primary.withValues(alpha: 0.3);
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
     return Container(
       padding: const EdgeInsets.all(AppDimensions.sm),
       decoration: BoxDecoration(
-        color: AppColors.navyLight,
+        color: cardBg,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: AppColors.goldMuted),
+        border: Border.all(color: primaryMuted),
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.chat, color: AppColors.gold, size: 13),
+              Icon(Icons.chat, color: primary, size: 13),
               const SizedBox(width: 4),
-              Text('حديث اليوم — ${hadith.number}', style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('حديث اليوم — ${hadith.number}', style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm, vertical: 2),
             decoration: BoxDecoration(
-              color: AppColors.navy,
+              color: theme.scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
             ),
-            child: Text(hadith.source, style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 9)),
+            child: Text(hadith.source, style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 9)),
           ),
           const SizedBox(height: 4),
           Text(
             'عن ${hadith.narrator} رضي الله عنه قال:',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.goldLight, fontFamily: 'Amiri', fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.85), fontFamily: 'Amiri', fontSize: 13, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
             '«${hadith.arabic}»',
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
-            style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 15, height: 1.6),
+            style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 15, height: 1.6),
           ),
           const SizedBox(height: 4),
-          Container(height: 1, decoration: const BoxDecoration(color: AppColors.goldMuted)),
+          Container(height: 1, decoration: BoxDecoration(color: primaryMuted)),
           const SizedBox(height: 4),
           Text(
             hadith.translation,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 11, height: 1.4),
+            style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 11, height: 1.4),
           ),
         ],
       ),

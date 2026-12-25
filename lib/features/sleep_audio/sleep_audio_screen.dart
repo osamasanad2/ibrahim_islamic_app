@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/offline_audio_manager.dart';
 import '../../core/utils/quran_audio.dart';
 
 class _SleepSurah {
@@ -107,12 +108,62 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
   int? _selectedTimerMinutes;
   int? _remainingSeconds;
 
+  Set<int> _downloadedSurahs = {};
+  final Map<int, double> _downloadProgress = {};
+
   _SleepSurah get _currentSurah => _curatedSurahs[_selectedSurahIndex];
 
   @override
   void initState() {
     super.initState();
     _setupAudioListeners();
+    _refreshDownloadedSurahs();
+  }
+
+  Future<void> _refreshDownloadedSurahs() async {
+    final code = _selectedReciterCode;
+    final downloaded =
+        await OfflineAudioManager.instance.getDownloadedSurahs(code);
+    if (!mounted || code != _selectedReciterCode) return;
+    setState(() => _downloadedSurahs = downloaded);
+  }
+
+  Future<void> _downloadSurah(int surahNumber) async {
+    if (_downloadProgress.containsKey(surahNumber)) return;
+    final reciterCode = _selectedReciterCode;
+    setState(() {
+      _downloadProgress[surahNumber] = 0.0;
+    });
+
+    try {
+      await OfflineAudioManager.instance.downloadSurah(
+        reciterCode,
+        surahNumber,
+        onProgress: (progress) {
+          if (!mounted || reciterCode != _selectedReciterCode) return;
+          setState(() {
+            _downloadProgress[surahNumber] = progress;
+          });
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _downloadProgress.remove(surahNumber);
+        if (reciterCode == _selectedReciterCode) {
+          _downloadedSurahs = {..._downloadedSurahs, surahNumber};
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _downloadProgress.remove(surahNumber);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تعذر تحميل السورة، يرجى التحقق من الاتصال بالإنترنت'),
+        ),
+      );
+    }
   }
 
   void _setupAudioListeners() {
@@ -145,10 +196,8 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
   }
 
   Future<void> _loadAndPlay({bool autoPlay = true}) async {
-    final url = QuranAudio.getSurahUrl(
-      _currentSurah.number,
-      reciterCode: _selectedReciterCode,
-    );
+    final surahNumber = _currentSurah.number;
+    final reciterCode = _selectedReciterCode;
 
     setState(() {
       _isLoading = true;
@@ -159,7 +208,19 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
 
     try {
       await _player.setVolume(1.0);
-      await _player.setUrl(url);
+      final isOffline = await OfflineAudioManager.instance
+          .isDownloaded(reciterCode, surahNumber);
+      if (isOffline) {
+        final localFile = await OfflineAudioManager.instance
+            .getLocalFile(reciterCode, surahNumber);
+        await _player.setFilePath(localFile.path);
+      } else {
+        final url = QuranAudio.getSurahUrl(
+          surahNumber,
+          reciterCode: reciterCode,
+        );
+        await _player.setUrl(url);
+      }
       await _player.setLoopMode(_isRepeat ? LoopMode.one : LoopMode.off);
       _hasLoadedCurrent = true;
       if (autoPlay) {
@@ -224,7 +285,10 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
       _selectedReciterName = name;
       _selectedReciterCode = info.code;
       _hasLoadedCurrent = false;
+      _downloadedSurahs = {};
+      _downloadProgress.clear();
     });
+    _refreshDownloadedSurahs();
     if (wasPlaying) {
       await _loadAndPlay(autoPlay: true);
     }
@@ -594,6 +658,8 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          _buildOfflineDownloadChip(_currentSurah.number),
           if (_errorMessage != null) ...[
             const SizedBox(height: 14),
             Container(
@@ -957,6 +1023,9 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      _buildSurahItemDownloadAction(surah.number),
+                      const SizedBox(width: 6),
                       Icon(
                         isSelected && _isPlaying
                             ? Icons.graphic_eq_rounded
@@ -974,6 +1043,163 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildOfflineDownloadChip(int surahNumber) {
+    final isDownloaded = _downloadedSurahs.contains(surahNumber);
+    final progress = _downloadProgress[surahNumber];
+
+    if (isDownloaded) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.goldMuted,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.offline_pin_rounded,
+              color: AppColors.goldLight,
+              size: 16,
+            ),
+            SizedBox(width: 6),
+            Text(
+              'متاح بدون نت ✓',
+              style: TextStyle(
+                color: AppColors.goldLight,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (progress != null) {
+      final percent = (progress * 100).round();
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: _oledCard,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(
+                value: progress > 0 ? progress : null,
+                strokeWidth: 2,
+                color: AppColors.goldLight,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'جاري التحميل $percent%',
+              style: const TextStyle(
+                color: AppColors.goldLight,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return InkWell(
+      onTap: () => _downloadSurah(surahNumber),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: _oledCard,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.Dark.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.download_for_offline_outlined,
+              color: AppColors.goldLight,
+              size: 17,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'تحميل بدون نت',
+              style: TextStyle(
+                color: AppColors.Dark.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSurahItemDownloadAction(int surahNumber) {
+    final isDownloaded = _downloadedSurahs.contains(surahNumber);
+    final progress = _downloadProgress[surahNumber];
+
+    if (isDownloaded) {
+      return Tooltip(
+        message: 'متاح بدون نت ✓',
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.goldMuted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Text(
+            'متاح بدون نت ✓',
+            style: TextStyle(
+              color: AppColors.goldLight,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (progress != null) {
+      final percent = (progress * 100).round();
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          '$percent%',
+          style: const TextStyle(
+            color: AppColors.goldLight,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
+        ),
+      );
+    }
+
+    return IconButton(
+      tooltip: 'تحميل بدون نت',
+      onPressed: () => _downloadSurah(surahNumber),
+      icon: Icon(
+        Icons.download_for_offline_outlined,
+        color: AppColors.Dark.textSecondary,
+        size: 22,
+      ),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
     );
   }
 }
