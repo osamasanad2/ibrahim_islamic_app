@@ -8,6 +8,7 @@ import '../../../core/constants/app_dimensions.dart';
 import '../../../core/services/recent_activity_service.dart';
 import '../../../core/storage/local_storage.dart';
 import '../data/offline_book_manager.dart';
+import '../../quran/data/offline_tafsir_manager.dart';
 
 class IslamicBooksScreen extends StatefulWidget {
   const IslamicBooksScreen({super.key});
@@ -151,6 +152,54 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                           ),
                         );
                       },
+                    ),
+                  ),
+                  const SizedBox(height: AppDimensions.md),
+                  GestureDetector(
+                    onTap: () => showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => const _TafsirLibrarySheet(),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.navyLight,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                        border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.cloud_download_rounded, color: AppColors.gold, size: 26),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'مكتبة التفاسير وعلوم القرآن',
+                                  style: TextStyle(
+                                    color: AppColors.gold,
+                                    fontFamily: 'Amiri',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  'حمّل التفاسير والإعراب والبلاغة للقراءة بدون نت',
+                                  style: TextStyle(
+                                    color: AppColors.textOnDarkMuted,
+                                    fontFamily: 'Amiri',
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 15),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppDimensions.md),
@@ -457,6 +506,236 @@ class _BookCardState extends State<_BookCard> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TafsirLibrarySheet extends StatefulWidget {
+  const _TafsirLibrarySheet();
+
+  @override
+  State<_TafsirLibrarySheet> createState() => _TafsirLibrarySheetState();
+}
+
+class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
+  static const List<Map<String, String>> _tafsirItems = [
+    {'id': 'jalalayn', 'title': 'تفسير الجلالين', 'subtitle': 'جلال الدين المحلي والسيوطي • 6,236 آية'},
+    {'id': 'qurtubi', 'title': 'تفسير القرطبي', 'subtitle': 'الجامع لأحكام القرآن • 6,236 آية'},
+    {'id': 'baghawi', 'title': 'تفسير البغوي', 'subtitle': 'معالم التنزيل • 6,236 آية'},
+    {'id': 'waseet', 'title': 'التفسير الوسيط', 'subtitle': 'محمد سيد طنطاوي • 6,236 آية'},
+    {'id': 'miqbas', 'title': 'تنوير المقباس', 'subtitle': 'منسوب لابن عباس • 6,236 آية'},
+    {'id': 'irab', 'title': 'الإعراب الميسر للقرآن', 'subtitle': 'إعراب جميع آيات القرآن بدون نت'},
+    {'id': 'balagha', 'title': 'الكشاف للزمخشري (البلاغة)', 'subtitle': 'البلاغة والبيان القرآني بدون نت'},
+    {'id': 'words_benefits', 'title': 'الميسر في غريب القرآن', 'subtitle': 'معاني الكلمات القرآنية بدون نت'},
+  ];
+
+  final Map<String, bool> _downloaded = {};
+  final Map<String, double?> _progress = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStates();
+  }
+
+  Future<void> _loadStates() async {
+    for (final item in _tafsirItems) {
+      final id = item['id']!;
+      final ok = await OfflineTafsirManager.instance.isDownloaded(id);
+      if (mounted) {
+        setState(() => _downloaded[id] = ok);
+      }
+    }
+  }
+
+  Future<void> _download(String id, String title) async {
+    if (_progress[id] != null) return;
+    setState(() => _progress[id] = 0.0);
+    try {
+      await OfflineTafsirManager.instance.downloadTafsir(
+        id,
+        onProgress: (p) {
+          if (mounted) setState(() => _progress[id] = p);
+        },
+      );
+      if (mounted) {
+        setState(() {
+          _progress[id] = null;
+          _downloaded[id] = true;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم تحميل "$title" كاملاً للعمل بدون نت')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _progress[id] = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر التحميل، تأكد من الاتصال بالإنترنت')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.78,
+        minChildSize: 0.5,
+        maxChildSize: 0.92,
+        builder: (context, controller) => Container(
+          decoration: const BoxDecoration(
+            color: AppColors.navy,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
+                child: Text(
+                  'مكتبة التفاسير وعلوم القرآن (بدون نت)',
+                  style: TextStyle(
+                    color: AppColors.gold,
+                    fontFamily: 'Amiri',
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'بعد التحميل تعمل هذه المصادر تلقائياً بدون إنترنت عند الضغط على أي آية في المصحف',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textOnDarkMuted,
+                    fontFamily: 'Amiri',
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ListView.separated(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  itemCount: _tafsirItems.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final item = _tafsirItems[index];
+                    final id = item['id']!;
+                    final title = item['title']!;
+                    final subtitle = item['subtitle']!;
+                    final isDone = _downloaded[id] ?? false;
+                    final prog = _progress[id];
+
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.navyLight,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDone
+                              ? AppColors.success.withValues(alpha: 0.5)
+                              : AppColors.goldMuted.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 24),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: const TextStyle(
+                                    color: AppColors.textOnDark,
+                                    fontFamily: 'Amiri',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  subtitle,
+                                  style: const TextStyle(
+                                    color: AppColors.textOnDarkMuted,
+                                    fontFamily: 'Amiri',
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (prog != null)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.gold,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${(prog * 100).round()}%',
+                                  style: const TextStyle(
+                                    color: AppColors.gold,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            )
+                          else if (isDone)
+                            const Text(
+                              'محمّل ✓',
+                              style: TextStyle(
+                                color: AppColors.success,
+                                fontFamily: 'Amiri',
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            )
+                          else
+                            ElevatedButton.icon(
+                              onPressed: () => _download(id, title),
+                              icon: const Icon(Icons.download_rounded, size: 16),
+                              label: const Text('تحميل', style: TextStyle(fontFamily: 'Amiri')),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.gold,
+                                foregroundColor: AppColors.navy,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
