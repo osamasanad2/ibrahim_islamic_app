@@ -98,7 +98,64 @@ class BookRepository {
     return null;
   }
 
+  Future<BookContent?> _loadHadithBook(int bookId, String assetPath) async {
+    try {
+      final raw = await _loadGzipAsset(assetPath);
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      final rawChapters = (data['chapters'] as List?) ?? const [];
+      final rawHadiths = (data['hadiths'] as List?) ?? const [];
+
+      final Map<int, String> chapterTitles = {};
+      for (final ch in rawChapters) {
+        if (ch is Map) {
+          final id = ch['id'];
+          final title = (ch['arabic'] as String?)?.trim();
+          if (id is int && title != null && title.isNotEmpty) {
+            chapterTitles[id] = title;
+          }
+        }
+      }
+
+      final Map<int, List<BookSection>> grouped = {};
+      for (final h in rawHadiths) {
+        if (h is Map) {
+          final chId = (h['chapterId'] as int?) ?? 0;
+          final num = h['number'] ?? h['id'] ?? '';
+          final arabic = (h['arabic'] as String?)?.trim() ?? '';
+          if (arabic.isEmpty) continue;
+          grouped.putIfAbsent(chId, () => []).add(
+                BookSection(
+                  title: 'حديث رقم $num',
+                  text: arabic,
+                ),
+              );
+        }
+      }
+
+      final chapters = <BookChapter>[];
+      final orderedIds = grouped.keys.toList()..sort();
+      for (final chId in orderedIds) {
+        chapters.add(BookChapter(
+          title: chapterTitles[chId] ?? 'باب $chId',
+          sections: grouped[chId]!,
+        ));
+      }
+
+      return BookContent(bookId: bookId, chapters: chapters);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<BookContent?> loadContent(int bookId) async {
+    if (bookId == 2) {
+      final full = await _loadHadithBook(2, 'assets/hadith/bukhari.json.gz');
+      if (full != null && full.chapters.isNotEmpty) return full;
+    }
+    if (bookId == 3) {
+      final full = await _loadHadithBook(3, 'assets/hadith/muslim.json.gz');
+      if (full != null && full.chapters.isNotEmpty) return full;
+    }
     final separateFile = _separateContentFiles[bookId];
     if (separateFile != null) {
       try {
