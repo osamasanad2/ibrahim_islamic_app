@@ -216,6 +216,7 @@ class _BookCard extends StatefulWidget {
 class _BookCardState extends State<_BookCard> {
   int _readCount = 0;
   int _totalChapters = 0;
+  int _savedPage = 0;
   bool _isDownloaded = false;
   bool _isDownloading = false;
   double _downloadProgress = 0.0;
@@ -278,6 +279,9 @@ class _BookCardState extends State<_BookCard> {
     if (!hasExternal) {
       _readCount = storage.getBookReadCount(bookId);
       _totalChapters = storage.getBookTotalChapters(bookId);
+      final bm = int.tryParse(storage.getString('book_${bookId}_bookmark_page', defaultValue: '0')) ?? 0;
+      final lp = int.tryParse(storage.getString('book_${bookId}_last_page', defaultValue: '0')) ?? 0;
+      _savedPage = bm > 0 ? bm : lp;
     }
   }
 
@@ -350,6 +354,26 @@ class _BookCardState extends State<_BookCard> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  const SizedBox(height: 6),
+                  if (_savedPage > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.bookmark_rounded, size: 13, color: AppColors.gold),
+                          const SizedBox(width: 4),
+                          Text(
+                            'توقفت عند ص $_savedPage',
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontFamily: 'Amiri',
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     Row(
                       children: [
                         if (_totalChapters > 0) ...[

@@ -49,6 +49,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
 
   late PageController _pageController;
   int _currentPageIndex = 0;
+  int _bookmarkedPage = 0;
   bool _isNightMode = false;
   double _fontSize = 19.0;
   String _tocQuery = '';
@@ -126,10 +127,14 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
       }
 
       final savedPageStr = _storage.getString('book_${widget.bookId}_last_page', defaultValue: '0');
-      final savedPage = (int.tryParse(savedPageStr) ?? 0).clamp(0, pages.isEmpty ? 0 : pages.length - 1);
+      final bookmarkStr = _storage.getString('book_${widget.bookId}_bookmark_page', defaultValue: '0');
+      final maxPage = pages.isEmpty ? 0 : pages.length - 1;
+      final savedBookmark = (int.tryParse(bookmarkStr) ?? 0).clamp(0, maxPage);
+      final savedPage = (int.tryParse(savedPageStr) ?? 0).clamp(0, maxPage);
+      final initialPage = savedPage > 0 ? savedPage : savedBookmark;
 
       _pageController.dispose();
-      _pageController = PageController(initialPage: savedPage);
+      _pageController = PageController(initialPage: initialPage);
 
       setState(() {
         _bookMeta = meta;
@@ -138,7 +143,8 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         _readChapters = savedChapters;
         _pages = pages;
         _chapterStartPage = chapterStarts;
-        _currentPageIndex = savedPage;
+        _currentPageIndex = initialPage;
+        _bookmarkedPage = savedBookmark;
         _loading = false;
       });
 
@@ -243,6 +249,24 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     _storage.saveDouble('book_reader_font_size', next);
   }
 
+  void _toggleBookmarkPage() {
+    if (_currentPageIndex <= 0) return;
+    final nextBookmark = _bookmarkedPage == _currentPageIndex ? 0 : _currentPageIndex;
+    setState(() => _bookmarkedPage = nextBookmark);
+    _storage.saveString('book_${widget.bookId}_bookmark_page', nextBookmark.toString());
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          nextBookmark > 0
+              ? 'تم حفظ الصفحة $nextBookmark للرجوع إليها لاحقاً'
+              : 'تم إزالة علامة الحفظ',
+          textDirection: TextDirection.rtl,
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final paperBg = _isNightMode ? const Color(0xFF141A26) : const Color(0xFFFBF5E6);
@@ -276,6 +300,19 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
           ),
           actions: [
             if (_pages.isNotEmpty) ...[
+              if (_currentPageIndex > 0)
+                IconButton(
+                  icon: Icon(
+                    _bookmarkedPage == _currentPageIndex
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: _bookmarkedPage == _currentPageIndex
+                        ? AppColors.gold
+                        : Colors.white,
+                  ),
+                  tooltip: 'حفظ الصفحة الحالية',
+                  onPressed: _toggleBookmarkPage,
+                ),
               IconButton(
                 icon: const Icon(Icons.text_decrease, size: 20),
                 tooltip: 'تصغير الخط',
@@ -476,6 +513,24 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                 _jumpToPage(0);
               },
             ),
+            if (_bookmarkedPage > 0)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.bookmark_rounded, color: AppColors.gold, size: 20),
+                title: Text(
+                  'العودة للصفحة المحفوظة (ص $_bookmarkedPage)',
+                  style: const TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.gold,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _jumpToPage(_bookmarkedPage);
+                },
+              ),
             Divider(height: 1, color: mutedColor.withValues(alpha: 0.2)),
             Expanded(
               child: ListView.separated(
