@@ -1,7 +1,15 @@
 class ReciterInfo {
   final String code;
   final String baseUrl;
-  const ReciterInfo({required this.code, required this.baseUrl});
+  final String riwayah;
+  final String? imageUrl;
+
+  const ReciterInfo({
+    required this.code,
+    required this.baseUrl,
+    this.riwayah = 'حفص عن عاصم - مرتل',
+    this.imageUrl,
+  });
 }
 
 class QuranAudio {

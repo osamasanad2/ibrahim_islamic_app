@@ -4,7 +4,6 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/utils/audio_service.dart';
 import '../../../../core/utils/offline_audio_manager.dart';
@@ -43,7 +42,9 @@ enum RepeatMode {
 }
 
 class SurahAudioScreen extends ConsumerStatefulWidget {
-  const SurahAudioScreen({super.key});
+  final String? initialReciterCode;
+
+  const SurahAudioScreen({super.key, this.initialReciterCode});
 
   @override
   ConsumerState<SurahAudioScreen> createState() => _SurahAudioScreenState();
@@ -52,13 +53,25 @@ class SurahAudioScreen extends ConsumerStatefulWidget {
 class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   static const List<double> _speedOptions = [0.75, 1.0, 1.25, 1.5];
 
+  /// When null -> View 1 (Reciters Directory).
+  /// When non-null -> View 2 (Selected Reciter's 114 Surahs).
+  String? _selectedReciterCode;
+
+  /// Reciter currently loaded/playing in the docked bottom player.
+  String _playingReciterCode = 'afs';
+
+  final TextEditingController _reciterSearchController =
+      TextEditingController();
+  final TextEditingController _surahSearchController = TextEditingController();
+  String _reciterQuery = '';
+  String _surahQuery = '';
+
   int? _currentSurah;
   bool _isPlaying = false;
   Duration _position = Duration.zero;
   Duration? _duration;
   double _volume = 1.0;
   double _speed = 1.0;
-  String _reciterCode = 'afs';
   RepeatMode _repeatMode = RepeatMode.none;
 
   // A-B Range Loop state
@@ -74,8 +87,9 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   // Background audio session
   AudioSession? _audioSession;
 
-  Set<int> _downloadedSurahs = {};
-  final Map<int, double> _downloadProgress = {};
+  // Offline downloads state
+  final Map<String, Set<int>> _downloadedByReciter = {};
+  final Map<String, Map<int, double>> _downloadProgressByReciter = {};
 
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<Duration?>? _durationSub;
@@ -85,7 +99,12 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedReciterCode = widget.initialReciterCode;
+    if (widget.initialReciterCode != null) {
+      _playingReciterCode = widget.initialReciterCode!;
+    }
     _initAudioSession();
+
     final audio = ref.read(audioServiceProvider);
     _positionSub = audio.positionStream.listen((p) {
       if (!mounted) return;
@@ -111,7 +130,11 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
         _onSurahComplete();
       }
     });
-    _refreshDownloadedSurahs();
+
+    _refreshAllDownloadedCounts();
+    if (_selectedReciterCode != null) {
+      _refreshDownloadedSurahs(_selectedReciterCode!);
+    }
   }
 
   Future<void> _initAudioSession() async {
@@ -135,19 +158,44 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     }
   }
 
-  Future<void> _refreshDownloadedSurahs() async {
-    final code = _reciterCode;
-    final downloaded =
-        await OfflineAudioManager.instance.getDownloadedSurahs(code);
-    if (!mounted || code != _reciterCode) return;
-    setState(() => _downloadedSurahs = downloaded);
+  Future<void> _refreshAllDownloadedCounts() async {
+    final entries = QuranAudio.reciters.values.toList();
+    final results = await Future.wait(
+      entries.map(
+        (r) async => MapEntry(
+          r.code,
+          await OfflineAudioManager.instance.getDownloadedSurahs(r.code),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      for (final entry in results) {
+        _downloadedByReciter[entry.key] = entry.value;
+      }
+    });
   }
 
-  Future<void> _downloadSurah(int number) async {
-    if (_downloadProgress.containsKey(number)) return;
-    final reciterCode = _reciterCode;
+  Future<void> _refreshDownloadedSurahs(String reciterCode) async {
+    final downloaded =
+        await OfflineAudioManager.instance.getDownloadedSurahs(reciterCode);
+    if (!mounted) return;
     setState(() {
-      _downloadProgress[number] = 0.0;
+      _downloadedByReciter[reciterCode] = downloaded;
+    });
+  }
+
+  Set<int> _downloadedFor(String reciterCode) =>
+      _downloadedByReciter[reciterCode] ?? const {};
+
+  double? _progressFor(String reciterCode, int surahNumber) =>
+      _downloadProgressByReciter[reciterCode]?[surahNumber];
+
+  Future<void> _downloadSurah(String reciterCode, int number) async {
+    if (_progressFor(reciterCode, number) != null) return;
+    setState(() {
+      _downloadProgressByReciter.putIfAbsent(reciterCode, () => {})[number] =
+          0.0;
     });
 
     try {
@@ -155,23 +203,25 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
         reciterCode,
         number,
         onProgress: (progress) {
-          if (!mounted || reciterCode != _reciterCode) return;
+          if (!mounted) return;
           setState(() {
-            _downloadProgress[number] = progress;
+            _downloadProgressByReciter
+                .putIfAbsent(reciterCode, () => {})[number] = progress;
           });
         },
       );
       if (!mounted) return;
       setState(() {
-        _downloadProgress.remove(number);
-        if (reciterCode == _reciterCode) {
-          _downloadedSurahs = {..._downloadedSurahs, number};
-        }
+        _downloadProgressByReciter[reciterCode]?.remove(number);
+        _downloadedByReciter[reciterCode] = {
+          ..._downloadedFor(reciterCode),
+          number,
+        };
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _downloadProgress.remove(number);
+        _downloadProgressByReciter[reciterCode]?.remove(number);
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -183,6 +233,8 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
 
   @override
   void dispose() {
+    _reciterSearchController.dispose();
+    _surahSearchController.dispose();
     _sleepTimer?.cancel();
     _positionSub?.cancel();
     _durationSub?.cancel();
@@ -198,39 +250,41 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
       return;
     }
     if (_repeatMode == RepeatMode.one) {
-      _playSurah(_currentSurah!);
+      _playSurah(_currentSurah!, reciterCode: _playingReciterCode);
       return;
     }
     if (_repeatMode == RepeatMode.all) {
       final next = _currentSurah! >= 114 ? 1 : _currentSurah! + 1;
-      _playSurah(next);
+      _playSurah(next, reciterCode: _playingReciterCode);
     }
   }
 
-  Future<void> _playSurah(int number) async {
+  Future<void> _playSurah(int number, {String? reciterCode}) async {
+    final targetReciter = reciterCode ?? _selectedReciterCode ?? _playingReciterCode;
     await _activateAudioSession();
     setState(() {
       _currentSurah = number;
+      _playingReciterCode = targetReciter;
       _loopStart = null;
       _loopEnd = null;
     });
     final audio = ref.read(audioServiceProvider);
     final isOffline = await OfflineAudioManager.instance
-        .isDownloaded(_reciterCode, number);
+        .isDownloaded(targetReciter, number);
     final String sourceUri;
     if (isOffline) {
       final localFile = await OfflineAudioManager.instance
-          .getLocalFile(_reciterCode, number);
+          .getLocalFile(targetReciter, number);
       sourceUri = localFile.uri.toString();
     } else {
-      sourceUri = QuranAudio.getSurahUrl(number, reciterCode: _reciterCode);
+      sourceUri = QuranAudio.getSurahUrl(number, reciterCode: targetReciter);
     }
     await audio.play(
       sourceUri,
       surahNumber: number,
       surahName: surahNames[number],
-      reciterName: _reciterName(),
-      reciterCode: _reciterCode,
+      reciterName: _reciterNameFor(targetReciter),
+      reciterCode: targetReciter,
     );
     if (audio.speed != _speed) {
       await audio.setSpeed(_speed);
@@ -250,13 +304,13 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   Future<void> _nextSurah() async {
     if (_currentSurah == null) return;
     final next = _currentSurah! >= 114 ? 1 : _currentSurah! + 1;
-    await _playSurah(next);
+    await _playSurah(next, reciterCode: _playingReciterCode);
   }
 
   Future<void> _prevSurah() async {
     if (_currentSurah == null) return;
     final prev = _currentSurah! <= 1 ? 114 : _currentSurah! - 1;
-    await _playSurah(prev);
+    await _playSurah(prev, reciterCode: _playingReciterCode);
   }
 
   void _toggleAbLoop() {
@@ -359,249 +413,810 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     return '$m:$s';
   }
 
+  String _reciterNameFor(String code) {
+    return QuranAudio.reciters.entries
+        .firstWhere(
+          (e) => e.value.code == code,
+          orElse: () => QuranAudio.reciters.entries.first,
+        )
+        .key;
+  }
+
+  String _initialsFor(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return 'ق';
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1);
+    }
+    return '${parts.first.substring(0, 1)}${parts.last.substring(0, 1)}';
+  }
+
+  void _openReciter(String code) {
+    setState(() {
+      _selectedReciterCode = code;
+      _surahQuery = '';
+      _surahSearchController.clear();
+    });
+    _refreshDownloadedSurahs(code);
+  }
+
+  void _backToReciters() {
+    setState(() {
+      _selectedReciterCode = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.navy,
-      appBar: AppBar(
-        title: const Text('استماع القرآن'),
-        backgroundColor: AppColors.navy,
-        elevation: 0,
-        actions: [
-          GestureDetector(
-            onTap: () => _showReciterPicker(context),
-            child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.white12,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person, color: Colors.white70, size: 16),
-                  const SizedBox(width: 4),
-                  Text(_reciterName(), style: const TextStyle(color: Colors.white70, fontFamily: 'Amiri', fontSize: 13)),
-                ],
-              ),
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isViewingReciter = _selectedReciterCode != null;
+
+    return PopScope(
+      canPop: !isViewingReciter,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && isViewingReciter) {
+          _backToReciters();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        appBar: AppBar(
+          backgroundColor: theme.appBarTheme.backgroundColor ?? cs.surface,
+          foregroundColor: theme.appBarTheme.foregroundColor ?? cs.onSurface,
+          elevation: 0,
+          leading: isViewingReciter
+              ? IconButton(
+                  tooltip: 'العودة إلى القراء',
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  onPressed: _backToReciters,
+                )
+              : null,
+          title: Text(
+            isViewingReciter
+                ? _reciterNameFor(_selectedReciterCode!)
+                : 'القراء',
+            style: const TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
             ),
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (_currentSurah != null) _buildPlayerBar(),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(AppDimensions.lg),
-              itemCount: surahNames.length,
-              itemBuilder: (context, index) {
-                final number = index + 1;
-                final name = surahNames[number]!;
-                final isCurrent = _currentSurah == number;
-                return GestureDetector(
-                  onTap: () => _playSurah(number),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: AppDimensions.sm),
-                    padding: const EdgeInsets.symmetric(horizontal: AppDimensions.lg, vertical: AppDimensions.md),
-                    decoration: BoxDecoration(
-                      color: isCurrent ? AppColors.goldMuted : AppColors.navyLight,
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                      border: Border.all(color: isCurrent ? AppColors.gold : AppColors.goldMuted),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 36, height: 36,
-                          decoration: BoxDecoration(
-                            color: isCurrent ? AppColors.gold : AppColors.goldMuted,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Text('$number',
-                              style: TextStyle(
-                                color: isCurrent ? AppColors.navy : AppColors.gold,
-                                fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                        const SizedBox(width: AppDimensions.md),
-                        Expanded(
-                          child: Text(name,
-                            style: TextStyle(
-                              color: isCurrent ? AppColors.gold : AppColors.textOnDark,
-                              fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700)),
-                        ),
-                        _buildSurahDownloadButton(number),
-                        const SizedBox(width: 4),
-                        Icon(
-                          isCurrent && _isPlaying ? Icons.pause_circle : Icons.play_circle,
-                          color: isCurrent ? AppColors.gold : AppColors.textOnDarkMuted,
-                          size: 28,
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: isViewingReciter
+                  ? _buildReciterSurahsView(context, _selectedReciterCode!)
+                  : _buildRecitersDirectoryView(context),
             ),
-          ),
-        ],
+            if (_currentSurah != null) _buildDockedPlayerBar(context),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildSurahDownloadButton(int number) {
-    final isDownloaded = _downloadedSurahs.contains(number);
-    final progress = _downloadProgress[number];
+  // ===========================================================================
+  // VIEW 1: شاشة القراء (Reciters Directory)
+  // ===========================================================================
+  Widget _buildRecitersDirectoryView(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final query = _reciterQuery.trim();
+
+    final filteredReciters = QuranAudio.reciters.entries.where((entry) {
+      if (query.isEmpty) return true;
+      return entry.key.contains(query) || entry.value.riwayah.contains(query);
+    }).toList();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppDimensions.lg,
+            AppDimensions.sm,
+            AppDimensions.lg,
+            AppDimensions.md,
+          ),
+          child: _buildSearchField(
+            context: context,
+            controller: _reciterSearchController,
+            hintText: 'ابحث عن قارئ...',
+            onChanged: (value) => setState(() => _reciterQuery = value),
+            onClear: () {
+              _reciterSearchController.clear();
+              setState(() => _reciterQuery = '');
+            },
+          ),
+        ),
+        Expanded(
+          child: filteredReciters.isEmpty
+              ? Center(
+                  child: Text(
+                    'لا توجد نتائج مطابقة',
+                    style: TextStyle(
+                      color: cs.onSurface.withValues(alpha: 0.6),
+                      fontFamily: 'Amiri',
+                      fontSize: 18,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDimensions.lg,
+                    0,
+                    AppDimensions.lg,
+                    AppDimensions.lg,
+                  ),
+                  itemCount: filteredReciters.length,
+                  itemBuilder: (context, index) {
+                    final entry = filteredReciters[index];
+                    final name = entry.key;
+                    final info = entry.value;
+                    final downloadedCount = _downloadedFor(info.code).length;
+                    final isPlayingThisReciter =
+                        _currentSurah != null && _playingReciterCode == info.code;
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: AppDimensions.sm),
+                      child: Material(
+                        color: isPlayingThisReciter
+                            ? cs.primary.withValues(alpha: 0.14)
+                            : theme.cardColor,
+                        borderRadius:
+                            BorderRadius.circular(AppDimensions.radiusLg),
+                        child: InkWell(
+                          borderRadius:
+                              BorderRadius.circular(AppDimensions.radiusLg),
+                          onTap: () => _openReciter(info.code),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppDimensions.md,
+                              vertical: AppDimensions.md,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius:
+                                  BorderRadius.circular(AppDimensions.radiusLg),
+                              border: Border.all(
+                                color: isPlayingThisReciter
+                                    ? cs.primary
+                                    : cs.outlineVariant.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                _buildReciterAvatar(context, name, info),
+                                const SizedBox(width: AppDimensions.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        style: TextStyle(
+                                          color: isPlayingThisReciter
+                                              ? cs.primary
+                                              : cs.onSurface,
+                                          fontFamily: 'Amiri',
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 4,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        children: [
+                                          Text(
+                                            info.riwayah,
+                                            style: TextStyle(
+                                              color: cs.onSurface
+                                                  .withValues(alpha: 0.65),
+                                              fontFamily: 'Amiri',
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          if (downloadedCount > 0)
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 8,
+                                                vertical: 2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: cs.primary
+                                                    .withValues(alpha: 0.14),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(
+                                                    Icons.offline_pin_rounded,
+                                                    color: cs.primary,
+                                                    size: 13,
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    '$downloadedCount محمّلة',
+                                                    style: TextStyle(
+                                                      color: cs.primary,
+                                                      fontFamily: 'Amiri',
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_left_rounded,
+                                  color: cs.onSurface.withValues(alpha: 0.55),
+                                  size: 26,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReciterAvatar(
+    BuildContext context,
+    String name,
+    ReciterInfo info,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final fallback = Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            cs.primary.withValues(alpha: 0.9),
+            cs.secondary.withValues(alpha: 0.75),
+          ],
+        ),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.35),
+          width: 1.5,
+        ),
+      ),
+      child: Center(
+        child: Text(
+          _initialsFor(name),
+          style: TextStyle(
+            color: cs.onPrimary,
+            fontFamily: 'Amiri',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+
+    if (info.imageUrl == null || info.imageUrl!.trim().isEmpty) {
+      return fallback;
+    }
+
+    return ClipOval(
+      child: SizedBox(
+        width: 56,
+        height: 56,
+        child: Image.network(
+          info.imageUrl!,
+          width: 56,
+          height: 56,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback,
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // VIEW 2: سور القارئ (Reciter's 114 Surahs)
+  // ===========================================================================
+  Widget _buildReciterSurahsView(BuildContext context, String reciterCode) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final query = _surahQuery.trim();
+
+    final filteredSurahs = surahNames.entries.where((entry) {
+      if (query.isEmpty) return true;
+      return entry.value.contains(query) || entry.key.toString() == query;
+    }).toList();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppDimensions.lg,
+            AppDimensions.sm,
+            AppDimensions.lg,
+            AppDimensions.md,
+          ),
+          child: _buildSearchField(
+            context: context,
+            controller: _surahSearchController,
+            hintText: 'ابحث عن سورة...',
+            onChanged: (value) => setState(() => _surahQuery = value),
+            onClear: () {
+              _surahSearchController.clear();
+              setState(() => _surahQuery = '');
+            },
+          ),
+        ),
+        Expanded(
+          child: filteredSurahs.isEmpty
+              ? Center(
+                  child: Text(
+                    'لا توجد سورة مطابقة',
+                    style: TextStyle(
+                      color: cs.onSurface.withValues(alpha: 0.6),
+                      fontFamily: 'Amiri',
+                      fontSize: 18,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDimensions.lg,
+                    0,
+                    AppDimensions.lg,
+                    AppDimensions.lg,
+                  ),
+                  itemCount: filteredSurahs.length,
+                  itemBuilder: (context, index) {
+                    final entry = filteredSurahs[index];
+                    final number = entry.key;
+                    final name = entry.value;
+                    final isCurrent = _currentSurah == number &&
+                        _playingReciterCode == reciterCode;
+
+                    return GestureDetector(
+                      onTap: () => _playSurah(number, reciterCode: reciterCode),
+                      child: Container(
+                        margin:
+                            const EdgeInsets.only(bottom: AppDimensions.sm),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDimensions.md,
+                          vertical: AppDimensions.md,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isCurrent
+                              ? cs.primary.withValues(alpha: 0.14)
+                              : theme.cardColor,
+                          borderRadius:
+                              BorderRadius.circular(AppDimensions.radiusLg),
+                          border: Border.all(
+                            color: isCurrent
+                                ? cs.primary
+                                : cs.outlineVariant.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: isCurrent
+                                    ? cs.primary
+                                    : cs.primary.withValues(alpha: 0.14),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '$number',
+                                  style: TextStyle(
+                                    color:
+                                        isCurrent ? cs.onPrimary : cs.primary,
+                                    fontFamily: 'Inter',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppDimensions.md),
+                            Expanded(
+                              child: Text(
+                                name,
+                                style: TextStyle(
+                                  color: isCurrent ? cs.primary : cs.onSurface,
+                                  fontFamily: 'Amiri',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            _buildSurahDownloadButton(
+                              context,
+                              reciterCode,
+                              number,
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              isCurrent && _isPlaying
+                                  ? Icons.pause_circle_rounded
+                                  : Icons.play_circle_rounded,
+                              color: isCurrent
+                                  ? cs.primary
+                                  : cs.onSurface.withValues(alpha: 0.6),
+                              size: 30,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchField({
+    required BuildContext context,
+    required TextEditingController controller,
+    required String hintText,
+    required ValueChanged<String> onChanged,
+    required VoidCallback onClear,
+  }) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      style: TextStyle(
+        color: cs.onSurface,
+        fontFamily: 'Amiri',
+        fontSize: 16,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: TextStyle(
+          color: cs.onSurface.withValues(alpha: 0.5),
+          fontFamily: 'Amiri',
+          fontSize: 15,
+        ),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: cs.primary,
+        ),
+        suffixIcon: controller.text.isNotEmpty
+            ? IconButton(
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: cs.onSurface.withValues(alpha: 0.6),
+                  size: 20,
+                ),
+                onPressed: onClear,
+              )
+            : null,
+        filled: true,
+        fillColor: theme.cardColor,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.md,
+          vertical: AppDimensions.sm,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+          borderSide: BorderSide(
+            color: cs.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+          borderSide: BorderSide(
+            color: cs.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+          borderSide: BorderSide(color: cs.primary, width: 1.4),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSurahDownloadButton(
+    BuildContext context,
+    String reciterCode,
+    int number,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final isDownloaded = _downloadedFor(reciterCode).contains(number);
+    final progress = _progressFor(reciterCode, number);
 
     if (isDownloaded) {
-      return const Tooltip(
-        message: 'متاح بدون نت ✓',
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 6),
-          child: Icon(
-            Icons.offline_pin_rounded,
-            color: AppColors.gold,
-            size: 22,
-          ),
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: cs.primary.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.offline_pin_rounded, color: cs.primary, size: 14),
+            const SizedBox(width: 4),
+            Text(
+              'متاح بدون نت ✓',
+              style: TextStyle(
+                color: cs.primary,
+                fontFamily: 'Amiri',
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       );
     }
 
     if (progress != null) {
       final percent = (progress * 100).round();
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: SizedBox(
-          width: 34,
-          child: Text(
-            '$percent%',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.gold,
-              fontFamily: 'Inter',
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: cs.primary.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          '$percent%',
+          style: TextStyle(
+            color: cs.primary,
+            fontFamily: 'Inter',
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
           ),
         ),
       );
     }
 
-    return IconButton(
-      tooltip: 'تحميل بدون نت',
-      onPressed: () => _downloadSurah(number),
-      icon: const Icon(
-        Icons.download_for_offline_outlined,
-        color: AppColors.textOnDarkMuted,
-        size: 22,
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _downloadSurah(reciterCode, number),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: cs.onSurface.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.download_for_offline_outlined,
+              color: cs.onSurface.withValues(alpha: 0.7),
+              size: 15,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              'تحميل بدون نت',
+              style: TextStyle(
+                color: cs.onSurface.withValues(alpha: 0.75),
+                fontFamily: 'Amiri',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
     );
   }
 
-  Widget _buildPlayerBar() {
+  // ===========================================================================
+  // DOCKED BOTTOM PRO AUDIO PLAYER (visible in BOTH views when playing/loaded)
+  // ===========================================================================
+  Widget _buildDockedPlayerBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final surahName = _currentSurah != null ? surahNames[_currentSurah!] : '';
+    final reciterName = _reciterNameFor(_playingReciterCode);
     final pos = _position;
     final dur = _duration ?? Duration.zero;
-    final progress = dur.inSeconds > 0 ? pos.inSeconds / dur.inSeconds : 0.0;
+    final maxMs = dur.inMilliseconds > 0 ? dur.inMilliseconds.toDouble() : 1.0;
+    final currentMs = pos.inMilliseconds.toDouble().clamp(0.0, maxMs);
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(AppDimensions.md, AppDimensions.md, AppDimensions.md, AppDimensions.sm),
-      decoration: const BoxDecoration(
-        color: AppColors.navyLight,
-        border: Border(top: BorderSide(color: AppColors.goldMuted)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(surahName ?? '', style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700)),
-              if (_currentSurah != null) ...[
-                const SizedBox(width: 8),
-                _buildPlayerOfflineBadge(_currentSurah!),
-              ],
-            ],
-          ),
-          if (_loopStart != null) ...[
-            const SizedBox(height: 6),
-            _buildAbLoopBadge(),
-          ],
-          const SizedBox(height: AppDimensions.sm),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-            child: LinearProgressIndicator(
-              value: progress.clamp(0.0, 1.0),
-              backgroundColor: AppColors.goldMuted,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
-              minHeight: 4,
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          AppDimensions.md,
+          AppDimensions.sm,
+          AppDimensions.md,
+          AppDimensions.sm,
+        ),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          border: Border(
+            top: BorderSide(
+              color: cs.primary.withValues(alpha: 0.35),
+              width: 1.2,
             ),
           ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(_formatDuration(pos), style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)),
-              Text(_formatDuration(dur), style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, -3),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    'سورة ${surahName ?? ''} • $reciterName',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: cs.primary,
+                      fontFamily: 'Amiri',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (_currentSurah != null) ...[
+                  const SizedBox(width: 8),
+                  _buildPlayerOfflineBadge(
+                    context,
+                    _playingReciterCode,
+                    _currentSurah!,
+                  ),
+                ],
+              ],
+            ),
+            if (_loopStart != null) ...[
+              const SizedBox(height: 4),
+              _buildAbLoopBadge(context),
             ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _iconButton(Icons.skip_previous, _prevSurah),
-              const SizedBox(width: 4),
-              _iconButton(Icons.replay_10, () => _seekRelative(-10)),
-              const SizedBox(width: 12),
-              _iconButton(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled, _togglePlay, size: 36),
-              const SizedBox(width: 12),
-              _iconButton(Icons.forward_10, () => _seekRelative(10)),
-              const SizedBox(width: 4),
-              _iconButton(Icons.skip_next, _nextSurah),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              _buildAbLoopButton(),
-              _buildSleepTimerButton(),
-              _buildSpeedButton(),
-              _buildRepeatButton(),
-              _buildVolumeButton(),
-            ],
-          ),
-        ],
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 3,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                activeTrackColor: cs.primary,
+                inactiveTrackColor: cs.primary.withValues(alpha: 0.2),
+                thumbColor: cs.primary,
+              ),
+              child: Slider(
+                value: currentMs,
+                min: 0.0,
+                max: maxMs,
+                onChanged: dur.inMilliseconds > 0
+                    ? (val) {
+                        ref
+                            .read(audioServiceProvider)
+                            .seek(Duration(milliseconds: val.round()));
+                      }
+                    : null,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _formatDuration(pos),
+                    style: TextStyle(
+                      color: cs.onSurface.withValues(alpha: 0.6),
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                    ),
+                  ),
+                  Text(
+                    _formatDuration(dur),
+                    style: TextStyle(
+                      color: cs.onSurface.withValues(alpha: 0.6),
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _iconButton(context, Icons.skip_previous_rounded, _prevSurah),
+                const SizedBox(width: 4),
+                _iconButton(
+                  context,
+                  Icons.replay_10_rounded,
+                  () => _seekRelative(-10),
+                ),
+                const SizedBox(width: 10),
+                _iconButton(
+                  context,
+                  _isPlaying
+                      ? Icons.pause_circle_filled_rounded
+                      : Icons.play_circle_filled_rounded,
+                  _togglePlay,
+                  size: 40,
+                ),
+                const SizedBox(width: 10),
+                _iconButton(
+                  context,
+                  Icons.forward_10_rounded,
+                  () => _seekRelative(10),
+                ),
+                const SizedBox(width: 4),
+                _iconButton(context, Icons.skip_next_rounded, _nextSurah),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _buildAbLoopButton(context),
+                _buildSleepTimerButton(context),
+                _buildSpeedButton(context),
+                _buildRepeatButton(context),
+                _buildVolumeButton(context),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildAbLoopBadge() {
+  Widget _buildAbLoopBadge(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final isRangeActive = _loopStart != null && _loopEnd != null;
     final text = isRangeActive
         ? 'نطاق A-B: ${_formatDuration(_loopStart!)} ⇄ ${_formatDuration(_loopEnd!)}'
         : 'نقطة A: ${_formatDuration(_loopStart!)} — اضغط A-B لتحديد B';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.goldMuted,
+        color: cs.primary.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+        border: Border.all(color: cs.primary.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.repeat_rounded, color: AppColors.gold, size: 14),
+          Icon(Icons.repeat_rounded, color: cs.primary, size: 14),
           const SizedBox(width: 6),
           Text(
             text,
-            style: const TextStyle(
-              color: AppColors.gold,
+            style: TextStyle(
+              color: cs.primary,
               fontFamily: 'Amiri',
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -610,14 +1225,15 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
           const SizedBox(width: 6),
           GestureDetector(
             onTap: _clearAbLoop,
-            child: const Icon(Icons.close, color: AppColors.gold, size: 15),
+            child: Icon(Icons.close_rounded, color: cs.primary, size: 15),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAbLoopButton() {
+  Widget _buildAbLoopButton(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final isActive = _loopStart != null;
     final label = _loopStart == null
         ? 'A-B'
@@ -631,21 +1247,25 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: isActive ? AppColors.goldMuted : Colors.white10,
+            color: isActive
+                ? cs.primary.withValues(alpha: 0.18)
+                : cs.onSurface.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
-            border: isActive ? Border.all(color: AppColors.gold.withValues(alpha: 0.5)) : null,
+            border: isActive
+                ? Border.all(color: cs.primary.withValues(alpha: 0.5))
+                : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.loop, color: AppColors.gold, size: 16),
+              Icon(Icons.loop_rounded, color: cs.primary, size: 15),
               const SizedBox(width: 4),
               Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.gold,
+                style: TextStyle(
+                  color: cs.primary,
                   fontFamily: 'Inter',
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -656,9 +1276,15 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     );
   }
 
-  Widget _iconButton(IconData icon, VoidCallback onPressed, {double size = 24}) {
+  Widget _iconButton(
+    BuildContext context,
+    IconData icon,
+    VoidCallback onPressed, {
+    double size = 24,
+  }) {
+    final cs = Theme.of(context).colorScheme;
     return IconButton(
-      icon: Icon(icon, color: AppColors.gold, size: size),
+      icon: Icon(icon, color: cs.primary, size: size),
       onPressed: onPressed,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -668,11 +1294,13 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   Future<void> _seekRelative(int seconds) async {
     final audio = ref.read(audioServiceProvider);
     final maxSeconds = _duration?.inSeconds ?? 0;
-    final targetSeconds = (_position.inSeconds + seconds).clamp(0, maxSeconds > 0 ? maxSeconds : 0);
+    final targetSeconds =
+        (_position.inSeconds + seconds).clamp(0, maxSeconds > 0 ? maxSeconds : 0);
     await audio.seek(Duration(seconds: targetSeconds));
   }
 
-  Widget _buildVolumeButton() {
+  Widget _buildVolumeButton(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () {
         _volume = _volume > 0 ? 0 : 1.0;
@@ -682,22 +1310,34 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.white10,
+          color: cs.onSurface.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_volume > 0 ? Icons.volume_up : Icons.volume_off, color: AppColors.gold, size: 16),
+            Icon(
+              _volume > 0 ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+              color: cs.primary,
+              size: 15,
+            ),
             const SizedBox(width: 4),
-            Text(_volume > 0 ? 'صوت' : 'كتم', style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
+            Text(
+              _volume > 0 ? 'صوت' : 'كتم',
+              style: TextStyle(
+                color: cs.primary,
+                fontFamily: 'Amiri',
+                fontSize: 12,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSpeedButton() {
+  Widget _buildSpeedButton(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final isCustomSpeed = _speed != 1.0;
     return Tooltip(
       message: 'سرعة التشغيل',
@@ -706,20 +1346,22 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: isCustomSpeed ? AppColors.goldMuted : Colors.white10,
+            color: isCustomSpeed
+                ? cs.primary.withValues(alpha: 0.18)
+                : cs.onSurface.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.speed, color: AppColors.gold, size: 16),
+              Icon(Icons.speed_rounded, color: cs.primary, size: 15),
               const SizedBox(width: 4),
               Text(
                 '${_speed}x',
-                style: const TextStyle(
-                  color: AppColors.gold,
+                style: TextStyle(
+                  color: cs.primary,
                   fontFamily: 'Inter',
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -730,22 +1372,23 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     );
   }
 
-  Widget _buildRepeatButton() {
+  Widget _buildRepeatButton(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final String label;
     final String tooltip;
     final IconData icon;
     if (_repeatMode == RepeatMode.one) {
       label = 'تكرار السورة';
       tooltip = 'تكرار السورة الحالية';
-      icon = Icons.repeat_one;
+      icon = Icons.repeat_one_rounded;
     } else if (_repeatMode == RepeatMode.all) {
       label = 'تلقائي للتالية';
       tooltip = 'تشغيل تلقائي للسورة التالية';
-      icon = Icons.playlist_play;
+      icon = Icons.playlist_play_rounded;
     } else {
       label = 'إيقاف التكرار';
       tooltip = 'إيقاف التكرار';
-      icon = Icons.repeat;
+      icon = Icons.repeat_rounded;
     }
     return Tooltip(
       message: tooltip,
@@ -762,15 +1405,24 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: _repeatMode != RepeatMode.none ? AppColors.goldMuted : Colors.white10,
+            color: _repeatMode != RepeatMode.none
+                ? cs.primary.withValues(alpha: 0.18)
+                : cs.onSurface.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: AppColors.gold, size: 16),
+              Icon(icon, color: cs.primary, size: 15),
               const SizedBox(width: 4),
-              Text(label, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
+              Text(
+                label,
+                style: TextStyle(
+                  color: cs.primary,
+                  fontFamily: 'Amiri',
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
         ),
@@ -778,7 +1430,8 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     );
   }
 
-  Widget _buildSleepTimerButton() {
+  Widget _buildSleepTimerButton(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final isActive = _sleepTimerMinutes != null;
     final isCountdown = isActive && _sleepTimerMinutes! > 0;
     return GestureDetector(
@@ -786,21 +1439,25 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.goldMuted : Colors.white10,
+          color: isActive
+              ? cs.primary.withValues(alpha: 0.18)
+              : cs.onSurface.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
-          border: isActive ? Border.all(color: AppColors.gold.withValues(alpha: 0.5)) : null,
+          border: isActive
+              ? Border.all(color: cs.primary.withValues(alpha: 0.5))
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.timer, color: AppColors.gold, size: 16),
+            Icon(Icons.timer_rounded, color: cs.primary, size: 15),
             const SizedBox(width: 4),
             Text(
               _sleepTimerLabel(),
               style: TextStyle(
-                color: AppColors.gold,
+                color: cs.primary,
                 fontFamily: isCountdown ? 'Inter' : 'Amiri',
-                fontSize: 12,
+                fontSize: isCountdown ? 11 : 12,
                 fontWeight: isCountdown ? FontWeight.w600 : FontWeight.normal,
               ),
             ),
@@ -811,41 +1468,72 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   }
 
   void _showSleepTimerPicker() {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: const EdgeInsets.all(AppDimensions.lg),
-        decoration: const BoxDecoration(
-          color: AppColors.navy,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppDimensions.radiusXl),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: cs.onSurface.withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             const SizedBox(height: 16),
-            const Text('مؤقت النوم', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold)),
-            const Divider(color: AppColors.goldMuted, height: 24),
-            _timerOption('إيقاف', null),
-            _timerOption('15 دقيقة', 15),
-            _timerOption('30 دقيقة', 30),
-            _timerOption('45 دقيقة', 45),
-            _timerOption('60 دقيقة', 60),
-            _timerOption('نهاية السورة', 0),
+            Text(
+              'مؤقت النوم',
+              style: TextStyle(
+                color: cs.primary,
+                fontFamily: 'Amiri',
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Divider(color: cs.outlineVariant.withValues(alpha: 0.5), height: 24),
+            _timerOption(ctx, 'إيقاف', null),
+            _timerOption(ctx, '15 دقيقة', 15),
+            _timerOption(ctx, '30 دقيقة', 30),
+            _timerOption(ctx, '45 دقيقة', 45),
+            _timerOption(ctx, '60 دقيقة', 60),
+            _timerOption(ctx, 'نهاية السورة', 0),
           ],
         ),
       ),
     );
   }
 
-  Widget _timerOption(String label, int? minutes) {
+  Widget _timerOption(BuildContext ctx, String label, int? minutes) {
+    final cs = Theme.of(ctx).colorScheme;
     final selected = _sleepTimerMinutes == minutes;
     return ListTile(
-      leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: AppColors.gold),
-      title: Text(label, style: TextStyle(color: Colors.white, fontFamily: 'Amiri', fontSize: 16, fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
+      leading: Icon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        color: cs.primary,
+      ),
+      title: Text(
+        label,
+        style: TextStyle(
+          color: cs.onSurface,
+          fontFamily: 'Amiri',
+          fontSize: 16,
+          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
       onTap: () {
-        Navigator.pop(context);
+        Navigator.pop(ctx);
         if (minutes == null) {
           _cancelSleepTimer();
         } else {
@@ -862,72 +1550,31 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     return d.inHours > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
-  String _reciterName() =>
-      QuranAudio.reciters.entries.firstWhere((e) => e.value.code == _reciterCode).key;
-
-  void _showReciterPicker(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(AppDimensions.lg),
-        decoration: const BoxDecoration(
-          color: AppColors.navy,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 16),
-            const Text('اختر القارئ', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold)),
-            const Divider(color: AppColors.goldMuted, height: 32),
-            ...QuranAudio.reciters.entries.map((e) {
-              final selected = e.value.code == _reciterCode;
-              return ListTile(
-                leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: AppColors.gold),
-                title: Text(e.key, style: TextStyle(color: Colors.white, fontFamily: 'Amiri', fontSize: 18, fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
-                trailing: selected ? const Icon(Icons.check, color: AppColors.gold) : null,
-                onTap: () {
-                  setState(() {
-                    _reciterCode = e.value.code;
-                    _downloadedSurahs = {};
-                    _downloadProgress.clear();
-                  });
-                  _refreshDownloadedSurahs();
-                  Navigator.pop(ctx);
-                  if (_currentSurah != null) {
-                    _playSurah(_currentSurah!);
-                  }
-                },
-              );
-            }),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPlayerOfflineBadge(int number) {
-    final isDownloaded = _downloadedSurahs.contains(number);
-    final progress = _downloadProgress[number];
+  Widget _buildPlayerOfflineBadge(
+    BuildContext context,
+    String reciterCode,
+    int number,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final isDownloaded = _downloadedFor(reciterCode).contains(number);
+    final progress = _progressFor(reciterCode, number);
 
     if (isDownloaded) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: AppColors.goldMuted,
+          color: cs.primary.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.offline_pin_rounded, color: AppColors.gold, size: 14),
-            SizedBox(width: 4),
+            Icon(Icons.offline_pin_rounded, color: cs.primary, size: 13),
+            const SizedBox(width: 4),
             Text(
               'متاح بدون نت ✓',
               style: TextStyle(
-                color: AppColors.gold,
+                color: cs.primary,
                 fontFamily: 'Amiri',
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -943,13 +1590,13 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.white10,
+          color: cs.onSurface.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           '$percent%',
-          style: const TextStyle(
-            color: AppColors.gold,
+          style: TextStyle(
+            color: cs.primary,
             fontFamily: 'Inter',
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -959,26 +1606,26 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     }
 
     return GestureDetector(
-      onTap: () => _downloadSurah(number),
+      onTap: () => _downloadSurah(reciterCode, number),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.white10,
+          color: cs.onSurface.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.download_for_offline_outlined,
-              color: AppColors.gold,
-              size: 14,
+              color: cs.primary,
+              size: 13,
             ),
-            SizedBox(width: 4),
+            const SizedBox(width: 4),
             Text(
               'تحميل بدون نت',
               style: TextStyle(
-                color: AppColors.gold,
+                color: cs.primary,
                 fontFamily: 'Amiri',
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
