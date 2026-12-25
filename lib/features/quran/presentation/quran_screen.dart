@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/storage/local_storage.dart';
@@ -57,6 +58,11 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         elevation: 0,
         actions: [
           IconButton(
+            icon: const Icon(Icons.mic_rounded, color: AppColors.gold),
+            tooltip: 'تسميع القرآن بالذكاء الاصطناعي',
+            onPressed: () => context.push('/quran-recitation'),
+          ),
+          IconButton(
             icon: const Icon(Icons.menu_book, color: AppColors.gold),
             tooltip: 'وضع المصحف',
             onPressed: () => Navigator.push(
@@ -69,6 +75,75 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
       body: Column(
         children: [
           _buildSearch(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppDimensions.lg,
+              0,
+              AppDimensions.lg,
+              AppDimensions.md,
+            ),
+            child: InkWell(
+              onTap: () => context.push('/quran-recitation'),
+              borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.md,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.navyLight,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                  border: Border.all(
+                    color: AppColors.gold.withValues(alpha: 0.55),
+                  ),
+                ),
+                child: const Row(
+                  textDirection: TextDirection.rtl,
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.goldMuted,
+                      child: Icon(
+                        Icons.mic_rounded,
+                        color: AppColors.gold,
+                        size: 22,
+                      ),
+                    ),
+                    SizedBox(width: AppDimensions.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            'تسميع القرآن بالذكاء الاصطناعي',
+                            style: TextStyle(
+                              color: AppColors.gold,
+                              fontFamily: 'Amiri',
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            'اختبر حفظك صوتياً مع تصحيح الأخطاء وملاحظات التجويد',
+                            style: TextStyle(
+                              color: AppColors.textOnDarkMuted,
+                              fontFamily: 'Amiri',
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(
+                      Icons.chevron_left,
+                      color: AppColors.gold,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Expanded(
             child: surahsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/services.dart';
 
 class DailyHadith {
@@ -58,7 +59,8 @@ class DailyHadithSelector {
 
   static Future<void> _load() async {
     try {
-      final str = await rootBundle.loadString('assets/hadith/hadith_40.json');
+      final byteData = await rootBundle.load('assets/hadith/hadith_40.json.gz');
+      final str = utf8.decode(gzip.decode(byteData.buffer.asUint8List()));
       final data = json.decode(str) as Map<String, dynamic>;
       final list = data['hadiths'] as List;
       _hadiths = list.map((e) => DailyHadith.fromJson(e as Map<String, dynamic>)).toList();

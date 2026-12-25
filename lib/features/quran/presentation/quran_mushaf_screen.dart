@@ -686,7 +686,7 @@ class _MushafPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget image = Image.asset(
-      'assets/mushaf/page_$pageNumber.jpg',
+      'assets/mushaf/page_$pageNumber.webp',
       fit: BoxFit.contain,
       errorBuilder: (_, __, ___) => _imageFallback(),
     );

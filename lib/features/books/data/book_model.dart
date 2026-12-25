@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/services.dart';
 
 class BookContent {
@@ -54,22 +55,27 @@ class BookRepository {
   Map<int, BookContent>? _contents;
 
   static const Map<int, String> _separateContentFiles = {
-    6: 'assets/books/tafsir_ibn_kathir.json',
-    7: 'assets/books/tafsir_tabari.json',
-    23: 'assets/books/tafsir_saadi.json',
-    27: 'assets/books/ibn_qayyim_27.json',
-    28: 'assets/books/ibn_qayyim_28.json',
-    29: 'assets/books/ibn_qayyim_29.json',
-    30: 'assets/books/ibn_qayyim_30.json',
-    31: 'assets/books/ibn_qayyim_31.json',
-    32: 'assets/books/ibn_qayyim_32.json',
-    33: 'assets/books/ibn_qayyim_33.json',
-    34: 'assets/books/ibn_qayyim_34.json',
+    6: 'assets/books/tafsir_ibn_kathir.json.gz',
+    7: 'assets/books/tafsir_tabari.json.gz',
+    23: 'assets/books/tafsir_saadi.json.gz',
+    27: 'assets/books/ibn_qayyim_27.json.gz',
+    28: 'assets/books/ibn_qayyim_28.json.gz',
+    29: 'assets/books/ibn_qayyim_29.json.gz',
+    30: 'assets/books/ibn_qayyim_30.json.gz',
+    31: 'assets/books/ibn_qayyim_31.json.gz',
+    32: 'assets/books/ibn_qayyim_32.json.gz',
+    33: 'assets/books/ibn_qayyim_33.json.gz',
+    34: 'assets/books/ibn_qayyim_34.json.gz',
   };
+
+  Future<String> _loadGzipAsset(String path) async {
+    final byteData = await rootBundle.load(path);
+    return utf8.decode(gzip.decode(byteData.buffer.asUint8List()));
+  }
 
   Future<List<Map<String, dynamic>>> loadBooksMeta() async {
     if (_booksMeta != null) return _booksMeta!;
-    final json = await rootBundle.loadString('assets/books/islamic_books.json');
+    final json = await _loadGzipAsset('assets/books/islamic_books.json.gz');
     final list = jsonDecode(json) as List;
     _booksMeta = list.cast<Map<String, dynamic>>();
     return _booksMeta!;
@@ -77,7 +83,7 @@ class BookRepository {
 
   Future<Map<int, BookContent>> loadAllContent() async {
     if (_contents != null) return _contents!;
-    final json = await rootBundle.loadString('assets/books/book_contents.json');
+    final json = await _loadGzipAsset('assets/books/book_contents.json.gz');
     final data = jsonDecode(json) as Map<String, dynamic>;
     _contents = data.map((key, value) =>
         MapEntry(int.parse(key), BookContent.fromJson(value as Map<String, dynamic>)));
@@ -96,7 +102,7 @@ class BookRepository {
     final separateFile = _separateContentFiles[bookId];
     if (separateFile != null) {
       try {
-        final json = await rootBundle.loadString(separateFile);
+        final json = await _loadGzipAsset(separateFile);
         return BookContent.fromJson(jsonDecode(json) as Map<String, dynamic>);
       } catch (_) {
         return null;

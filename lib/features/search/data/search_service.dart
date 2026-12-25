@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/services.dart';
 import '../../hadith/data/hadith_search_index.dart';
 
@@ -49,7 +50,8 @@ class SearchService {
 
   Future<void> _ensureBooks() async {
     if (_books != null) return;
-    final str = await rootBundle.loadString('assets/books/islamic_books.json');
+    final byteData = await rootBundle.load('assets/books/islamic_books.json.gz');
+    final str = utf8.decode(gzip.decode(byteData.buffer.asUint8List()));
     _books = (json.decode(str) as List).cast<Map<String, dynamic>>();
   }
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +38,8 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
 
   Future<void> _loadBooks() async {
     try {
-      final json = await rootBundle.loadString('assets/books/islamic_books.json');
+      final byteData = await rootBundle.load('assets/books/islamic_books.json.gz');
+      final json = utf8.decode(gzip.decode(byteData.buffer.asUint8List()));
       final list = jsonDecode(json) as List;
       setState(() {
         _allBooks = list.cast<Map<String, dynamic>>();

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/services.dart';
 
 class ChapterInfo {
@@ -127,7 +128,7 @@ class HadithRepository {
       nameEn: 'Sahih al-Bukhari',
       author: 'الإمام محمد بن إسماعيل البخاري',
       totalHadiths: 7277,
-      assetPath: 'assets/hadith/bukhari.json',
+      assetPath: 'assets/hadith/bukhari.json.gz',
     ),
     HadithCollectionInfo(
       id: 2,
@@ -135,7 +136,7 @@ class HadithRepository {
       nameEn: 'Sahih Muslim',
       author: 'الإمام مسلم بن الحجاج النيسابوري',
       totalHadiths: 7459,
-      assetPath: 'assets/hadith/muslim.json',
+      assetPath: 'assets/hadith/muslim.json.gz',
     ),
     HadithCollectionInfo(
       id: 3,
@@ -143,7 +144,7 @@ class HadithRepository {
       nameEn: "Al-Nawawi's 40 Hadith",
       author: 'الإمام النووي',
       totalHadiths: 42,
-      assetPath: 'assets/hadith/hadith_40.json',
+      assetPath: 'assets/hadith/hadith_40.json.gz',
     ),
   ];
 
@@ -161,7 +162,8 @@ class HadithRepository {
     final info = getCollectionInfo(collectionId);
     if (info == null) throw Exception('Collection not found: $collectionId');
 
-    final str = await rootBundle.loadString(info.assetPath);
+    final byteData = await rootBundle.load(info.assetPath);
+    final str = utf8.decode(gzip.decode(byteData.buffer.asUint8List()));
     final data = json.decode(str) as Map<String, dynamic>;
 
     // handle legacy hadith_40.json format

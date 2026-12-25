@@ -49,6 +49,7 @@ import '../../features/quran/presentation/asbab_book_screen.dart';
 import '../../features/quran/presentation/asbab_surah_detail_screen.dart';
 import '../../data/quran/asbab_entry.dart';
 import '../../data/quran/surah_meta.dart';
+import '../../features/quran_recitation/quran_recitation_screen.dart';
 import '../di/onboarding_provider.dart';
 
 part 'app_router.g.dart';
@@ -171,6 +172,7 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: '/notification-settings', builder: (context, state) => const NotificationSettingsScreen()),
       GoRoute(path: '/recording', builder: (context, state) => const RecordingScreen()),
+      GoRoute(path: '/quran-recitation', builder: (context, state) => const QuranRecitationScreen()),
       GoRoute(path: '/dhikr-reminders', builder: (context, state) => const DhikrRemindersScreen()),
     ],
   );
