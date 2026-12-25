@@ -14,6 +14,7 @@ import '../../../data/quran/quran_providers.dart';
 import '../../../data/quran/ayah_model.dart';
 import '../../../data/quran/surah_meta.dart';
 import '../../../core/storage/local_storage.dart';
+import 'ayah_tafsir_sheet.dart';
 
 class QuranMushafScreen extends ConsumerStatefulWidget {
   final int initialPage;
@@ -717,6 +718,11 @@ class _MushafPage extends StatelessWidget {
               page: pageNumber.clamp(1, 604),
               tajweed: true,
               colors: mushafColors,
+              onAyahTap: (ayahId) => AyahTafsirSheet.show(
+                context,
+                ayahId: ayahId,
+                isNightMode: isNightMode,
+              ),
               onTajweedTap: (hit) => _showTajweedRuleSheet(context, hit, isNightMode),
             ),
           ),
