@@ -1,15 +1,20 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:mushaf_text/mushaf_text.dart';
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/constants/explore_services.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/utils/daily_hadith.dart';
 import '../../../core/utils/daily_suggestion.dart';
-import 'dart:async';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/prayer_calculator.dart';
+import '../../../core/utils/quran_audio.dart';
+import '../../books/data/book_model.dart';
 import 'widgets/progress_tracker_row.dart';
 import 'widgets/quick_actions_grid.dart';
 import 'widgets/continue_reading_card.dart';
@@ -179,6 +184,14 @@ class HomeScreen extends ConsumerWidget {
 
                   // ========== QUICK ACTIONS ==========
                   const QuickActionsGrid(),
+                  const SizedBox(height: AppDimensions.sm),
+
+                  // ========== MY PINNED SHORTCUTS ==========
+                  const _PinnedShortcutsSection(),
+                  const SizedBox(height: AppDimensions.sm),
+
+                  // ========== MY FAVORITES ==========
+                  const _FavoritesSection(),
                   const SizedBox(height: AppDimensions.sm),
 
                   // ========== CONTINUE READING ==========
@@ -544,5 +557,1272 @@ class _CompactHadithCard extends StatelessWidget {
     );
   }
 }
+
+// ============================================================================
+// SECTION A: EDITABLE & REORDERABLE PINNED SHORTCUTS («اختصاراتي السريعة»)
+// ============================================================================
+
+class _PinnedShortcutsSection extends StatefulWidget {
+  const _PinnedShortcutsSection();
+
+  @override
+  State<_PinnedShortcutsSection> createState() => _PinnedShortcutsSectionState();
+}
+
+class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
+  static const String _storageKey = 'home_pinned_services';
+  final LocalStorage _storage = LocalStorage();
+  late List<String> _pinnedIds;
+
+  @override
+  void initState() {
+    super.initState();
+    _pinnedIds = _loadPinnedIds();
+  }
+
+  List<String> _loadPinnedIds() {
+    final raw = _storage.getString(_storageKey);
+    if (raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          final valid = decoded
+              .map((e) => e.toString())
+              .where((id) => findExploreServiceById(id) != null)
+              .toList();
+          if (valid.isNotEmpty) return valid;
+        }
+      } catch (_) {}
+    }
+    return List<String>.from(kDefaultHomeServiceIds);
+  }
+
+  Future<void> _savePinnedIds() async {
+    await _storage.saveString(_storageKey, jsonEncode(_pinnedIds));
+  }
+
+  List<ExploreServiceItem> get _pinnedServices {
+    return _pinnedIds
+        .map(findExploreServiceById)
+        .whereType<ExploreServiceItem>()
+        .toList();
+  }
+
+  void _openCustomizeSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        final mutedText = onSurface.withValues(alpha: 0.65);
+
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final services = _pinnedServices;
+
+            return Container(
+              height: MediaQuery.of(ctx).size.height * 0.78,
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border.all(color: primary.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.tune_rounded, color: primary, size: 22),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'تخصيص الشاشة الرئيسية',
+                            style: TextStyle(
+                              color: onSurface,
+                              fontFamily: 'Amiri',
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text(
+                            'تم',
+                            style: TextStyle(
+                              color: primary,
+                              fontFamily: 'Amiri',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        'اسحب لترتيب الاختصارات أو أزل ما لا تحتاجه',
+                        style: TextStyle(
+                          color: mutedText,
+                          fontFamily: 'Amiri',
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: services.isEmpty
+                        ? Center(
+                            child: Text(
+                              'لا توجد اختصارات حالياً — أضف خدمة من الأسفل',
+                              style: TextStyle(
+                                color: mutedText,
+                                fontFamily: 'Amiri',
+                                fontSize: 15,
+                              ),
+                            ),
+                          )
+                        : ReorderableListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                            itemCount: services.length,
+                            onReorderItem: (oldIndex, newIndex) {
+                              final moved = _pinnedIds.removeAt(oldIndex);
+                              _pinnedIds.insert(newIndex, moved);
+                              _savePinnedIds();
+                              setSheetState(() {});
+                              if (mounted) setState(() {});
+                            },
+                            itemBuilder: (context, index) {
+                              final item = services[index];
+                              return Container(
+                                key: ValueKey(item.id),
+                                margin: const EdgeInsets.only(bottom: 8),
+                                decoration: BoxDecoration(
+                                  color: theme.cardColor,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: primary.withValues(alpha: 0.2)),
+                                ),
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                                  leading: Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          item.color.withValues(alpha: 0.22),
+                                          item.color.withValues(alpha: 0.08),
+                                        ],
+                                        begin: Alignment.topRight,
+                                        end: Alignment.bottomLeft,
+                                      ),
+                                      borderRadius: BorderRadius.circular(11),
+                                      border: Border.all(
+                                        color: item.color.withValues(alpha: 0.45),
+                                        width: 1.1,
+                                      ),
+                                    ),
+                                    child: Icon(item.icon, color: item.color, size: 20),
+                                  ),
+                                  title: Text(
+                                    item.name,
+                                    style: TextStyle(
+                                      color: onSurface,
+                                      fontFamily: 'Amiri',
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    item.detail,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: mutedText,
+                                      fontFamily: 'Inter',
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.remove_circle_outline,
+                                          color: Color(0xFFEF4444),
+                                          size: 22,
+                                        ),
+                                        tooltip: 'إزالة',
+                                        onPressed: () {
+                                          _pinnedIds.remove(item.id);
+                                          _savePinnedIds();
+                                          setSheetState(() {});
+                                          if (mounted) setState(() {});
+                                        },
+                                      ),
+                                      ReorderableDragStartListener(
+                                        index: index,
+                                        child: Icon(
+                                          Icons.drag_handle,
+                                          color: mutedText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _openAddServiceSheet(
+                          onAdded: () {
+                            setSheetState(() {});
+                            if (mounted) setState(() {});
+                          },
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primary,
+                          foregroundColor: theme.colorScheme.onPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.add_rounded, size: 20),
+                        label: const Text(
+                          'إضافة خدمة من استكشف +',
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openAddServiceSheet({required VoidCallback onAdded}) {
+    final searchCtrl = TextEditingController();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        final mutedText = onSurface.withValues(alpha: 0.65);
+
+        return StatefulBuilder(
+          builder: (ctx, setAddState) {
+            final q = searchCtrl.text.trim();
+            final remaining = kAllExploreServices.where((s) {
+              if (_pinnedIds.contains(s.id)) return false;
+              if (q.isEmpty) return true;
+              return s.name.contains(q) || s.detail.contains(q);
+            }).toList();
+
+            return Container(
+              height: MediaQuery.of(ctx).size.height * 0.78,
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border.all(color: primary.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.add_circle_outline_rounded, color: primary, size: 22),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'إضافة خدمة من استكشف',
+                            style: TextStyle(
+                              color: onSurface,
+                              fontFamily: 'Amiri',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          icon: Icon(Icons.close, color: mutedText),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TextField(
+                      controller: searchCtrl,
+                      onChanged: (_) => setAddState(() {}),
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 15),
+                      decoration: InputDecoration(
+                        hintText: 'ابحث عن خدمة لإضافتها...',
+                        hintStyle: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 15),
+                        prefixIcon: Icon(Icons.search, color: primary),
+                        filled: true,
+                        fillColor: theme.cardColor,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: primary.withValues(alpha: 0.25)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: remaining.isEmpty
+                        ? Center(
+                            child: Text(
+                              'لا توجد خدمات إضافية مطابقة',
+                              style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 15),
+                            ),
+                          )
+                        : ListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                            itemCount: remaining.length,
+                            itemBuilder: (context, index) {
+                              final item = remaining[index];
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                decoration: BoxDecoration(
+                                  color: theme.cardColor,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: primary.withValues(alpha: 0.18)),
+                                ),
+                                child: ListTile(
+                                  onTap: () {
+                                    _pinnedIds.add(item.id);
+                                    _savePinnedIds();
+                                    onAdded();
+                                    setAddState(() {});
+                                  },
+                                  leading: Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          item.color.withValues(alpha: 0.22),
+                                          item.color.withValues(alpha: 0.08),
+                                        ],
+                                        begin: Alignment.topRight,
+                                        end: Alignment.bottomLeft,
+                                      ),
+                                      borderRadius: BorderRadius.circular(11),
+                                      border: Border.all(
+                                        color: item.color.withValues(alpha: 0.45),
+                                        width: 1.1,
+                                      ),
+                                    ),
+                                    child: Icon(item.icon, color: item.color, size: 20),
+                                  ),
+                                  title: Text(
+                                    item.name,
+                                    style: TextStyle(
+                                      color: onSurface,
+                                      fontFamily: 'Amiri',
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    item.detail,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: mutedText,
+                                      fontFamily: 'Inter',
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  trailing: Icon(Icons.add_circle_rounded, color: primary, size: 24),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(searchCtrl.dispose);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final services = _pinnedServices;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'اختصاراتي السريعة',
+              style: TextStyle(
+                color: primary,
+                fontFamily: 'Amiri',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            GestureDetector(
+              onTap: _openCustomizeSheet,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                  border: Border.all(color: primary.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.tune_rounded, color: primary, size: 14),
+                    const SizedBox(width: 4),
+                    Text(
+                      'تعديل',
+                      style: TextStyle(
+                        color: primary,
+                        fontFamily: 'Amiri',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDimensions.xs),
+        if (services.isEmpty)
+          GestureDetector(
+            onTap: _openCustomizeSheet,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppDimensions.md),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                border: Border.all(color: primary.withValues(alpha: 0.25)),
+              ),
+              child: Center(
+                child: Text(
+                  'اضغط لإضافة اختصاراتك المفضلة من استكشف +',
+                  style: TextStyle(
+                    color: onSurface.withValues(alpha: 0.7),
+                    fontFamily: 'Amiri',
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ),
+          )
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: services.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              childAspectRatio: 1.05,
+            ),
+            itemBuilder: (context, index) {
+              final item = services[index];
+              return GestureDetector(
+                onTap: () => context.push(item.route),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                    border: Border.all(color: primary.withValues(alpha: 0.22)),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              item.color.withValues(alpha: 0.22),
+                              item.color.withValues(alpha: 0.08),
+                            ],
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                          ),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: item.color.withValues(alpha: 0.45),
+                            width: 1.1,
+                          ),
+                        ),
+                        child: Icon(item.icon, color: item.color, size: 20),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        item.name,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: onSurface,
+                          fontFamily: 'Amiri',
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+}
+
+// ============================================================================
+// SECTION B: FAVORITES («مفضلاتي» — القارئ / الكتاب / السورة)
+// ============================================================================
+
+class _FavoritesSection extends StatefulWidget {
+  const _FavoritesSection();
+
+  @override
+  State<_FavoritesSection> createState() => _FavoritesSectionState();
+}
+
+class _FavoritesSectionState extends State<_FavoritesSection> {
+  final LocalStorage _storage = LocalStorage();
+  final BookRepository _bookRepo = BookRepository();
+
+  late String _favReciterName;
+  late String _favReciterCode;
+  late String _favBookId;
+  late String _favBookTitle;
+  late String _favSurahNum;
+  late String _favSurahName;
+  late String _favSurahPage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavorites();
+  }
+
+  void _loadFavorites() {
+    _favReciterName = _storage.getString('fav_reciter_name', defaultValue: 'أبو بكر الشاطري');
+    _favReciterCode = _storage.getString('fav_reciter_code', defaultValue: 'shatri');
+    _favBookId = _storage.getString('fav_book_id', defaultValue: '2');
+    _favBookTitle = _storage.getString('fav_book_title', defaultValue: 'صحيح البخاري');
+    _favSurahNum = _storage.getString('fav_surah_num', defaultValue: '18');
+    _favSurahName = _storage.getString('fav_surah_name', defaultValue: 'الكهف');
+    _favSurahPage = _storage.getString('fav_surah_page', defaultValue: '293');
+  }
+
+  void _openChangeFavoritesMenu() {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border.all(color: primary.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: onSurface.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'تغيير مفضلاتي',
+              style: TextStyle(
+                color: primary,
+                fontFamily: 'Amiri',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              leading: const Icon(Icons.headphones_rounded, color: Color(0xFF3B82F6)),
+              title: Text('القارئ المفضل', style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
+              subtitle: Text(_favReciterName, style: TextStyle(color: onSurface.withValues(alpha: 0.65), fontFamily: 'Amiri', fontSize: 13)),
+              trailing: Icon(Icons.chevron_left, color: primary),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickReciter();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.menu_book_rounded, color: Color(0xFFD97706)),
+              title: Text('الكتاب المفضل', style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
+              subtitle: Text(_favBookTitle, style: TextStyle(color: onSurface.withValues(alpha: 0.65), fontFamily: 'Amiri', fontSize: 13)),
+              trailing: Icon(Icons.chevron_left, color: primary),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickBook();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_stories_rounded, color: Color(0xFF10B981)),
+              title: Text('السورة المفضلة', style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
+              subtitle: Text('سورة $_favSurahName', style: TextStyle(color: onSurface.withValues(alpha: 0.65), fontFamily: 'Amiri', fontSize: 13)),
+              trailing: Icon(Icons.chevron_left, color: primary),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickSurah();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickReciter() {
+    final searchCtrl = TextEditingController();
+    final entries = QuranAudio.reciters.entries.toList();
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        final mutedText = onSurface.withValues(alpha: 0.65);
+
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final q = searchCtrl.text.trim();
+            final filtered = q.isEmpty
+                ? entries
+                : entries.where((e) => e.key.contains(q)).toList();
+
+            return Container(
+              height: MediaQuery.of(ctx).size.height * 0.72,
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border.all(color: primary.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: Text(
+                      'اختر القارئ المفضل',
+                      style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TextField(
+                      controller: searchCtrl,
+                      onChanged: (_) => setSheetState(() {}),
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 15),
+                      decoration: InputDecoration(
+                        hintText: 'ابحث عن قارئ...',
+                        hintStyle: TextStyle(color: mutedText, fontFamily: 'Amiri'),
+                        prefixIcon: Icon(Icons.search, color: primary),
+                        filled: true,
+                        fillColor: theme.cardColor,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      itemCount: filtered.length,
+                      itemBuilder: (_, index) {
+                        final entry = filtered[index];
+                        final selected = entry.value.code == _favReciterCode;
+                        return ListTile(
+                          leading: Icon(
+                            Icons.headphones_rounded,
+                            color: selected ? primary : const Color(0xFF3B82F6),
+                          ),
+                          title: Text(
+                            entry.key,
+                            style: TextStyle(
+                              color: selected ? primary : onSurface,
+                              fontFamily: 'Amiri',
+                              fontSize: 16,
+                              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            ),
+                          ),
+                          subtitle: Text(
+                            entry.value.riwayah,
+                            style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 12),
+                          ),
+                          trailing: selected ? Icon(Icons.check_circle, color: primary) : null,
+                          onTap: () async {
+                            await _storage.saveString('fav_reciter_name', entry.key);
+                            await _storage.saveString('fav_reciter_code', entry.value.code);
+                            if (mounted) {
+                              setState(() {
+                                _favReciterName = entry.key;
+                                _favReciterCode = entry.value.code;
+                              });
+                            }
+                            if (ctx.mounted) Navigator.pop(ctx);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(searchCtrl.dispose);
+  }
+
+  Future<void> _pickBook() async {
+    final searchCtrl = TextEditingController();
+    final booksFuture = _bookRepo.loadBooksMeta();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        final mutedText = onSurface.withValues(alpha: 0.65);
+
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Container(
+              height: MediaQuery.of(ctx).size.height * 0.72,
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border.all(color: primary.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: Text(
+                      'اختر الكتاب المفضل',
+                      style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TextField(
+                      controller: searchCtrl,
+                      onChanged: (_) => setSheetState(() {}),
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 15),
+                      decoration: InputDecoration(
+                        hintText: 'ابحث في المكتبة الإسلامية...',
+                        hintStyle: TextStyle(color: mutedText, fontFamily: 'Amiri'),
+                        prefixIcon: Icon(Icons.search, color: primary),
+                        filled: true,
+                        fillColor: theme.cardColor,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: FutureBuilder<List<Map<String, dynamic>>>(
+                      future: booksFuture,
+                      builder: (_, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return Center(child: CircularProgressIndicator(color: primary));
+                        }
+                        final books = snapshot.data ?? [];
+                        final q = searchCtrl.text.trim();
+                        final filtered = q.isEmpty
+                            ? books
+                            : books.where((b) {
+                                final title = (b['title'] ?? '').toString();
+                                final author = (b['author'] ?? '').toString();
+                                return title.contains(q) || author.contains(q);
+                              }).toList();
+
+                        if (filtered.isEmpty) {
+                          return Center(
+                            child: Text('لا توجد كتب مطابقة', style: TextStyle(color: mutedText, fontFamily: 'Amiri')),
+                          );
+                        }
+
+                        return ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          itemCount: filtered.length,
+                          itemBuilder: (_, index) {
+                            final book = filtered[index];
+                            final id = (book['id'] ?? '').toString();
+                            final title = (book['title'] ?? 'كتاب').toString();
+                            final author = (book['author'] ?? '').toString();
+                            final selected = id == _favBookId;
+
+                            return ListTile(
+                              leading: Icon(
+                                Icons.menu_book_rounded,
+                                color: selected ? primary : const Color(0xFFD97706),
+                              ),
+                              title: Text(
+                                title,
+                                style: TextStyle(
+                                  color: selected ? primary : onSurface,
+                                  fontFamily: 'Amiri',
+                                  fontSize: 15,
+                                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                ),
+                              ),
+                              subtitle: author.isNotEmpty
+                                  ? Text(
+                                      author,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 12),
+                                    )
+                                  : null,
+                              trailing: selected ? Icon(Icons.check_circle, color: primary) : null,
+                              onTap: () async {
+                                await _storage.saveString('fav_book_id', id);
+                                await _storage.saveString('fav_book_title', title);
+                                if (mounted) {
+                                  setState(() {
+                                    _favBookId = id;
+                                    _favBookTitle = title;
+                                  });
+                                }
+                                if (ctx.mounted) Navigator.pop(ctx);
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+    searchCtrl.dispose();
+  }
+
+  void _pickSurah() {
+    final searchCtrl = TextEditingController();
+    final surahs = Quran.surahs;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final primary = theme.colorScheme.primary;
+        final onSurface = theme.colorScheme.onSurface;
+        final mutedText = onSurface.withValues(alpha: 0.65);
+
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final q = searchCtrl.text.trim();
+            final filtered = q.isEmpty
+                ? surahs
+                : surahs.where((s) => s.nameArabic.contains(q) || '${s.number}'.contains(q)).toList();
+
+            return Container(
+              height: MediaQuery.of(ctx).size.height * 0.72,
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border.all(color: primary.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: onSurface.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: Text(
+                      'اختر السورة المفضلة',
+                      style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TextField(
+                      controller: searchCtrl,
+                      onChanged: (_) => setSheetState(() {}),
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 15),
+                      decoration: InputDecoration(
+                        hintText: 'ابحث عن سورة...',
+                        hintStyle: TextStyle(color: mutedText, fontFamily: 'Amiri'),
+                        prefixIcon: Icon(Icons.search, color: primary),
+                        filled: true,
+                        fillColor: theme.cardColor,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      itemCount: filtered.length,
+                      itemBuilder: (_, index) {
+                        final surah = filtered[index];
+                        final selected = '${surah.number}' == _favSurahNum;
+                        return ListTile(
+                          leading: CircleAvatar(
+                            radius: 16,
+                            backgroundColor: primary.withValues(alpha: 0.14),
+                            child: Text(
+                              '${surah.number}',
+                              style: TextStyle(color: primary, fontSize: 11, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          title: Text(
+                            surah.nameArabic,
+                            style: TextStyle(
+                              color: selected ? primary : onSurface,
+                              fontFamily: 'Amiri',
+                              fontSize: 16,
+                              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'صفحة ${surah.startPage}',
+                            style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 12),
+                          ),
+                          trailing: selected ? Icon(Icons.check_circle, color: primary) : null,
+                          onTap: () async {
+                            final numStr = '${surah.number}';
+                            final pageStr = '${surah.startPage}';
+                            await _storage.saveString('fav_surah_num', numStr);
+                            await _storage.saveString('fav_surah_name', surah.nameArabic);
+                            await _storage.saveString('fav_surah_page', pageStr);
+                            if (mounted) {
+                              setState(() {
+                                _favSurahNum = numStr;
+                                _favSurahName = surah.nameArabic;
+                                _favSurahPage = pageStr;
+                              });
+                            }
+                            if (ctx.mounted) Navigator.pop(ctx);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(searchCtrl.dispose);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'مفضلاتي',
+              style: TextStyle(
+                color: primary,
+                fontFamily: 'Amiri',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            GestureDetector(
+              onTap: _openChangeFavoritesMenu,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                  border: Border.all(color: primary.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.edit_rounded, color: primary, size: 13),
+                    const SizedBox(width: 4),
+                    Text(
+                      'تغيير',
+                      style: TextStyle(
+                        color: primary,
+                        fontFamily: 'Amiri',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDimensions.xs),
+        Row(
+          children: [
+            Expanded(
+              child: _FavoriteCard(
+                label: 'القارئ المفضل',
+                value: _favReciterName,
+                icon: Icons.headphones_rounded,
+                color: const Color(0xFF3B82F6),
+                onTap: () => context.push('/surah-audio'),
+                onLongPress: _pickReciter,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _FavoriteCard(
+                label: 'الكتاب المفضل',
+                value: _favBookTitle,
+                icon: Icons.menu_book_rounded,
+                color: const Color(0xFFD97706),
+                onTap: () => context.push('/book-reader/$_favBookId'),
+                onLongPress: _pickBook,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _FavoriteCard(
+                label: 'السورة المفضلة',
+                value: _favSurahName,
+                icon: Icons.auto_stories_rounded,
+                color: const Color(0xFF10B981),
+                onTap: () => context.push('/mushaf?page=$_favSurahPage'),
+                onLongPress: _pickSurah,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FavoriteCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  const _FavoriteCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final cardBg = theme.cardColor;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
+    return GestureDetector(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+          border: Border.all(color: primary.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    color.withValues(alpha: 0.22),
+                    color.withValues(alpha: 0.08),
+                  ],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                ),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: color.withValues(alpha: 0.45), width: 1.1),
+              ),
+              child: Icon(icon, color: color, size: 18),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: mutedText,
+                fontFamily: 'Amiri',
+                fontSize: 10.5,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: onSurface,
+                fontFamily: 'Amiri',
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 
 
