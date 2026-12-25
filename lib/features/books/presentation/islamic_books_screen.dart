@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/services/recent_activity_service.dart';
 import '../../../core/storage/local_storage.dart';
+import '../data/offline_book_manager.dart';
 
 class IslamicBooksScreen extends StatefulWidget {
   const IslamicBooksScreen({super.key});
@@ -215,11 +216,59 @@ class _BookCard extends StatefulWidget {
 class _BookCardState extends State<_BookCard> {
   int _readCount = 0;
   int _totalChapters = 0;
+  bool _isDownloaded = false;
+  bool _isDownloading = false;
+  double _downloadProgress = 0.0;
 
   @override
   void initState() {
     super.initState();
     _loadProgress();
+    _checkDownloadStatus();
+  }
+
+  Future<void> _checkDownloadStatus() async {
+    final bookId = widget.book['id'] as int;
+    if (!OfflineBookManager.instance.isDownloadable(bookId)) return;
+    final downloaded = await OfflineBookManager.instance.isDownloaded(bookId);
+    if (mounted) {
+      setState(() => _isDownloaded = downloaded);
+    }
+  }
+
+  Future<void> _handleDownload() async {
+    final bookId = widget.book['id'] as int;
+    if (_isDownloading) return;
+    setState(() {
+      _isDownloading = true;
+      _downloadProgress = 0.0;
+    });
+    try {
+      await OfflineBookManager.instance.downloadBook(
+        bookId,
+        onProgress: (p) {
+          if (mounted) setState(() => _downloadProgress = p);
+        },
+      );
+      if (mounted) {
+        setState(() {
+          _isDownloaded = true;
+          _isDownloading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تم تحميل "${widget.book['title']}" كاملاً للقراءة بدون نت'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isDownloading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر تحميل الكتاب، تأكد من الاتصال بالإنترنت')),
+        );
+      }
+    }
   }
 
   void _loadProgress() {
@@ -301,21 +350,85 @@ class _BookCardState extends State<_BookCard> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (_totalChapters > 0) ...[
-                    const SizedBox(height: 6),
                     Row(
                       children: [
-                        Icon(Icons.check_circle, size: 12,
-                          color: _readCount == _totalChapters ? AppColors.success : AppColors.goldMuted),
-                        const SizedBox(width: 4),
-                        Text('$_readCount / $_totalChapters فصول',
-                          style: TextStyle(
-                            color: _readCount == _totalChapters ? AppColors.success : AppColors.textOnDarkMuted,
-                            fontFamily: 'Inter', fontSize: 11,
-                          )),
+                        if (_totalChapters > 0) ...[
+                          Icon(Icons.check_circle, size: 12,
+                            color: _readCount == _totalChapters ? AppColors.success : AppColors.goldMuted),
+                          const SizedBox(width: 4),
+                          Text('$_readCount / $_totalChapters فصول',
+                            style: TextStyle(
+                              color: _readCount == _totalChapters ? AppColors.success : AppColors.textOnDarkMuted,
+                              fontFamily: 'Inter', fontSize: 11,
+                            )),
+                          const Spacer(),
+                        ],
+                        if (OfflineBookManager.instance.isBundledFull(widget.book['id'] as int))
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.success.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Text(
+                              'كامل بدون نت ✓',
+                              style: TextStyle(color: AppColors.success, fontFamily: 'Amiri', fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                          )
+                        else if (OfflineBookManager.instance.isDownloadable(widget.book['id'] as int))
+                          _isDownloading
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${(_downloadProgress * 100).round()}%',
+                                      style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold),
+                                    ),
+                                  ],
+                                )
+                              : _isDownloaded
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.success.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Text(
+                                        'تم التحميل بدون نت ✓',
+                                        style: TextStyle(color: AppColors.success, fontFamily: 'Amiri', fontSize: 11, fontWeight: FontWeight.bold),
+                                      ),
+                                    )
+                                  : InkWell(
+                                      onTap: _handleDownload,
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.gold.withValues(alpha: 0.16),
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.download_rounded, size: 13, color: AppColors.gold),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              'تحميل الكتاب الكامل',
+                                              style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 11, fontWeight: FontWeight.bold),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                       ],
                     ),
-                  ],
                 ],
               ),
             ),

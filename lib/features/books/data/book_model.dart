@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
+import 'offline_book_manager.dart';
 
 class BookContent {
   final int bookId;
@@ -148,6 +149,9 @@ class BookRepository {
   }
 
   Future<BookContent?> loadContent(int bookId) async {
+    final downloaded = await OfflineBookManager.instance.loadDownloadedBook(bookId);
+    if (downloaded != null && downloaded.chapters.isNotEmpty) return downloaded;
+
     if (bookId == 2) {
       final full = await _loadHadithBook(2, 'assets/hadith/bukhari.json.gz');
       if (full != null && full.chapters.isNotEmpty) return full;
