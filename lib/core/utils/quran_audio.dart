@@ -19,6 +19,18 @@ class QuranAudio {
     'سعد الغامدي': ReciterInfo(code: 's_gmd', baseUrl: 'https://server7.mp3quran.net/s_gmd'),
     'علي جابر': ReciterInfo(code: 'a_jbr', baseUrl: 'https://server11.mp3quran.net/a_jbr'),
     'فارس عباد': ReciterInfo(code: 'frs_a', baseUrl: 'https://server8.mp3quran.net/frs_a'),
+    'عبد الرحمن السديس': ReciterInfo(code: 'sds', baseUrl: 'https://server11.mp3quran.net/sds'),
+    'سعود الشريم': ReciterInfo(code: 'shur', baseUrl: 'https://server7.mp3quran.net/shur'),
+    'ناصر القطامي': ReciterInfo(code: 'qtm', baseUrl: 'https://server6.mp3quran.net/qtm'),
+    'أحمد العجمي': ReciterInfo(code: 'ajm', baseUrl: 'https://server10.mp3quran.net/ajm'),
+    'خالد الجليل': ReciterInfo(code: 'jleel', baseUrl: 'https://server10.mp3quran.net/jleel'),
+    'إدريس أبكر': ReciterInfo(code: 'abkr', baseUrl: 'https://server6.mp3quran.net/abkr'),
+    'هزاع البلوشي': ReciterInfo(code: 'hazza', baseUrl: 'https://server11.mp3quran.net/hazza'),
+    'بندر بليلة': ReciterInfo(code: 'balilah', baseUrl: 'https://server6.mp3quran.net/balilah'),
+    'علي الحذيفي': ReciterInfo(code: 'hthfi', baseUrl: 'https://server9.mp3quran.net/hthfi'),
+    'محمد جبريل': ReciterInfo(code: 'jbrl', baseUrl: 'https://server8.mp3quran.net/jbrl'),
+    'عبد الله بصفر': ReciterInfo(code: 'bsfr', baseUrl: 'https://server6.mp3quran.net/bsfr'),
+    'رعد محمد الكردي': ReciterInfo(code: 'kurdi', baseUrl: 'https://server6.mp3quran.net/kurdi'),
   };
 
   static String getSurahUrl(int surahNumber, {String reciterCode = 'afs'}) {
