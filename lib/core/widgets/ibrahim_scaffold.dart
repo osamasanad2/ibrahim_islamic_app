@@ -21,7 +21,7 @@ class _IbrahimScaffoldState extends ConsumerState<IbrahimScaffold> {
       case 0: context.go('/'); break;
       case 1: context.go('/quran'); break;
       case 2: context.go('/books'); break;
-      case 3: context.push('/ai-assistant'); break;
+      case 3: context.push('/surah-audio'); break;
       case 4: context.go('/explore'); break;
       case 5: context.go('/profile'); break;
     }
@@ -51,9 +51,9 @@ class _IbrahimScaffoldState extends ConsumerState<IbrahimScaffold> {
             label: AppStrings.books_ar,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.auto_awesome_outlined),
-            activeIcon: Icon(Icons.auto_awesome),
-            label: AppStrings.aiAssistant_ar,
+            icon: Icon(Icons.headphones_rounded),
+            activeIcon: Icon(Icons.headphones_rounded),
+            label: 'الاستماع',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),

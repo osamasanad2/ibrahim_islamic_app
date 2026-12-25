@@ -55,6 +55,12 @@ import '../../features/smart_khatmah/smart_khatmah_screen.dart';
 import '../../features/mood_quran/mood_quran_screen.dart';
 import '../../features/ayah_card_studio/ayah_card_studio_screen.dart';
 import '../../features/sleep_audio/sleep_audio_screen.dart';
+import '../../features/quran_loop/quran_loop_screen.dart';
+import '../../features/thematic_quran/thematic_quran_screen.dart';
+import '../../features/seasonal_worship/seasonal_worship_screen.dart';
+import '../../features/quran_journal/quran_journal_screen.dart';
+import '../../features/islamic_quiz/islamic_quiz_screen.dart';
+import '../../features/weekly_report/weekly_report_screen.dart';
 import '../di/onboarding_provider.dart';
 
 part 'app_router.g.dart';
@@ -184,6 +190,12 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(path: '/mood-quran', builder: (context, state) => const MoodQuranScreen()),
       GoRoute(path: '/ayah-card-studio', builder: (context, state) => const AyahCardStudioScreen()),
       GoRoute(path: '/sleep-audio', builder: (context, state) => const SleepAudioScreen()),
+      GoRoute(path: '/quran-loop', builder: (context, state) => const QuranLoopScreen()),
+      GoRoute(path: '/thematic-quran', builder: (context, state) => const ThematicQuranScreen()),
+      GoRoute(path: '/seasonal-worship', builder: (context, state) => const SeasonalWorshipScreen()),
+      GoRoute(path: '/quran-journal', builder: (context, state) => const QuranJournalScreen()),
+      GoRoute(path: '/islamic-quiz', builder: (context, state) => const IslamicQuizScreen()),
+      GoRoute(path: '/weekly-report', builder: (context, state) => const WeeklyReportScreen()),
       GoRoute(path: '/dhikr-reminders', builder: (context, state) => const DhikrRemindersScreen()),
     ],
   );

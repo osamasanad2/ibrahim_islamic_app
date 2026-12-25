@@ -126,7 +126,26 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        Text(suggestion.icon ?? '🌟', style: const TextStyle(fontSize: 16)),
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                primary.withValues(alpha: 0.22),
+                                primary.withValues(alpha: 0.08),
+                              ],
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: primary.withValues(alpha: 0.45),
+                              width: 1.1,
+                            ),
+                          ),
+                          child: Icon(Icons.auto_awesome_rounded, color: primary, size: 17),
+                        ),
                         const SizedBox(width: AppDimensions.sm),
                         Expanded(
                           child: Text(
@@ -195,11 +214,11 @@ class HomeScreen extends ConsumerWidget {
     final mutedText = onSurface.withValues(alpha: 0.65);
 
     const moods = [
-      ('😰', 'قلق'),
-      ('🙏', 'شاكر'),
-      ('😢', 'حزين'),
-      ('😊', 'سعيد'),
-      ('😴', 'متعب'),
+      (Icons.air_rounded, Color(0xFF6366F1), 'قلق'),
+      (Icons.volunteer_activism_rounded, Color(0xFF10B981), 'شاكر'),
+      (Icons.water_drop_rounded, Color(0xFF3B82F6), 'حزين'),
+      (Icons.wb_sunny_rounded, Color(0xFFF59E0B), 'سعيد'),
+      (Icons.bedtime_rounded, Color(0xFF8B5CF6), 'متعب'),
     ];
 
     return Column(
@@ -209,15 +228,18 @@ class HomeScreen extends ConsumerWidget {
           style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: AppDimensions.md),
         SizedBox(
-          height: 64,
+          height: 76,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: moods.length,
             itemBuilder: (context, i) {
+              final iconData = moods[i].$1;
+              final iconColor = moods[i].$2;
+              final label = moods[i].$3;
               return GestureDetector(
                 onTap: () => context.push('/dua'),
                 child: Container(
-                  width: 56,
+                  width: 66,
                   margin: const EdgeInsets.only(left: AppDimensions.sm),
                   decoration: BoxDecoration(
                     color: cardBg,
@@ -227,10 +249,29 @@ class HomeScreen extends ConsumerWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(moods[i].$1, style: const TextStyle(fontSize: 18)),
-                      const SizedBox(height: 2),
-                      Text(moods[i].$2,
-                        style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 10)),
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              iconColor.withValues(alpha: 0.22),
+                              iconColor.withValues(alpha: 0.08),
+                            ],
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: iconColor.withValues(alpha: 0.45),
+                            width: 1.1,
+                          ),
+                        ),
+                        child: Icon(iconData, color: iconColor, size: 18),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(label,
+                        style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 11, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
