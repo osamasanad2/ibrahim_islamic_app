@@ -24,19 +24,35 @@ class AudioService {
     _handler = QuranAudioHandler.instance;
   }
 
+  QuranAudioHandler? get _activeHandler => _handler ?? QuranAudioHandler.instance;
+
   Future<void> play(String url, {int? surahNumber, String? surahName, String? reciterName, String? reciterCode}) async {
-    if (_handler != null && surahNumber != null) {
-      await _handler!.customAction('playSurah', {
-        'number': surahNumber,
-        'url': url,
-        'name': surahName ?? '',
-        'reciter': reciterName ?? '',
-        'reciterCode': reciterCode ?? 'afs',
-      });
-    } else {
-      await _player.setAudioSource(AudioSource.uri(Uri.parse(url)));
-      await _player.play();
+    final isLocalFile = url.startsWith('file://');
+    final localPath = isLocalFile ? Uri.parse(url).toFilePath() : null;
+
+    final handler = _activeHandler;
+    if (handler != null && surahNumber != null && !isLocalFile) {
+      try {
+        await handler.customAction('playSurah', {
+          'number': surahNumber,
+          'url': url,
+          'name': surahName ?? '',
+          'reciter': reciterName ?? '',
+          'reciterCode': reciterCode ?? 'afs',
+        });
+        return;
+      } catch (_) {
+        // Fallback to direct player below
+      }
     }
+
+    await _player.stop();
+    if (localPath != null) {
+      await _player.setFilePath(localPath);
+    } else {
+      await _player.setUrl(url);
+    }
+    await _player.play();
   }
 
   Future<void> pause() async => _player.pause();
