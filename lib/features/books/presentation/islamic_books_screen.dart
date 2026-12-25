@@ -185,7 +185,7 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                         icon: '📚',
                       );
                       if (extRoute != null) {
-                        context.go(extRoute);
+                        context.push(extRoute);
                       } else {
                         context.push('/book-reader/${book['id']}');
                       }
