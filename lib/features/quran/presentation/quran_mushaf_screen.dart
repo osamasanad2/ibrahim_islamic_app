@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:mushaf_text/mushaf_text.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/services/recent_activity_service.dart';
@@ -685,52 +686,155 @@ class _MushafPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget image = Image.asset(
-      'assets/mushaf/page_$pageNumber.webp',
-      fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => _imageFallback(),
-    );
-
-    if (isNightMode) {
-      image = ColorFiltered(
-        colorFilter: const ColorFilter.matrix([
-          -1,  0,  0, 0, 255,
-           0, -1,  0, 0, 255,
-           0,  0, -1, 0, 255,
-           0,  0,  0, 1,   0,
-        ]),
-        child: image,
-      );
-    }
+    final mushafColors = isNightMode ? MushafColors.dark : MushafColors.light;
+    final borderColor = isNightMode
+        ? const Color(0xFF4A6B5C)
+        : const Color(0xFF2E7D5B);
+    final innerBorderColor = isNightMode
+        ? const Color(0xFFD4AF37).withValues(alpha: 0.45)
+        : const Color(0xFFC59B27);
 
     return InteractiveViewer(
       minScale: 1.0,
       maxScale: 3.0,
       child: Container(
-        color: isNightMode ? const Color(0xFF121212) : const Color(0xFFFDF7E7),
-        child: image,
+        color: mushafColors.paper,
+        padding: const EdgeInsets.all(6),
+        child: Container(
+          decoration: BoxDecoration(
+            color: mushafColors.paper,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: borderColor, width: 2.2),
+          ),
+          padding: const EdgeInsets.all(3),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(color: innerBorderColor, width: 1.2),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: MushafPage(
+              page: pageNumber.clamp(1, 604),
+              tajweed: true,
+              colors: mushafColors,
+              onTajweedTap: (hit) => _showTajweedRuleSheet(context, hit, isNightMode),
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _imageFallback() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          width: 64, height: 64,
-          decoration: const BoxDecoration(
-            color: AppColors.goldMuted,
-            shape: BoxShape.circle,
+  void _showTajweedRuleSheet(
+    BuildContext context,
+    TajweedHit hit,
+    bool nightMode,
+  ) {
+    final rule = hit.rule;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: nightMode ? AppColors.navy : const Color(0xFFFDF7E7),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: rule.color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      rule.label,
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: nightMode ? Colors.white : const Color(0xFF1A252F),
+                      ),
+                    ),
+                  ),
+                  if (rule.amount.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: rule.color.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        rule.amount,
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: rule.color,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                rule.definition,
+                style: TextStyle(
+                  fontFamily: 'Amiri',
+                  fontSize: 16,
+                  height: 1.6,
+                  color: nightMode ? Colors.white70 : Colors.black87,
+                ),
+              ),
+              if (rule.source.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'المرجع: ${rule.source}',
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: nightMode ? AppColors.gold : const Color(0xFF2E7D5B),
+                  ),
+                ),
+              ],
+              if (rule.evidence.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  rule.evidence,
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 14,
+                    fontStyle: FontStyle.italic,
+                    color: nightMode ? Colors.white60 : Colors.black54,
+                  ),
+                ),
+              ],
+            ],
           ),
-          child: const Icon(Icons.menu_book, color: AppColors.gold, size: 32),
         ),
-        const SizedBox(height: 16),
-        Text('صفحة $pageNumber', style: TextStyle(fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.bold, color: isNightMode ? Colors.white : Colors.black)),
-        const SizedBox(height: 8),
-        const Text('الصفحة غير متاحة',
-          style: TextStyle(fontFamily: 'Amiri', fontSize: 14, color: AppColors.textOnDarkMuted)),
-      ],
+      ),
     );
   }
 }

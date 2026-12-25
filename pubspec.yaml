@@ -69,6 +69,7 @@ dependencies:
   timezone: ^0.11.0
   path_provider: ^2.1.5
   record: ^6.0.0
+  mushaf_text: ^1.4.1
 
 dev_dependencies:
   flutter_test:
@@ -92,7 +93,6 @@ flutter:
     - assets/images/
     - assets/names/
     - assets/books/
-    - assets/mushaf/
     - assets/tafsir/
     - assets/companions/
     - assets/adhkar/
