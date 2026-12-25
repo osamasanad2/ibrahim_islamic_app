@@ -19,7 +19,12 @@ import 'core/constants/app_colors.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env');
+
+  try {
+    await dotenv.load(fileName: '.env').timeout(const Duration(seconds: 3));
+  } catch (e) {
+    debugPrint('dotenv.load failed: $e');
+  }
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -57,17 +62,32 @@ Future<void> main() async {
   };
 
   // Initialize fast local services before first frame
-  ApiClient().init();
-
-  if (!Platform.isAndroid && !Platform.isIOS) {
-    final dir = Directory('${Platform.environment['HOME'] ?? '.'}/.ibrahim_app');
-    if (!dir.existsSync()) dir.createSync(recursive: true);
-    await LocalStorage.init(path: dir.path);
-  } else {
-    await LocalStorage.init();
+  try {
+    ApiClient().init();
+  } catch (e, stack) {
+    debugPrint('ApiClient.init failed: $e');
+    ErrorReportingService.instance.recordError(e, stack, reason: 'ApiClient.init failed');
   }
 
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  try {
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      final dir = Directory('${Platform.environment['HOME'] ?? '.'}/.ibrahim_app');
+      if (!dir.existsSync()) dir.createSync(recursive: true);
+      await LocalStorage.init(path: dir.path).timeout(const Duration(seconds: 5));
+    } else {
+      await LocalStorage.init().timeout(const Duration(seconds: 5));
+    }
+  } catch (e, stack) {
+    debugPrint('LocalStorage.init failed: $e');
+    ErrorReportingService.instance.recordError(e, stack, reason: 'LocalStorage.init failed');
+  }
+
+  try {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp])
+        .timeout(const Duration(seconds: 2));
+  } catch (e) {
+    debugPrint('setPreferredOrientations failed: $e');
+  }
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -75,7 +95,12 @@ Future<void> main() async {
   ));
 
   final container = ProviderContainer();
-  await container.read(localeProvider.notifier).load();
+  try {
+    await container.read(localeProvider.notifier).load().timeout(const Duration(seconds: 3));
+  } catch (e, stack) {
+    debugPrint('localeProvider.load failed: $e');
+    ErrorReportingService.instance.recordError(e, stack, reason: 'localeProvider.load failed');
+  }
 
   runApp(
     UncontrolledProviderScope(
@@ -98,12 +123,20 @@ Future<void> _initNetworkServices() async {
     } catch (e, stack) {
       ErrorReportingService.instance.recordError(e, stack, reason: 'Firebase.initializeApp failed');
     }
-    await RemoteConfigService.init();
+    try {
+      await RemoteConfigService.init();
+    } catch (e, stack) {
+      ErrorReportingService.instance.recordError(e, stack, reason: 'RemoteConfigService.init failed');
+    }
   }
 
   if (Platform.isAndroid || Platform.isIOS) {
-    await NotificationService().init();
-    NotificationService().scheduleAll();
+    try {
+      await NotificationService().init();
+      NotificationService().scheduleAll();
+    } catch (e, stack) {
+      ErrorReportingService.instance.recordError(e, stack, reason: 'NotificationService.init failed');
+    }
     unawaited(audio_svc.AudioService.init(
       builder: () => QuranAudioHandler(),
       config: audio_svc.AudioServiceConfig(
