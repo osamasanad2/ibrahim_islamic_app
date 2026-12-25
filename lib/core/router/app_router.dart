@@ -178,6 +178,7 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(path: '/notification-settings', builder: (context, state) => const NotificationSettingsScreen()),
       GoRoute(path: '/recording', builder: (context, state) => const RecordingScreen()),
       GoRoute(path: '/quran-recitation', builder: (context, state) => const QuranRecitationScreen()),
+      GoRoute(path: '/mushaf-tajweed', builder: (context, state) => const QuranMushafScreen(tajweedMode: true)),
       GoRoute(path: '/hifz-coach', builder: (context, state) => const HifzCoachScreen()),
       GoRoute(path: '/smart-khatmah', builder: (context, state) => const SmartKhatmahScreen()),
       GoRoute(path: '/mood-quran', builder: (context, state) => const MoodQuranScreen()),

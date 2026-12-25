@@ -18,7 +18,8 @@ import 'ayah_tafsir_sheet.dart';
 
 class QuranMushafScreen extends ConsumerStatefulWidget {
   final int initialPage;
-  const QuranMushafScreen({super.key, this.initialPage = 0});
+  final bool tajweedMode;
+  const QuranMushafScreen({super.key, this.initialPage = 0, this.tajweedMode = false});
 
   @override
   ConsumerState<QuranMushafScreen> createState() => _QuranMushafScreenState();
@@ -248,6 +249,7 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
                 return _MushafPage(
                   pageNumber: idx + 1,
                   isNightMode: _isNightMode,
+                  tajweedMode: widget.tajweedMode,
                 );
               },
             ),
@@ -683,7 +685,12 @@ class _ActionChip extends StatelessWidget {
 class _MushafPage extends StatelessWidget {
   final int pageNumber;
   final bool isNightMode;
-  const _MushafPage({required this.pageNumber, required this.isNightMode});
+  final bool tajweedMode;
+  const _MushafPage({
+    required this.pageNumber,
+    required this.isNightMode,
+    this.tajweedMode = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -716,14 +723,16 @@ class _MushafPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: MushafPage(
               page: pageNumber.clamp(1, 604),
-              tajweed: true,
+              tajweed: tajweedMode,
               colors: mushafColors,
               onAyahTap: (ayahId) => AyahTafsirSheet.show(
                 context,
                 ayahId: ayahId,
                 isNightMode: isNightMode,
               ),
-              onTajweedTap: (hit) => _showTajweedRuleSheet(context, hit, isNightMode),
+              onTajweedTap: tajweedMode
+                  ? (hit) => _showTajweedRuleSheet(context, hit, isNightMode)
+                  : null,
             ),
           ),
         ),
