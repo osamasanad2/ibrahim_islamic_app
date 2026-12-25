@@ -1,4 +1,6 @@
 import 'dart:async';
+// ignore: depend_on_referenced_packages
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
@@ -48,6 +50,8 @@ class SurahAudioScreen extends ConsumerStatefulWidget {
 }
 
 class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
+  static const List<double> _speedOptions = [0.75, 1.0, 1.25, 1.5];
+
   int? _currentSurah;
   bool _isPlaying = false;
   Duration _position = Duration.zero;
@@ -57,25 +61,49 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   String _reciterCode = 'afs';
   RepeatMode _repeatMode = RepeatMode.none;
 
+  // A-B Range Loop state
+  Duration? _loopStart;
+  Duration? _loopEnd;
+  bool _isLoopSeeking = false;
+
+  // Sleep Timer state
   int? _sleepTimerMinutes;
+  Duration? _sleepRemaining;
   Timer? _sleepTimer;
+
+  // Background audio session
+  AudioSession? _audioSession;
 
   Set<int> _downloadedSurahs = {};
   final Map<int, double> _downloadProgress = {};
 
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<Duration?>? _durationSub;
+  StreamSubscription<PlayerState>? _stateSub;
   StreamSubscription<ProcessingState>? _processingSub;
 
   @override
   void initState() {
     super.initState();
+    _initAudioSession();
     final audio = ref.read(audioServiceProvider);
-    audio.positionStream.listen((p) {
-      if (mounted) setState(() => _position = p);
+    _positionSub = audio.positionStream.listen((p) {
+      if (!mounted) return;
+      setState(() => _position = p);
+      if (_loopStart != null &&
+          _loopEnd != null &&
+          !_isLoopSeeking &&
+          p >= _loopEnd!) {
+        _isLoopSeeking = true;
+        audio.seek(_loopStart!).whenComplete(() {
+          _isLoopSeeking = false;
+        });
+      }
     });
-    audio.durationStream.listen((d) {
+    _durationSub = audio.durationStream.listen((d) {
       if (mounted) setState(() => _duration = d);
     });
-    audio.stateStream.listen((state) {
+    _stateSub = audio.stateStream.listen((state) {
       if (mounted) setState(() => _isPlaying = state.playing);
     });
     _processingSub = audio.processingStateStream.listen((state) {
@@ -84,6 +112,27 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
       }
     });
     _refreshDownloadedSurahs();
+  }
+
+  Future<void> _initAudioSession() async {
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+      _audioSession = session;
+    } catch (_) {
+      // Gracefully ignore on unsupported platforms
+    }
+  }
+
+  Future<void> _activateAudioSession() async {
+    try {
+      final session = _audioSession ?? await AudioSession.instance;
+      _audioSession = session;
+      await session.configure(const AudioSessionConfiguration.music());
+      await session.setActive(true);
+    } catch (_) {
+      // Gracefully ignore on unsupported platforms
+    }
   }
 
   Future<void> _refreshDownloadedSurahs() async {
@@ -135,35 +184,36 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   @override
   void dispose() {
     _sleepTimer?.cancel();
+    _positionSub?.cancel();
+    _durationSub?.cancel();
+    _stateSub?.cancel();
     _processingSub?.cancel();
     super.dispose();
   }
 
   void _onSurahComplete() {
+    if (_sleepTimerMinutes == 0) {
+      _cancelSleepTimer();
+      ref.read(audioServiceProvider).stop();
+      return;
+    }
     if (_repeatMode == RepeatMode.one) {
       _playSurah(_currentSurah!);
       return;
     }
-    if (_sleepTimerMinutes == 0) {
-      _cancelSleepTimer();
-      return;
+    if (_repeatMode == RepeatMode.all) {
+      final next = _currentSurah! >= 114 ? 1 : _currentSurah! + 1;
+      _playSurah(next);
     }
-    final next = _currentSurah! + 1;
-    if (next > 114) {
-      if (_repeatMode == RepeatMode.all) {
-        _playSurah(1);
-      }
-      return;
-    }
-    _playSurah(next);
   }
 
   Future<void> _playSurah(int number) async {
-    if (_sleepTimerMinutes == 0) {
-      _cancelSleepTimer();
-      return;
-    }
-    setState(() => _currentSurah = number);
+    await _activateAudioSession();
+    setState(() {
+      _currentSurah = number;
+      _loopStart = null;
+      _loopEnd = null;
+    });
     final audio = ref.read(audioServiceProvider);
     final isOffline = await OfflineAudioManager.instance
         .isDownloaded(_reciterCode, number);
@@ -192,6 +242,7 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     if (_isPlaying) {
       await audio.pause();
     } else {
+      await _activateAudioSession();
       await audio.resume();
     }
   }
@@ -208,32 +259,104 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     await _playSurah(prev);
   }
 
+  void _toggleAbLoop() {
+    if (_loopStart == null) {
+      setState(() {
+        _loopStart = _position;
+        _loopEnd = null;
+      });
+    } else if (_loopEnd == null) {
+      if (_position > _loopStart!) {
+        setState(() {
+          _loopEnd = _position;
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('يجب أن تكون نقطة B بعد نقطة A'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } else {
+      setState(() {
+        _loopStart = null;
+        _loopEnd = null;
+      });
+    }
+  }
+
+  void _clearAbLoop() {
+    setState(() {
+      _loopStart = null;
+      _loopEnd = null;
+    });
+  }
+
+  void _cycleSpeed() {
+    final currentIndex = _speedOptions.indexOf(_speed);
+    final nextSpeed = _speedOptions[(currentIndex + 1) % _speedOptions.length];
+    setState(() => _speed = nextSpeed);
+    ref.read(audioServiceProvider).setSpeed(nextSpeed);
+  }
+
   void _startSleepTimer(int? minutes) {
     _sleepTimer?.cancel();
-    setState(() {
-      _sleepTimerMinutes = minutes;
-    });
-    if (minutes == null || minutes <= 0) return;
-    if (minutes == 0) return;
-    _sleepTimer = Timer(Duration(minutes: minutes), () {
-      if (!mounted) return;
-      ref.read(audioServiceProvider).stop();
+    if (minutes == null) {
       setState(() {
         _sleepTimerMinutes = null;
-        _isPlaying = false;
+        _sleepRemaining = null;
       });
+      return;
+    }
+    if (minutes == 0) {
+      setState(() {
+        _sleepTimerMinutes = 0;
+        _sleepRemaining = null;
+      });
+      return;
+    }
+    setState(() {
+      _sleepTimerMinutes = minutes;
+      _sleepRemaining = Duration(minutes: minutes);
+    });
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final current = _sleepRemaining;
+      if (current == null || current.inSeconds <= 1) {
+        timer.cancel();
+        ref.read(audioServiceProvider).stop();
+        setState(() {
+          _sleepTimerMinutes = null;
+          _sleepRemaining = null;
+          _isPlaying = false;
+        });
+      } else {
+        setState(() {
+          _sleepRemaining = Duration(seconds: current.inSeconds - 1);
+        });
+      }
     });
   }
 
   void _cancelSleepTimer() {
     _sleepTimer?.cancel();
-    setState(() => _sleepTimerMinutes = null);
+    setState(() {
+      _sleepTimerMinutes = null;
+      _sleepRemaining = null;
+    });
   }
 
   String _sleepTimerLabel() {
-    if (_sleepTimerMinutes == null) return 'مؤقت';
-    if (_sleepTimerMinutes == 0) return 'بعد السورة';
-    return '$_sleepTimerMinutes د';
+    if (_sleepTimerMinutes == null) return 'المؤقت';
+    if (_sleepTimerMinutes == 0) return 'نهاية السورة';
+    final rem = _sleepRemaining ?? Duration(minutes: _sleepTimerMinutes!);
+    final m = rem.inMinutes.toString().padLeft(2, '0');
+    final s = (rem.inSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   @override
@@ -404,6 +527,10 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
               ],
             ],
           ),
+          if (_loopStart != null) ...[
+            const SizedBox(height: 6),
+            _buildAbLoopBadge(),
+          ],
           const SizedBox(height: AppDimensions.sm),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
@@ -436,10 +563,13 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
               _iconButton(Icons.skip_next, _nextSurah),
             ],
           ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 6,
+            runSpacing: 6,
             children: [
+              _buildAbLoopButton(),
               _buildSleepTimerButton(),
               _buildSpeedButton(),
               _buildRepeatButton(),
@@ -447,6 +577,81 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAbLoopBadge() {
+    final isRangeActive = _loopStart != null && _loopEnd != null;
+    final text = isRangeActive
+        ? 'نطاق A-B: ${_formatDuration(_loopStart!)} ⇄ ${_formatDuration(_loopEnd!)}'
+        : 'نقطة A: ${_formatDuration(_loopStart!)} — اضغط A-B لتحديد B';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.goldMuted,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.repeat_rounded, color: AppColors.gold, size: 14),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: const TextStyle(
+              color: AppColors.gold,
+              fontFamily: 'Amiri',
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 6),
+          GestureDetector(
+            onTap: _clearAbLoop,
+            child: const Icon(Icons.close, color: AppColors.gold, size: 15),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAbLoopButton() {
+    final isActive = _loopStart != null;
+    final label = _loopStart == null
+        ? 'A-B'
+        : _loopEnd == null
+            ? 'A→B'
+            : 'A⇄B';
+    return Tooltip(
+      message: 'تحديد النطاق A ↔ B',
+      child: GestureDetector(
+        onTap: _toggleAbLoop,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: isActive ? AppColors.goldMuted : Colors.white10,
+            borderRadius: BorderRadius.circular(12),
+            border: isActive ? Border.all(color: AppColors.gold.withValues(alpha: 0.5)) : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.loop, color: AppColors.gold, size: 16),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.gold,
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -462,8 +667,9 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
 
   Future<void> _seekRelative(int seconds) async {
     final audio = ref.read(audioServiceProvider);
-    final newPos = _position + Duration(seconds: seconds);
-    await audio.seek(Duration(seconds: newPos.inSeconds.clamp(0, _duration?.inSeconds ?? 0)));
+    final maxSeconds = _duration?.inSeconds ?? 0;
+    final targetSeconds = (_position.inSeconds + seconds).clamp(0, maxSeconds > 0 ? maxSeconds : 0);
+    await audio.seek(Duration(seconds: targetSeconds));
   }
 
   Widget _buildVolumeButton() {
@@ -492,62 +698,81 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   }
 
   Widget _buildSpeedButton() {
-    return GestureDetector(
-      onTap: () => _showSpeedPicker(),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.white10,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.speed, color: AppColors.gold, size: 16),
-            const SizedBox(width: 4),
-            Text('${_speed}x', style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12)),
-          ],
+    final isCustomSpeed = _speed != 1.0;
+    return Tooltip(
+      message: 'سرعة التشغيل',
+      child: GestureDetector(
+        onTap: _cycleSpeed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: isCustomSpeed ? AppColors.goldMuted : Colors.white10,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.speed, color: AppColors.gold, size: 16),
+              const SizedBox(width: 4),
+              Text(
+                '${_speed}x',
+                style: const TextStyle(
+                  color: AppColors.gold,
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildRepeatButton() {
-    String label;
-    IconData icon;
+    final String label;
+    final String tooltip;
+    final IconData icon;
     if (_repeatMode == RepeatMode.one) {
-      label = 'تكرار 1';
+      label = 'تكرار السورة';
+      tooltip = 'تكرار السورة الحالية';
       icon = Icons.repeat_one;
     } else if (_repeatMode == RepeatMode.all) {
-      label = 'تكرار الكل';
-      icon = Icons.repeat;
+      label = 'تلقائي للتالية';
+      tooltip = 'تشغيل تلقائي للسورة التالية';
+      icon = Icons.playlist_play;
     } else {
-      label = 'تكرار';
+      label = 'إيقاف التكرار';
+      tooltip = 'إيقاف التكرار';
       icon = Icons.repeat;
     }
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _repeatMode = switch (_repeatMode) {
-            RepeatMode.none => RepeatMode.one,
-            RepeatMode.one => RepeatMode.all,
-            RepeatMode.all => RepeatMode.none,
-          };
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: _repeatMode != RepeatMode.none ? AppColors.goldMuted : Colors.white10,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: AppColors.gold, size: 16),
-            const SizedBox(width: 4),
-            Text(label, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
-          ],
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _repeatMode = switch (_repeatMode) {
+              RepeatMode.none => RepeatMode.one,
+              RepeatMode.one => RepeatMode.all,
+              RepeatMode.all => RepeatMode.none,
+            };
+          });
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: _repeatMode != RepeatMode.none ? AppColors.goldMuted : Colors.white10,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: AppColors.gold, size: 16),
+              const SizedBox(width: 4),
+              Text(label, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
+            ],
+          ),
         ),
       ),
     );
@@ -555,20 +780,30 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
 
   Widget _buildSleepTimerButton() {
     final isActive = _sleepTimerMinutes != null;
+    final isCountdown = isActive && _sleepTimerMinutes! > 0;
     return GestureDetector(
-      onTap: () => _showSleepTimerPicker(),
+      onTap: _showSleepTimerPicker,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: isActive ? AppColors.goldMuted : Colors.white10,
           borderRadius: BorderRadius.circular(12),
+          border: isActive ? Border.all(color: AppColors.gold.withValues(alpha: 0.5)) : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.timer, color: AppColors.gold, size: 16),
             const SizedBox(width: 4),
-            Text(_sleepTimerLabel(), style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
+            Text(
+              _sleepTimerLabel(),
+              style: TextStyle(
+                color: AppColors.gold,
+                fontFamily: isCountdown ? 'Inter' : 'Amiri',
+                fontSize: 12,
+                fontWeight: isCountdown ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
           ],
         ),
       ),
@@ -591,13 +826,13 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
             Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 16),
             const Text('مؤقت النوم', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold)),
-            const Divider(color: AppColors.goldMuted, height: 32),
-            _timerOption('إيقاف المؤقت', null),
-            _timerOption('بعد نهاية السورة الحالية', 0),
+            const Divider(color: AppColors.goldMuted, height: 24),
+            _timerOption('إيقاف', null),
             _timerOption('15 دقيقة', 15),
             _timerOption('30 دقيقة', 30),
             _timerOption('45 دقيقة', 45),
             _timerOption('60 دقيقة', 60),
+            _timerOption('نهاية السورة', 0),
           ],
         ),
       ),
@@ -617,41 +852,6 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
           _startSleepTimer(minutes);
         }
       },
-    );
-  }
-
-  void _showSpeedPicker() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(AppDimensions.lg),
-        decoration: const BoxDecoration(
-          color: AppColors.navy,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 16),
-            const Text('سرعة التشغيل', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold)),
-            const Divider(color: AppColors.goldMuted, height: 32),
-            ...[0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((speed) {
-              final selected = _speed == speed;
-              return ListTile(
-                leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: AppColors.gold),
-                title: Text('${speed}x', style: TextStyle(color: Colors.white, fontFamily: 'Inter', fontSize: 16, fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
-                onTap: () {
-                  setState(() => _speed = speed);
-                  ref.read(audioServiceProvider).setSpeed(speed);
-                  Navigator.pop(ctx);
-                },
-              );
-            }),
-          ],
-        ),
-      ),
     );
   }
 
