@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/explore_services.dart';
+import '../../../core/services/recent_activity_service.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -222,7 +223,16 @@ class _ExploreCard extends StatelessWidget {
     final mutedText = onSurface.withValues(alpha: 0.65);
 
     return GestureDetector(
-      onTap: () => context.push(item.route),
+      onTap: () {
+        recordActivity(
+          id: 'explore-${item.id}',
+          title: item.name,
+          subtitle: item.detail,
+          route: item.route,
+          icon: '',
+        );
+        context.push(item.route);
+      },
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.md),
         decoration: BoxDecoration(

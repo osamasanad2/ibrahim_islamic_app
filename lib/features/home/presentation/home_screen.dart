@@ -182,10 +182,6 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   if (hadithAsync.hasValue) const SizedBox(height: AppDimensions.sm),
 
-                  // ========== QUICK ACTIONS ==========
-                  const QuickActionsGrid(),
-                  const SizedBox(height: AppDimensions.sm),
-
                   // ========== MY PINNED SHORTCUTS ==========
                   const _PinnedShortcutsSection(),
                   const SizedBox(height: AppDimensions.sm),
