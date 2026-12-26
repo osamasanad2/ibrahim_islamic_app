@@ -300,6 +300,12 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
           ),
           actions: [
             if (_pages.isNotEmpty) ...[
+              if (_bookmarkedPage > 0 && _currentPageIndex != _bookmarkedPage)
+                IconButton(
+                  icon: const Icon(Icons.bookmark_added_rounded, color: AppColors.gold),
+                  tooltip: 'الانتقال للصفحة المحفوظة (ص $_bookmarkedPage)',
+                  onPressed: () => _jumpToPage(_bookmarkedPage),
+                ),
               if (_currentPageIndex > 0)
                 IconButton(
                   icon: Icon(

@@ -155,6 +155,49 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               ),
             ),
           ),
+          if (LocalStorage().getQuranBookmark() > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.lg,
+                0,
+                AppDimensions.lg,
+                AppDimensions.sm,
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                onTap: () async {
+                  final bm = LocalStorage().getQuranBookmark();
+                  await context.push('/mushaf?page=$bm');
+                  if (mounted) setState(() {});
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                    border: Border.all(color: primary.withValues(alpha: 0.45)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.bookmark_rounded, color: primary, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'الانتقال للصفحة المحفوظة (ص ${LocalStorage().getQuranBookmark()})',
+                          style: TextStyle(
+                            color: primary,
+                            fontFamily: 'Amiri',
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Icon(Icons.chevron_left, color: primary, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppDimensions.lg,

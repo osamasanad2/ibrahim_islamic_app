@@ -114,7 +114,13 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(path: '/calendar', builder: (context, state) => const CalendarScreen()),
       GoRoute(path: '/names', builder: (context, state) => const NamesOfAllahScreen()),
       GoRoute(path: '/hajj', builder: (context, state) => const HajjScreen()),
-      GoRoute(path: '/mushaf', builder: (context, state) => const QuranMushafScreen()),
+      GoRoute(
+        path: '/mushaf',
+        builder: (context, state) {
+          final page = int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0;
+          return QuranMushafScreen(initialPage: page);
+        },
+      ),
       GoRoute(path: '/mosque-map', builder: (context, state) => const MosqueMapScreen()),
       GoRoute(path: '/sadaqah', builder: (context, state) => const SadaqahScreen()),
       GoRoute(path: '/wird', builder: (context, state) => const WirdScreen()),
