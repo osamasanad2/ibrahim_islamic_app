@@ -521,6 +521,9 @@ class _TafsirLibrarySheet extends StatefulWidget {
 
 class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
   static const List<Map<String, String>> _tafsirItems = [
+    {'id': 'saadi', 'title': 'تفسير السعدي (تيسير الكريم الرحمن)', 'subtitle': 'الشيخ عبد الرحمن السعدي • 6,236 آية'},
+    {'id': 'ibn_kathir', 'title': 'تفسير ابن كثير', 'subtitle': 'الحافظ ابن كثير • 6,236 آية'},
+    {'id': 'tabari', 'title': 'تفسير الطبري', 'subtitle': 'جامع البيان • 6,236 آية'},
     {'id': 'jalalayn', 'title': 'تفسير الجلالين', 'subtitle': 'جلال الدين المحلي والسيوطي • 6,236 آية'},
     {'id': 'qurtubi', 'title': 'تفسير القرطبي', 'subtitle': 'الجامع لأحكام القرآن • 6,236 آية'},
     {'id': 'baghawi', 'title': 'تفسير البغوي', 'subtitle': 'معالم التنزيل • 6,236 آية'},

@@ -17,6 +17,9 @@ class OfflineTafsirManager {
   };
 
   static const Map<String, String> downloadableSurahSeries = {
+    'saadi': 'tafsir/ar/saadi',
+    'ibn_kathir': 'tafsir/ar/ibn-kathir',
+    'tabari': 'tafsir/ar/tabari',
     'irab': 'irab/ar/al-i-rab-al-muyassar',
     'balagha': 'tafsir/ar/al-kashshaf-al-zamakhshari',
     'words_benefits': 'gharib/ar/al-muyassar-fi-al-gharib',
