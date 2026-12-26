@@ -73,43 +73,76 @@ $expectedText
 استمع للتسجيل الصوتي المرفق، ثم أعد JSON يحتوي على transcript (ما نطقه القارئ حرفياً) و feedback (ملاحظات التجويد والحفظ).
 ''';
 
-    final response = await _dio.post(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-      options: Options(
-        headers: {
-          'x-goog-api-key': geminiApiKey,
-          'Content-Type': 'application/json',
-        },
-        receiveTimeout: const Duration(seconds: 60),
-        sendTimeout: const Duration(seconds: 60),
-      ),
-      data: {
-        'system_instruction': {
-          'parts': [
-            {'text': systemPrompt},
-          ],
-        },
-        'contents': [
-          {
-            'role': 'user',
-            'parts': [
+    const fallbackModels = [
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-flash-latest',
+      'gemini-1.5-flash-latest',
+    ];
+
+    Response<dynamic>? response;
+    DioException? lastDioError;
+
+    for (final model in fallbackModels) {
+      try {
+        response = await _dio.post(
+          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
+          options: Options(
+            headers: {
+              'x-goog-api-key': geminiApiKey,
+              'Content-Type': 'application/json',
+            },
+            receiveTimeout: const Duration(seconds: 60),
+            sendTimeout: const Duration(seconds: 60),
+          ),
+          data: {
+            'system_instruction': {
+              'parts': [
+                {'text': systemPrompt},
+              ],
+            },
+            'contents': [
               {
-                'inline_data': {
-                  'mime_type': mimeType,
-                  'data': base64Audio,
-                },
+                'role': 'user',
+                'parts': [
+                  {
+                    'inline_data': {
+                      'mime_type': mimeType,
+                      'data': base64Audio,
+                    },
+                  },
+                  {'text': userPrompt},
+                ],
               },
-              {'text': userPrompt},
             ],
+            'generationConfig': {
+              'maxOutputTokens': 2048,
+              'temperature': 0.2,
+              'responseMimeType': 'application/json',
+            },
           },
-        ],
-        'generationConfig': {
-          'maxOutputTokens': 2048,
-          'temperature': 0.2,
-          'responseMimeType': 'application/json',
-        },
-      },
-    );
+        );
+        break;
+      } on DioException catch (e) {
+        lastDioError = e;
+        final status = e.response?.statusCode;
+        if (status == 404 || status == 429 || status == 503) {
+          continue;
+        }
+        rethrow;
+      }
+    }
+
+    if (response == null) {
+      final status = lastDioError?.response?.statusCode;
+      if (status == 400 || status == 401 || status == 403) {
+        throw Exception('مفتاح Gemini غير صالح أو منتهي. يرجى التحقق منه في الإعدادات.');
+      }
+      if (status == 429) {
+        throw Exception('تم تجاوز الحد المجاني المؤقت لـ Gemini، حاول بعد دقيقة.');
+      }
+      throw Exception('تعذر الاتصال بخدمة Gemini ($status). تحقق من الإنترنت وحاول مجدداً.');
+    }
 
     final candidates = response.data['candidates'] as List?;
     if (candidates == null || candidates.isEmpty) {

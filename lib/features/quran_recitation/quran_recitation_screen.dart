@@ -1483,7 +1483,13 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     } else if (isWrongOrMissing) {
       textColor = _tarteelRed;
       decoration = BoxDecoration(
-        color: _tarteelRed.withValues(alpha: 0.12),
+        color: _tarteelRed.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(6),
+      );
+    } else if (state == _WordRevealState.correct) {
+      textColor = _tarteelGreen;
+      decoration = BoxDecoration(
+        color: _tarteelGreen.withValues(alpha: isLastRevealed ? 0.20 : 0.08),
         borderRadius: BorderRadius.circular(6),
       );
     } else if (isLastRevealed) {
