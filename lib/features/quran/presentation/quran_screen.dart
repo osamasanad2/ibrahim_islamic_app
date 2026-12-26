@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../data/quran/quran_providers.dart';
@@ -46,35 +45,116 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     });
   }
 
+  Future<void> _openMushafResume() async {
+    await context.push('/mushaf');
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final surahsAsync = ref.watch(surahListProvider);
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final onPrimary = theme.colorScheme.onPrimary;
+    final onSurface = theme.colorScheme.onSurface;
+    final muted = onSurface.withValues(alpha: 0.65);
+    final cardColor = theme.cardColor;
+    final lastPage = _storage.getQuranPage();
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('القرآن الكريم'),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.mic_rounded, color: AppColors.gold),
+            icon: Icon(Icons.mic_rounded, color: primary),
             tooltip: 'تسميع القرآن بالذكاء الاصطناعي',
             onPressed: () => context.push('/quran-recitation'),
           ),
           IconButton(
-            icon: const Icon(Icons.menu_book, color: AppColors.gold),
+            icon: Icon(Icons.menu_book, color: primary),
             tooltip: 'وضع المصحف',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const QuranMushafScreen()),
-            ),
+            onPressed: _openMushafResume,
           ),
         ],
       ),
       body: Column(
         children: [
-          _buildSearch(),
+          _buildSearch(theme),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppDimensions.lg,
+              0,
+              AppDimensions.lg,
+              AppDimensions.sm,
+            ),
+            child: InkWell(
+              onTap: _openMushafResume,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.md,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                  border: Border.all(
+                    color: primary.withValues(alpha: 0.55),
+                    width: 1.2,
+                  ),
+                ),
+                child: Row(
+                  textDirection: TextDirection.rtl,
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: primary.withValues(alpha: 0.14),
+                      child: Icon(
+                        Icons.auto_stories_rounded,
+                        color: primary,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            'متابعة القراءة من صفحة $lastPage',
+                            style: TextStyle(
+                              color: primary,
+                              fontFamily: 'Amiri',
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            'افتح المصحف مباشرة عند آخر صفحة توقفت عندها',
+                            style: TextStyle(
+                              color: muted,
+                              fontFamily: 'Amiri',
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.chevron_left,
+                      color: primary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppDimensions.lg,
@@ -91,25 +171,25 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                   border: Border.all(
-                    color: AppColors.gold.withValues(alpha: 0.55),
+                    color: primary.withValues(alpha: 0.45),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   textDirection: TextDirection.rtl,
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundColor: AppColors.goldMuted,
+                      backgroundColor: primary.withValues(alpha: 0.14),
                       child: Icon(
                         Icons.mic_rounded,
-                        color: AppColors.gold,
+                        color: primary,
                         size: 22,
                       ),
                     ),
-                    SizedBox(width: AppDimensions.md),
+                    const SizedBox(width: AppDimensions.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -117,7 +197,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                           Text(
                             'تسميع القرآن بالذكاء الاصطناعي',
                             style: TextStyle(
-                              color: AppColors.gold,
+                              color: primary,
                               fontFamily: 'Amiri',
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
@@ -126,7 +206,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                           Text(
                             'اختبر حفظك صوتياً مع تصحيح الأخطاء وملاحظات التجويد',
                             style: TextStyle(
-                              color: AppColors.textOnDarkMuted,
+                              color: muted,
                               fontFamily: 'Amiri',
                               fontSize: 13,
                             ),
@@ -134,10 +214,10 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                         ],
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Icon(
                       Icons.chevron_left,
-                      color: AppColors.gold,
+                      color: primary,
                     ),
                   ],
                 ),
@@ -146,21 +226,27 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           ),
           Expanded(
             child: surahsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+              loading: () => Center(child: CircularProgressIndicator(color: primary)),
               error: (e, _) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.wifi_off, color: AppColors.textOnDarkMuted, size: 48),
+                    Icon(Icons.wifi_off, color: muted, size: 48),
                     const SizedBox(height: AppDimensions.md),
-                    const Text('تعذّر تحميل القرآن', style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 20)),
+                    Text(
+                      'تعذّر تحميل القرآن',
+                      style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 20),
+                    ),
                     const SizedBox(height: AppDimensions.md),
-                    Text(e.toString(), style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)),
+                    Text(
+                      e.toString(),
+                      style: TextStyle(color: muted, fontFamily: 'Inter', fontSize: 12),
+                    ),
                     const SizedBox(height: AppDimensions.md),
                     ElevatedButton(
                       onPressed: () => ref.invalidate(surahListProvider),
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
-                      child: const Text('إعادة المحاولة', style: TextStyle(color: AppColors.navy)),
+                      style: ElevatedButton.styleFrom(backgroundColor: primary),
+                      child: Text('إعادة المحاولة', style: TextStyle(color: onPrimary)),
                     ),
                   ],
                 ),
@@ -175,7 +261,13 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   itemCount: _filtered.length,
                   itemBuilder: (context, index) {
                     final surah = _filtered[index];
-                    return _SurahTile(surah: surah, storage: _storage);
+                    return _SurahTile(
+                      surah: surah,
+                      storage: _storage,
+                      onReturn: () {
+                        if (mounted) setState(() {});
+                      },
+                    );
                   },
                 );
               },
@@ -186,30 +278,34 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     );
   }
 
-  Widget _buildSearch() {
+  Widget _buildSearch(ThemeData theme) {
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+    final muted = onSurface.withValues(alpha: 0.6);
+
     return Padding(
       padding: const EdgeInsets.all(AppDimensions.lg),
       child: TextField(
         controller: _searchCtrl,
         textDirection: TextDirection.rtl,
-        style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16),
+        style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16),
         decoration: InputDecoration(
           hintText: 'ابحث عن سورة...',
-          hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16),
-          prefixIcon: const Icon(Icons.search, color: AppColors.gold),
+          hintStyle: TextStyle(color: muted, fontFamily: 'Amiri', fontSize: 16),
+          prefixIcon: Icon(Icons.search, color: primary),
           filled: true,
-          fillColor: Theme.of(context).cardColor,
+          fillColor: theme.cardColor,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-            borderSide: const BorderSide(color: AppColors.goldMuted),
+            borderSide: BorderSide(color: primary.withValues(alpha: 0.25)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-            borderSide: const BorderSide(color: AppColors.gold),
+            borderSide: BorderSide(color: primary),
           ),
         ),
       ),
@@ -220,15 +316,28 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
 class _SurahTile extends StatelessWidget {
   final SurahMeta surah;
   final LocalStorage storage;
-  const _SurahTile({required this.surah, required this.storage});
+  final VoidCallback onReturn;
+  const _SurahTile({
+    required this.surah,
+    required this.storage,
+    required this.onReturn,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+    final muted = onSurface.withValues(alpha: 0.65);
+
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => QuranMushafScreen(initialPage: surah.startPage)),
-      ),
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => QuranMushafScreen(initialPage: surah.startPage)),
+        );
+        onReturn();
+      },
       child: Container(
         margin: const EdgeInsets.only(bottom: AppDimensions.sm),
         padding: const EdgeInsets.symmetric(
@@ -236,9 +345,9 @@ class _SurahTile extends StatelessWidget {
           vertical: AppDimensions.md,
         ),
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
+          color: theme.cardColor,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-          border: Border.all(color: AppColors.goldMuted),
+          border: Border.all(color: primary.withValues(alpha: 0.22)),
         ),
         child: Row(
           children: [
@@ -246,14 +355,14 @@ class _SurahTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.goldMuted,
+                color: primary.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+                border: Border.all(color: primary.withValues(alpha: 0.4)),
               ),
               child: Center(
                 child: Text(
                   '${surah.number}',
-                  style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -264,21 +373,21 @@ class _SurahTile extends StatelessWidget {
                 children: [
                   Text(
                     surah.nameArabic,
-                    style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                   Text(
                     '${surah.revelationType == 'Meccan' ? 'مكية' : 'مدنية'} • ${surah.ayahs} آية',
-                    style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 11),
+                    style: TextStyle(color: muted, fontFamily: 'Inter', fontSize: 11),
                   ),
                 ],
               ),
             ),
             Text(
               surah.nameEnglish,
-              style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12),
+              style: TextStyle(color: muted, fontFamily: 'Inter', fontSize: 12),
             ),
             const SizedBox(width: AppDimensions.sm),
-            const Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 14),
+            Icon(Icons.arrow_forward_ios, color: primary, size: 14),
           ],
         ),
       ),

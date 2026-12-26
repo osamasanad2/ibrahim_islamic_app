@@ -1261,12 +1261,14 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final night = widget.isNightMode;
-    final sheetBg = night ? const Color(0xFF141B29) : const Color(0xFFFBF8F1);
-    final cardBg = night ? const Color(0xFF1D2638) : Colors.white;
-    final textColor = night ? Colors.white : const Color(0xFF1F1B16);
-    final mutedColor = night ? Colors.white60 : Colors.black54;
-    final gold = night ? AppColors.gold : const Color(0xFFB5892A);
+    final theme = Theme.of(context);
+    final sheetBg = theme.scaffoldBackgroundColor;
+    final cardBg = theme.cardColor;
+    final textColor = theme.colorScheme.onSurface;
+    final mutedColor = theme.colorScheme.onSurface.withValues(alpha: 0.62);
+    final primary = theme.colorScheme.primary;
+    final onPrimary = theme.colorScheme.onPrimary;
+    final gold = primary;
 
     final ayah = _currentAyah;
     final headerTitle = ayah != null ? '$_surahName ${ayah.number}' : '...';
@@ -1795,14 +1797,14 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                               fontFamily: 'Amiri',
                               fontSize: 14,
                               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                              color: selected ? (night ? Colors.black : const Color(0xFF5D4200)) : textColor,
+                              color: selected ? onPrimary : textColor,
                             ),
                           ),
                           selected: selected,
-                          selectedColor: gold.withValues(alpha: night ? 0.9 : 0.22),
+                          selectedColor: primary,
                           backgroundColor: cardBg,
                           side: BorderSide(
-                            color: selected ? gold : mutedColor.withValues(alpha: 0.2),
+                            color: selected ? primary : mutedColor.withValues(alpha: 0.25),
                           ),
                           onSelected: (_) {
                             setState(() => _selectedSourceIndex = idx);
@@ -1816,21 +1818,91 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                   // Content body
                   Expanded(
                     child: _loadingContent
-                        ? Center(child: CircularProgressIndicator(color: gold))
+                        ? Center(child: CircularProgressIndicator(color: primary))
                         : SingleChildScrollView(
                             controller: scrollController,
-                            padding: const EdgeInsets.fromLTRB(18, 6, 18, 16),
+                            padding: const EdgeInsets.fromLTRB(14, 6, 14, 18),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                SelectableText(
-                                  _contentText,
-                                  textAlign: TextAlign.justify,
-                                  style: TextStyle(
-                                    fontFamily: 'Amiri',
-                                    fontSize: _fontSize,
-                                    height: 1.85,
-                                    color: textColor,
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: cardBg,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: primary.withValues(alpha: 0.35),
+                                      width: 1.4,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.08),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 4,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: primary.withValues(alpha: 0.14),
+                                                borderRadius: BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: primary.withValues(alpha: 0.35),
+                                                ),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(
+                                                    _kStudySources[_selectedSourceIndex].icon,
+                                                    size: 16,
+                                                    color: primary,
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Text(
+                                                    _kStudySources[_selectedSourceIndex].title,
+                                                    style: TextStyle(
+                                                      fontFamily: 'Amiri',
+                                                      fontSize: 14,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: primary,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Divider(
+                                        height: 1,
+                                        thickness: 1,
+                                        color: primary.withValues(alpha: 0.18),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.all(18),
+                                        child: SelectableText(
+                                          _contentText,
+                                          textAlign: TextAlign.justify,
+                                          style: TextStyle(
+                                            fontFamily: 'Amiri',
+                                            fontSize: _fontSize,
+                                            height: 1.95,
+                                            color: textColor,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 if (_contentLoadFailed &&
@@ -1845,9 +1917,8 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                                   Center(
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: gold,
-                                        foregroundColor:
-                                            night ? Colors.black : Colors.white,
+                                        backgroundColor: primary,
+                                        foregroundColor: onPrimary,
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(14),

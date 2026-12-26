@@ -26,6 +26,12 @@ class QuranAudioHandler extends BaseAudioHandler {
 
   final AudioPlayer player = AudioPlayer();
 
+  VoidCallback? onExternalPlay;
+  VoidCallback? onExternalPause;
+  VoidCallback? onExternalNext;
+  VoidCallback? onExternalPrevious;
+  VoidCallback? onExternalStop;
+
   int? currentSurah;
   String _surahName = '';
   String _reciterName = '';
@@ -51,14 +57,71 @@ class QuranAudioHandler extends BaseAudioHandler {
     });
   }
 
-  @override
-  Future<void> play() => player.play();
+  void updateExternalMedia({
+    required String id,
+    required String title,
+    required String artist,
+    required bool playing,
+    required bool loading,
+  }) {
+    mediaItem.add(MediaItem(
+      id: id,
+      title: title,
+      artist: artist,
+      album: 'إبراهيم - القرآن الكريم',
+    ));
+    playbackState.add(PlaybackState(
+      controls: [
+        MediaControl.skipToPrevious,
+        playing ? MediaControl.pause : MediaControl.play,
+        MediaControl.skipToNext,
+        MediaControl.stop,
+      ],
+      systemActions: const {
+        MediaAction.play,
+        MediaAction.pause,
+        MediaAction.skipToNext,
+        MediaAction.skipToPrevious,
+        MediaAction.stop,
+      },
+      playing: playing,
+      processingState:
+          loading ? AudioProcessingState.loading : AudioProcessingState.ready,
+    ));
+  }
+
+  void clearExternalCallbacks() {
+    onExternalPlay = null;
+    onExternalPause = null;
+    onExternalNext = null;
+    onExternalPrevious = null;
+    onExternalStop = null;
+  }
 
   @override
-  Future<void> pause() => player.pause();
+  Future<void> play() async {
+    if (onExternalPlay != null) {
+      onExternalPlay!();
+      return;
+    }
+    await player.play();
+  }
+
+  @override
+  Future<void> pause() async {
+    if (onExternalPause != null) {
+      onExternalPause!();
+      return;
+    }
+    await player.pause();
+  }
 
   @override
   Future<void> stop() async {
+    if (onExternalStop != null) {
+      onExternalStop!();
+      return;
+    }
     await player.stop();
     currentSurah = null;
   }
@@ -68,6 +131,10 @@ class QuranAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> skipToNext() async {
+    if (onExternalNext != null) {
+      onExternalNext!();
+      return;
+    }
     final next = (currentSurah ?? 0) + 1;
     if (next <= 114) {
       await _playByNumber(next);
@@ -76,6 +143,10 @@ class QuranAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> skipToPrevious() async {
+    if (onExternalPrevious != null) {
+      onExternalPrevious!();
+      return;
+    }
     final prev = (currentSurah ?? 2) - 1;
     if (prev >= 1) {
       await _playByNumber(prev);
@@ -117,6 +188,7 @@ class QuranAudioHandler extends BaseAudioHandler {
   }
 
   Future<void> _playSurah(int number, String url, {String? nameStr, String? reciter}) async {
+    clearExternalCallbacks();
     AudioFocus().request(() {
       player.stop();
     });

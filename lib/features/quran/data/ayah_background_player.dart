@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../../core/utils/audio_handler.dart';
 
 class AyahBackgroundPlayer extends ChangeNotifier {
   AyahBackgroundPlayer._() {
@@ -13,6 +14,21 @@ class AyahBackgroundPlayer extends ChangeNotifier {
   }
 
   static final AyahBackgroundPlayer instance = AyahBackgroundPlayer._();
+
+  static const Map<String, String> _reciterArabicNames = {
+    'ar.shaatree': 'أبو بكر الشاطري',
+    'ar.husary': 'محمود الحصري',
+    'ar.minshawi': 'المنشاوي',
+    'ar.mahermuaiqly': 'ماهر المعيقلي',
+    'ar.alafasy': 'مشاري العفاسي',
+    'ar.abdulbasitmurattal': 'عبد الباسط',
+    'ar.abdurrahmaansudais': 'عبد الرحمن السديس',
+    'ar.saoodshuraym': 'سعود الشريم',
+    'ar.ahmedajamy': 'أحمد العجمي',
+    'ar.hudhaify': 'علي الحذيفي',
+    'ar.muhammadayyoub': 'محمد أيوب',
+    'ar.muhammadjibreel': 'محمد جبريل',
+  };
 
   final AudioPlayer _player = AudioPlayer();
   bool _sessionConfigured = false;
@@ -36,6 +52,10 @@ class AyahBackgroundPlayer extends ChangeNotifier {
       rangeSurah.value != null;
 
   void _init() {
+    isPlaying.addListener(_syncNotification);
+    isLoading.addListener(_syncNotification);
+    currentAyah.addListener(_syncNotification);
+
     _player.playerStateStream.listen((state) {
       final playing =
           state.playing && state.processingState != ProcessingState.completed;
@@ -49,6 +69,62 @@ class AyahBackgroundPlayer extends ChangeNotifier {
         unawaited(_handleCompleted());
       }
     });
+  }
+
+  void _registerAudioHandlerCallbacks() {
+    final handler = QuranAudioHandler.instance;
+    if (handler == null) return;
+    handler.onExternalPlay = () => unawaited(resume());
+    handler.onExternalPause = () => unawaited(pause());
+    handler.onExternalNext = () => unawaited(_playNextAyah());
+    handler.onExternalPrevious = () => unawaited(_playPreviousAyah());
+    handler.onExternalStop = () => unawaited(stop());
+  }
+
+  void _syncNotification() {
+    final handler = QuranAudioHandler.instance;
+    final ayah = currentAyah.value;
+    if (handler == null || ayah == null) return;
+    final surah = Quran.surahs.firstWhere(
+      (s) => s.number == ayah.surah,
+      orElse: () => Quran.surahs.first,
+    );
+    final surahName = surah.nameArabic;
+    final title = surahName.startsWith('سورة')
+        ? '$surahName - آية ${ayah.number}'
+        : 'سورة $surahName - آية ${ayah.number}';
+    final artist = _reciterArabicNames[reciterId.value] ?? 'القرآن الكريم';
+    handler.updateExternalMedia(
+      id: 'ayah_${ayah.surah}_${ayah.number}',
+      title: title,
+      artist: artist,
+      playing: isPlaying.value,
+      loading: isLoading.value,
+    );
+  }
+
+  Future<void> _playNextAyah() async {
+    final ayah = currentAyah.value;
+    if (ayah == null || _allAyahs.isEmpty) return;
+    final idx = _allAyahs.indexWhere((a) => a.id == ayah.id);
+    if (idx >= 0 && idx + 1 < _allAyahs.length) {
+      final nextAyah = _allAyahs[idx + 1];
+      currentAyah.value = nextAyah;
+      notifyListeners();
+      await _playInternal(nextAyah, reciterId.value);
+    }
+  }
+
+  Future<void> _playPreviousAyah() async {
+    final ayah = currentAyah.value;
+    if (ayah == null || _allAyahs.isEmpty) return;
+    final idx = _allAyahs.indexWhere((a) => a.id == ayah.id);
+    if (idx > 0) {
+      final prevAyah = _allAyahs[idx - 1];
+      currentAyah.value = prevAyah;
+      notifyListeners();
+      await _playInternal(prevAyah, reciterId.value);
+    }
   }
 
   Future<void> _ensureAudioSession() async {
@@ -114,7 +190,9 @@ class AyahBackgroundPlayer extends ChangeNotifier {
       rangeCurrentRepeat.value = 1;
     }
 
+    _registerAudioHandlerCallbacks();
     currentAyah.value = ayah;
+    _syncNotification();
     notifyListeners();
 
     await _playInternal(ayah, reciterId);
@@ -240,6 +318,7 @@ class AyahBackgroundPlayer extends ChangeNotifier {
     isContinuousMode.value = false;
     isPlaying.value = false;
     await _player.stop();
+    QuranAudioHandler.instance?.clearExternalCallbacks();
     notifyListeners();
   }
 

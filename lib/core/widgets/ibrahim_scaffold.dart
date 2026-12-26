@@ -114,7 +114,8 @@ class _IbrahimScaffoldState extends ConsumerState<IbrahimScaffold> {
         _handleBackPress();
       },
       child: Scaffold(
-        extendBody: true,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        extendBody: false,
         body: widget.child,
         bottomNavigationBar: _GlassyWaveNavBar(
           tabs: _tabs,
