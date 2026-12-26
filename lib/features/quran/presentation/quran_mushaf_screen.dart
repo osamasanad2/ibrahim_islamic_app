@@ -141,13 +141,7 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
                 children: [
-                  IconButton(
-                    icon: Icon(Icons.arrow_back_ios_new, color: fgColor, size: 18),
-                    onPressed: () => Navigator.pop(context),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                    tooltip: 'رجوع',
-                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _currentPage == 605
