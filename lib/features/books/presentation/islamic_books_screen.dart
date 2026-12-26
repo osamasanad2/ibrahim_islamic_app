@@ -532,6 +532,20 @@ class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
     {'id': 'irab', 'title': 'الإعراب الميسر للقرآن', 'subtitle': 'إعراب جميع آيات القرآن بدون نت'},
     {'id': 'balagha', 'title': 'الكشاف للزمخشري (البلاغة)', 'subtitle': 'البلاغة والبيان القرآني بدون نت'},
     {'id': 'words_benefits', 'title': 'الميسر في غريب القرآن', 'subtitle': 'معاني الكلمات القرآنية بدون نت'},
+    {'id': 'en_sahih', 'title': 'الترجمة الإنجليزية (English)', 'subtitle': 'Sahih International • 6,236 آية'},
+    {'id': 'fr_hamidullah', 'title': 'الترجمة الفرنسية (Français)', 'subtitle': 'Muhammad Hamidullah • 6,236 آية'},
+    {'id': 'de_bubenheim', 'title': 'الترجمة الألمانية (Deutsch)', 'subtitle': 'Bubenheim & Elyas • 6,236 آية'},
+    {'id': 'ru_kuliev', 'title': 'الترجمة الروسية (Русский)', 'subtitle': 'Elmir Kuliev • 6,236 آية'},
+    {'id': 'es_cortes', 'title': 'الترجمة الإسبانية (Español)', 'subtitle': 'Julio Cortés • 6,236 آية'},
+    {'id': 'pt_elhayek', 'title': 'الترجمة البرتغالية (Português)', 'subtitle': 'Samir El-Hayek • 6,236 آية'},
+    {'id': 'zh_jian', 'title': 'الترجمة الصينية (中文)', 'subtitle': 'Ma Jian • 6,236 آية'},
+    {'id': 'fa_makarem', 'title': 'الترجمة الفارسية (فارسی)', 'subtitle': 'مكارم شيرازي • 6,236 آية'},
+    {'id': 'tr_diyanet', 'title': 'الترجمة التركية (Türkçe)', 'subtitle': 'Diyanet İşleri • 6,236 آية'},
+    {'id': 'ur_jalandhry', 'title': 'الترجمة الأردية (اردو)', 'subtitle': 'فتح محمد جالندھری • 6,236 آية'},
+    {'id': 'id_indonesian', 'title': 'الترجمة الإندونيسية (Indonesia)', 'subtitle': 'Bahasa Indonesia • 6,236 آية'},
+    {'id': 'bn_bengali', 'title': 'الترجمة البنغالية (বাংলা)', 'subtitle': 'Muhiuddin Khan • 6,236 آية'},
+    {'id': 'ms_basmeih', 'title': 'الترجمة الماليزية (Melayu)', 'subtitle': 'Abdullah Basmeih • 6,236 آية'},
+    {'id': 'az_musayev', 'title': 'الترجمة الأذربيجانية (Azərbaycan)', 'subtitle': 'Alikhan Musayev • 6,236 آية'},
   ];
 
   final Map<String, bool> _downloaded = {};

@@ -14,6 +14,20 @@ class OfflineTafsirManager {
     'baghawi': 'ar.baghawi',
     'waseet': 'ar.waseet',
     'miqbas': 'ar.miqbas',
+    'en_sahih': 'en.sahih',
+    'fr_hamidullah': 'fr.hamidullah',
+    'de_bubenheim': 'de.bubenheim',
+    'ru_kuliev': 'ru.kuliev',
+    'es_cortes': 'es.cortes',
+    'pt_elhayek': 'pt.elhayek',
+    'zh_jian': 'zh.jian',
+    'fa_makarem': 'fa.makarem',
+    'tr_diyanet': 'tr.diyanet',
+    'ur_jalandhry': 'ur.jalandhry',
+    'id_indonesian': 'id.indonesian',
+    'bn_bengali': 'bn.bengali',
+    'ms_basmeih': 'ms.basmeih',
+    'az_musayev': 'az.musayev',
   };
 
   static const Map<String, String> downloadableSurahSeries = {

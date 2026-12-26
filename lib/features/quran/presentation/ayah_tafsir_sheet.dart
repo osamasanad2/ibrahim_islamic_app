@@ -151,6 +151,20 @@ const List<_StudySource> _kStudySources = [
     aiPromptTemplate:
         'اذكر معاني الكلمات الغريبة في هذه الآية الكريمة، ثم استخرج أبرز الفوائد التربوية والإيمانية منها في نقاط مختصرة:',
   ),
+  _StudySource(id: 'en_sahih', title: 'English — Sahih International', shortTitle: 'English', icon: Icons.translate_rounded, color: Color(0xFF1E88E5), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'fr_hamidullah', title: 'Français — Hamidullah', shortTitle: 'Français', icon: Icons.translate_rounded, color: Color(0xFF3949AB), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'de_bubenheim', title: 'Deutsch — Bubenheim', shortTitle: 'Deutsch', icon: Icons.translate_rounded, color: Color(0xFF546E7A), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'ru_kuliev', title: 'Русский — Кулиев (الروسية)', shortTitle: 'Русский', icon: Icons.translate_rounded, color: Color(0xFF00897B), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'es_cortes', title: 'Español — Julio Cortés (الإسبانية)', shortTitle: 'Español', icon: Icons.translate_rounded, color: Color(0xFFE53935), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'pt_elhayek', title: 'Português — El-Hayek (البرتغالية)', shortTitle: 'Português', icon: Icons.translate_rounded, color: Color(0xFF43A047), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'zh_jian', title: '中文 — Ma Jian (الصينية)', shortTitle: '中文', icon: Icons.translate_rounded, color: Color(0xFFD81B60), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'fa_makarem', title: 'فارسی — مکارم شیرازی (الفارسية)', shortTitle: 'فارسی', icon: Icons.translate_rounded, color: Color(0xFF8E24AA), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'tr_diyanet', title: 'Türkçe — Diyanet (التركية)', shortTitle: 'Türkçe', icon: Icons.translate_rounded, color: Color(0xFFF4511E), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'ur_jalandhry', title: 'اردو — جالندھری (الأردية)', shortTitle: 'اردو', icon: Icons.translate_rounded, color: Color(0xFF2E7D32), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'id_indonesian', title: 'Bahasa Indonesia (الإندونيسية)', shortTitle: 'Indonesia', icon: Icons.translate_rounded, color: Color(0xFF039BE5), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'bn_bengali', title: 'বাংলা (البنغالية)', shortTitle: 'বাংলা', icon: Icons.translate_rounded, color: Color(0xFF00ACC1), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'ms_basmeih', title: 'Bahasa Melayu (الماليزية)', shortTitle: 'Melayu', icon: Icons.translate_rounded, color: Color(0xFF7CB342), type: _StudyTabType.apiTafsir),
+  _StudySource(id: 'az_musayev', title: 'Azərbaycan (الأذربيجانية)', shortTitle: 'Azərbaycan', icon: Icons.translate_rounded, color: Color(0xFF5E35B1), type: _StudyTabType.apiTafsir),
 ];
 
 class AyahTafsirSheet extends StatefulWidget {
