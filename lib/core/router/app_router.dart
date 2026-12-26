@@ -77,7 +77,8 @@ GoRouter appRouter(AppRouterRef ref) {
         },
         routes: [
           GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-          GoRoute(path: '/quran', builder: (context, state) => const QuranScreen()),
+          GoRoute(path: '/quran', builder: (context, state) => const QuranMushafScreen()),
+          GoRoute(path: '/quran-index', builder: (context, state) => const QuranScreen()),
           GoRoute(path: '/explore', builder: (context, state) => const ExploreScreen()),
           GoRoute(path: '/books', builder: (context, state) => const IslamicBooksScreen()),
           GoRoute(path: '/seerah', builder: (context, state) => const SeerahScreen()),
