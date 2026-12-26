@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/providers/mushaf_style_provider.dart';
 import '../../../core/services/recent_activity_service.dart';
 import '../../../data/quran/quran_providers.dart';
 import '../../../core/storage/local_storage.dart';
@@ -230,7 +231,7 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
   }
 }
 
-class _MushafPage extends StatelessWidget {
+class _MushafPage extends ConsumerWidget {
   final int pageNumber;
   final bool isNightMode;
   final bool tajweedMode;
@@ -241,7 +242,8 @@ class _MushafPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mushafEdition = ref.watch(mushafStyleProvider);
     final mushafColors = isNightMode ? MushafColors.dark : MushafColors.light;
     final borderColor = isNightMode
         ? const Color(0xFF4A6B5C)
@@ -269,18 +271,25 @@ class _MushafPage extends StatelessWidget {
               border: Border.all(color: innerBorderColor, width: 1.2),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: MushafPage(
-              page: pageNumber.clamp(1, 604),
-              tajweed: tajweedMode,
-              colors: mushafColors,
-              onAyahTap: (ayahId) => AyahTafsirSheet.show(
-                context,
-                ayahId: ayahId,
-                isNightMode: isNightMode,
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                fontFamily: mushafEdition.fontFamily,
+                height: mushafEdition.lineHeight,
               ),
-              onTajweedTap: tajweedMode
-                  ? (hit) => _showTajweedRuleSheet(context, hit, isNightMode)
-                  : null,
+              child: MushafPage(
+                page: pageNumber.clamp(1, 604),
+                tajweed: tajweedMode,
+                colors: mushafColors,
+                maxFontSize: 34 + mushafEdition.fontSizeDelta,
+                onAyahTap: (ayahId) => AyahTafsirSheet.show(
+                  context,
+                  ayahId: ayahId,
+                  isNightMode: isNightMode,
+                ),
+                onTajweedTap: tajweedMode
+                    ? (hit) => _showTajweedRuleSheet(context, hit, isNightMode)
+                    : null,
+              ),
             ),
           ),
         ),

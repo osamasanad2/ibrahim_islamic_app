@@ -9,6 +9,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/theme/font_size_provider.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/services/locale_provider.dart';
+import '../../../core/providers/mushaf_style_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -19,6 +20,7 @@ class ProfileScreen extends ConsumerWidget {
     final activePaletteId = ref.watch(portfolioPaletteProvider);
     final fontScale = ref.watch(fontScaleNotifierProvider);
     final locale = ref.watch(localeProvider);
+    final mushafEdition = ref.watch(mushafStyleProvider);
     final storage = LocalStorage();
     final bookmarks = storage.getBookmarks();
     final quranPage = storage.getQuranPage();
@@ -42,11 +44,177 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: AppDimensions.xl),
             _buildPortfolioThemesCard(context, ref, activePaletteId),
             const SizedBox(height: AppDimensions.xl),
+            _buildMushafEditionCard(context, ref, mushafEdition),
+            const SizedBox(height: AppDimensions.xl),
             _buildMenuSection(context, ref, themeMode, fontScale, locale),
             const SizedBox(height: AppDimensions.xl),
             _buildFooter(context),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildMushafEditionCard(
+    BuildContext context,
+    WidgetRef ref,
+    MushafScriptEdition activeEdition,
+  ) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final onSurface = cs.onSurface;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppDimensions.lg),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+        border: Border.all(color: cs.primary.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.menu_book_rounded, color: cs.primary, size: 22),
+              const SizedBox(width: AppDimensions.sm),
+              Expanded(
+                child: Text(
+                  'نوع ورسم المصحف',
+                  style: TextStyle(
+                    color: onSurface,
+                    fontFamily: 'Amiri',
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                activeEdition.title,
+                style: TextStyle(
+                  color: cs.primary,
+                  fontFamily: 'Amiri',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'يطبق الرسم المختار على المصحف الأساسي ومصحف التجويد ومصحف التسميع',
+            style: TextStyle(
+              color: onSurface.withValues(alpha: 0.65),
+              fontFamily: 'Amiri',
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.md),
+          SizedBox(
+            height: 175,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: MushafScriptEdition.values.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                final edition = MushafScriptEdition.values[index];
+                final isSelected = edition == activeEdition;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                  onTap: () {
+                    ref.read(mushafStyleProvider.notifier).setEdition(edition);
+                  },
+                  child: Container(
+                    width: 220,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? cs.primary.withValues(alpha: 0.12)
+                          : theme.scaffoldBackgroundColor
+                              .withValues(alpha: 0.55),
+                      borderRadius:
+                          BorderRadius.circular(AppDimensions.radiusMd),
+                      border: Border.all(
+                        color: isSelected
+                            ? cs.primary
+                            : cs.outlineVariant.withValues(alpha: 0.45),
+                        width: isSelected ? 1.8 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                edition.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isSelected ? cs.primary : onSurface,
+                                  fontFamily: 'Amiri',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(
+                                Icons.check_circle_rounded,
+                                color: cs.primary,
+                                size: 18,
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cs.surface.withValues(alpha: 0.65),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: cs.primary.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿١﴾\nٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿٢﴾',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: edition.fontFamily,
+                                  fontSize: 15,
+                                  height: 1.65,
+                                  color: onSurface,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          edition.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: onSurface.withValues(alpha: 0.65),
+                            fontFamily: 'Amiri',
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

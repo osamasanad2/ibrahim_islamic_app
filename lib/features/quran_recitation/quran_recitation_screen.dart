@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/ai/ai_config_providers.dart';
+import '../../core/providers/mushaf_style_provider.dart';
 import '../../core/storage/local_storage.dart';
 import 'recitation_ai_service.dart';
 import 'recitation_diff_service.dart';
@@ -1443,10 +1444,10 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
               'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: 20,
-                height: 1.8,
-                color: onSurface.withValues(alpha: 0.9),
+                fontFamily: ref.watch(mushafStyleProvider).fontFamily,
+                fontSize: 22,
+                height: 1.85,
+                color: onSurface.withValues(alpha: 0.92),
               ),
             ),
           ],
@@ -1463,6 +1464,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     required bool isLastRevealed,
     required Color onSurface,
   }) {
+    final mushafEdition = ref.watch(mushafStyleProvider);
     final isHidden = _hideMode && state == _WordRevealState.hidden;
     final isWrongOrMissing =
         state == _WordRevealState.wrong || state == _WordRevealState.missing;
@@ -1518,9 +1520,9 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
         child: Text(
           text,
           style: TextStyle(
-            fontFamily: 'Amiri',
-            fontSize: 22,
-            height: 2.1,
+            fontFamily: mushafEdition.fontFamily,
+            fontSize: 23 + mushafEdition.fontSizeDelta,
+            height: mushafEdition.lineHeight,
             color: textColor,
           ),
         ),

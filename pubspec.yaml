@@ -101,7 +101,7 @@ flutter:
     - assets/audio/
     - assets/quiz/
 
-fonts:
+  fonts:
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf
@@ -110,6 +110,15 @@ fonts:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Regular.ttf
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/fonts/UthmanicHafs.ttf
+    - family: WarshMadinah
+      fonts:
+        - asset: assets/fonts/WarshMadinah.ttf
+    - family: AmiriQuran
+      fonts:
+        - asset: assets/fonts/AmiriQuran.ttf
 
 flutter_launcher_icons:
   android: "launcher_icon"
