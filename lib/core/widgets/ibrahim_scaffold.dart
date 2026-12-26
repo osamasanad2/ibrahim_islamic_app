@@ -64,7 +64,7 @@ class _IbrahimScaffoldState extends ConsumerState<IbrahimScaffold> {
         context.go('/books');
         break;
       case 3:
-        context.push('/surah-audio');
+        context.go('/surah-audio');
         break;
       case 4:
         context.go('/explore');

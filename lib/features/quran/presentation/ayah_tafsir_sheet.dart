@@ -739,45 +739,22 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
           'https://cdn.islamic.network/quran/audio/128/$_selectedReciterId/${ayah.id}.mp3';
       final file = await _getAyahAudioFile(ayah.id);
 
-      // 1. Check per-ayah cached file first
+      // Always play the EXACT per-ayah MP3 (cached locally for 100% offline exact sync)
       if (await file.exists() && await file.length() > 1024) {
         await _audioPlayer.setFilePath(file.path);
       } else {
-        // 2. Check if the user already downloaded this Surah for this reciter in OfflineAudioManager
-        final offlineCode = _reciterToOfflineCode[_selectedReciterId];
-        final hasOfflineSurah = offlineCode != null &&
-            await OfflineAudioManager.instance.isDownloaded(offlineCode, ayah.surah);
-
-        if (hasOfflineSurah) {
-          final surahFile = await OfflineAudioManager.instance.getLocalFile(offlineCode, ayah.surah);
-          final duration = await _audioPlayer.setFilePath(surahFile.path);
-          if (duration != null && ayah.number > 1) {
-            final surahMeta = Quran.surahs.firstWhere(
-              (s) => s.number == ayah.surah,
-              orElse: () => Quran.surahs.first,
-            );
-            final totalAyahs = surahMeta.ayahCount > 0 ? surahMeta.ayahCount : 1;
-            final ratio = ((ayah.number - 1) / totalAyahs).clamp(0.0, 0.98);
-            final seekPos = Duration(milliseconds: (duration.inMilliseconds * ratio).round());
-            await _audioPlayer.seek(seekPos);
-          }
-          // When playing full downloaded Surah MP3, no need to auto-advance per-ayah
-          _isContinuousMode = false;
-        } else {
-          // 3. Online per-ayah fetch + local cache
-          final res = await http
-              .get(Uri.parse(url))
-              .timeout(const Duration(seconds: 20));
-          if (res.statusCode == 200 && res.bodyBytes.length > 1024) {
-            try {
-              await file.writeAsBytes(res.bodyBytes, flush: true);
-              await _audioPlayer.setFilePath(file.path);
-            } catch (_) {
-              await _audioPlayer.setUrl(url);
-            }
-          } else {
+        final res = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 20));
+        if (res.statusCode == 200 && res.bodyBytes.length > 1024) {
+          try {
+            await file.writeAsBytes(res.bodyBytes, flush: true);
+            await _audioPlayer.setFilePath(file.path);
+          } catch (_) {
             await _audioPlayer.setUrl(url);
           }
+        } else {
+          await _audioPlayer.setUrl(url);
         }
       }
 
@@ -789,7 +766,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'تعذر تشغيل الصوت — حمّل السورة لهذا القارئ من تبويب الاستماع للعمل بدون نت',
+              'تعذر تشغيل الآية — تأكد من الاتصال بالإنترنت لتحميل صوت الآية بدقة',
               textDirection: TextDirection.rtl,
             ),
           ),
