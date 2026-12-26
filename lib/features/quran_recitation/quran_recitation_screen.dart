@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/ai/ai_config_providers.dart';
 import '../../core/storage/local_storage.dart';
 import 'recitation_ai_service.dart';
@@ -977,23 +978,63 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                     horizontal: 16,
                     vertical: 4,
                   ),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: onSurface.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      _statusMessage!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 14,
-                        color: onSurface.withValues(alpha: 0.9),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: _statusMessage!.contains('Gemini')
+                        ? _showFreeGeminiKeyDialog
+                        : null,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: onSurface.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: _statusMessage!.contains('Gemini')
+                            ? Border.all(
+                                color: _tarteelGreen.withValues(alpha: 0.45),
+                              )
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _statusMessage!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: 'Amiri',
+                                fontSize: 14,
+                                color: onSurface.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ),
+                          if (_statusMessage!.contains('Gemini')) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _tarteelGreen,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text(
+                                'تفعيل مجاني',
+                                style: TextStyle(
+                                  fontFamily: 'Amiri',
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ),
@@ -1016,6 +1057,111 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _showFreeGeminiKeyDialog() async {
+    final ctrl = TextEditingController(
+      text: RecitationAiService.resolveGeminiApiKey(),
+    );
+    final theme = Theme.of(context);
+    final onSurface = theme.colorScheme.onSurface;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: theme.colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            'تفعيل Gemini المجاني للتسميع الصوتي',
+            style: TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: onSurface,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'يمكنك استخدام Gemini مجاناً 100% بدون بطاقة بنكية:\n'
+                '1. افتح Google AI Studio وسجل بحسابك.\n'
+                '2. اضغط "Create API key" وانسخ المفتاح.\n'
+                '3. الصقه هنا لتفعيل التسميع الصوتي فوراً.',
+                style: TextStyle(
+                  fontFamily: 'Amiri',
+                  fontSize: 15,
+                  height: 1.5,
+                  color: onSurface.withValues(alpha: 0.85),
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final uri = Uri.parse('https://aistudio.google.com/apikey');
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                },
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                label: const Text(
+                  'الحصول على مفتاح مجاني من Google AI Studio',
+                  style: TextStyle(fontFamily: 'Amiri', fontSize: 14),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctrl,
+                textDirection: TextDirection.ltr,
+                decoration: InputDecoration(
+                  hintText: 'AIzaSy...',
+                  labelText: 'مفتاح Gemini API',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: _tarteelGreen,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () async {
+                final key = ctrl.text.trim();
+                if (key.isEmpty) return;
+                await _storage.saveString('ai_key_gemini', key);
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx);
+                setState(() {
+                  _statusMessage = 'تم حفظ مفتاح Gemini بنجاح! اضغط الميكروفون للبدء.';
+                });
+              },
+              child: const Text('حفظ وتفعيل'),
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
+  }
+
+  String _toArabicIndic(int number) {
+    const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    return number
+        .toString()
+        .split('')
+        .map((c) => digits[int.tryParse(c) ?? 0])
+        .join();
   }
 
   Widget _buildTopHeader(Color onSurface) {
@@ -1113,8 +1259,11 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
   }
 
   Widget _buildPageCanvas(int pageNumber, List<Ayah> ayahs, Color onSurface) {
+    final cs = Theme.of(context).colorScheme;
     final states = _pageWordStates[pageNumber] ?? const {};
     final lastRevealedIdx = _pageLastRevealed[pageNumber];
+    final isOpeningPage = pageNumber == 1 || pageNumber == 2;
+    final frameColor = cs.primary.withValues(alpha: 0.42);
 
     // Group consecutive ayahs into sections split whenever ayah.number == 1.
     final sections = <({int surahNumber, bool startsSurah, List<Ayah> ayahs})>[];
@@ -1133,90 +1282,163 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     var globalWordIdx = 0;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final section in sections) ...[
-            if (section.startsSurah)
-              _buildSurahHeader(section.surahNumber, onSurface),
-            Wrap(
-              alignment: WrapAlignment.start,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: 6,
-              spacing: 6,
-              children: [
-                for (final ayah in section.ayahs) ...[
-                  ...() {
-                    final words = RecitationDiffService.extractWords(ayah.text);
-                    final widgets = <Widget>[];
-                    for (final word in words) {
-                      final idx = globalWordIdx++;
-                      final st = states[idx] ?? _WordRevealState.hidden;
-                      widgets.add(
-                        _buildWordChip(
-                          pageNumber: pageNumber,
-                          wordIndex: idx,
-                          text: word,
-                          state: st,
-                          isLastRevealed: lastRevealedIdx == idx,
-                          onSurface: onSurface,
-                        ),
-                      );
-                    }
-                    widgets.add(
-                      _buildAyahRosette(ayah.number, onSurface),
-                    );
-                    return widgets;
-                  }(),
-                ],
-              ],
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 20),
+      child: Container(
+        // Outer Madinah Mushaf ornamental border
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: frameColor, width: 1.8),
+        ),
+        child: Container(
+          // Inner Madinah Mushaf fine border
+          padding: EdgeInsets.symmetric(
+            horizontal: isOpeningPage ? 16 : 12,
+            vertical: isOpeningPage ? 22 : 14,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: cs.primary.withValues(alpha: 0.22),
+              width: 1,
             ),
-            const SizedBox(height: 12),
-          ],
-        ],
+            color: cs.surface.withValues(alpha: 0.35),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final section in sections) ...[
+                if (section.startsSurah)
+                  _buildSurahHeader(section.surahNumber, onSurface),
+                Wrap(
+                  alignment: isOpeningPage
+                      ? WrapAlignment.center
+                      : WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: isOpeningPage ? 10 : 6,
+                  spacing: isOpeningPage ? 8 : 5,
+                  children: [
+                    for (final ayah in section.ayahs) ...[
+                      ...() {
+                        final words =
+                            RecitationDiffService.extractWords(ayah.text);
+                        final widgets = <Widget>[];
+                        for (final word in words) {
+                          final idx = globalWordIdx++;
+                          final st = states[idx] ?? _WordRevealState.hidden;
+                          widgets.add(
+                            _buildWordChip(
+                              pageNumber: pageNumber,
+                              wordIndex: idx,
+                              text: word,
+                              state: st,
+                              isLastRevealed: lastRevealedIdx == idx,
+                              onSurface: onSurface,
+                            ),
+                          );
+                        }
+                        widgets.add(
+                          _buildAyahRosette(ayah.number, onSurface),
+                        );
+                        return widgets;
+                      }(),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              // Classic Madinah Mushaf page number footer
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: cs.primary.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    _toArabicIndic(pageNumber),
+                    style: TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: onSurface.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildSurahHeader(int surahNumber, Color onSurface) {
+    final cs = Theme.of(context).colorScheme;
     final surah = Quran.surah(surahNumber);
     final showBismillah = surahNumber != 1 && surahNumber != 9;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 6, bottom: 12),
+      padding: const EdgeInsets.only(top: 4, bottom: 14),
       child: Column(
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 14),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  _tarteelGreen.withValues(alpha: 0.08),
-                  _tarteelGreen.withValues(alpha: 0.18),
-                  _tarteelGreen.withValues(alpha: 0.08),
+                  cs.primary.withValues(alpha: 0.08),
+                  cs.primary.withValues(alpha: 0.22),
+                  cs.primary.withValues(alpha: 0.08),
                 ],
               ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: _tarteelGreen.withValues(alpha: 0.35),
-                width: 1,
+                color: cs.primary.withValues(alpha: 0.45),
+                width: 1.4,
               ),
             ),
-            child: Text(
-              'سُورَةُ ${surah.nameArabic}',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: onSurface,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'آياتها ${_toArabicIndic(surah.ayahCount)}',
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 12,
+                    color: onSurface.withValues(alpha: 0.75),
+                  ),
+                ),
+                Text(
+                  'سُورَةُ ${surah.nameArabic}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                    color: onSurface,
+                  ),
+                ),
+                Text(
+                  'ترتيبها ${_toArabicIndic(surah.number)}',
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 12,
+                    color: onSurface.withValues(alpha: 0.75),
+                  ),
+                ),
+              ],
             ),
           ),
           if (showBismillah) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
               textAlign: TextAlign.center,
