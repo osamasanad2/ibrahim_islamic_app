@@ -474,7 +474,7 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
               : null,
           title: Text(
             isViewingReciter
-                ? _reciterNameFor(_selectedReciterCode!)
+                ? QuranAudio.groupForCode(_selectedReciterCode!).name
                 : 'القراء',
             style: const TextStyle(
               fontFamily: 'Amiri',
@@ -498,16 +498,17 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   }
 
   // ===========================================================================
-  // VIEW 1: شاشة القراء (Reciters Directory)
+  // VIEW 1: شاشة القراء (Reciters Directory - Grouped by Reciter)
   // ===========================================================================
   Widget _buildRecitersDirectoryView(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final query = _reciterQuery.trim();
 
-    final filteredReciters = QuranAudio.reciters.entries.where((entry) {
+    final filteredGroups = QuranAudio.reciterGroups.where((group) {
       if (query.isEmpty) return true;
-      return entry.key.contains(query) || entry.value.riwayah.contains(query);
+      return group.name.contains(query) ||
+          group.riwayat.any((r) => r.riwayah.contains(query));
     }).toList();
 
     return Column(
@@ -531,7 +532,7 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
           ),
         ),
         Expanded(
-          child: filteredReciters.isEmpty
+          child: filteredGroups.isEmpty
               ? Center(
                   child: Text(
                     'لا توجد نتائج مطابقة',
@@ -549,14 +550,17 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
                     AppDimensions.lg,
                     AppDimensions.lg,
                   ),
-                  itemCount: filteredReciters.length,
+                  itemCount: filteredGroups.length,
                   itemBuilder: (context, index) {
-                    final entry = filteredReciters[index];
-                    final name = entry.key;
-                    final info = entry.value;
-                    final downloadedCount = _downloadedFor(info.code).length;
-                    final isPlayingThisReciter =
-                        _currentSurah != null && _playingReciterCode == info.code;
+                    final group = filteredGroups[index];
+                    final primaryInfo = group.riwayat.first;
+                    final downloadedCount = group.riwayat.fold<int>(
+                      0,
+                      (sum, r) => sum + _downloadedFor(r.code).length,
+                    );
+                    final isPlayingThisReciter = _currentSurah != null &&
+                        group.riwayat
+                            .any((r) => r.code == _playingReciterCode);
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: AppDimensions.sm),
@@ -569,7 +573,11 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
                         child: InkWell(
                           borderRadius:
                               BorderRadius.circular(AppDimensions.radiusLg),
-                          onTap: () => _openReciter(info.code),
+                          onTap: () => _openReciter(
+                            isPlayingThisReciter
+                                ? _playingReciterCode
+                                : group.primaryCode,
+                          ),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppDimensions.md,
@@ -586,7 +594,11 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
                             ),
                             child: Row(
                               children: [
-                                _buildReciterAvatar(context, name, info),
+                                _buildReciterAvatar(
+                                  context,
+                                  group.name,
+                                  primaryInfo,
+                                ),
                                 const SizedBox(width: AppDimensions.md),
                                 Expanded(
                                   child: Column(
@@ -594,7 +606,7 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        name,
+                                        group.name,
                                         style: TextStyle(
                                           color: isPlayingThisReciter
                                               ? cs.primary
@@ -612,12 +624,20 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
                                             WrapCrossAlignment.center,
                                         children: [
                                           Text(
-                                            info.riwayah,
+                                            group.hasMultipleRiwayat
+                                                ? '${group.riwayat.length} روايات متوفرة'
+                                                : primaryInfo.riwayah,
                                             style: TextStyle(
-                                              color: cs.onSurface
-                                                  .withValues(alpha: 0.65),
+                                              color: group.hasMultipleRiwayat
+                                                  ? cs.primary
+                                                  : cs.onSurface
+                                                      .withValues(alpha: 0.65),
                                               fontFamily: 'Amiri',
                                               fontSize: 13,
+                                              fontWeight:
+                                                  group.hasMultipleRiwayat
+                                                      ? FontWeight.w700
+                                                      : FontWeight.normal,
                                             ),
                                           ),
                                           if (downloadedCount > 0)
@@ -681,12 +701,13 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   Widget _buildReciterAvatar(
     BuildContext context,
     String name,
-    ReciterInfo info,
-  ) {
+    ReciterInfo info, {
+    double size = 56,
+  }) {
     final cs = Theme.of(context).colorScheme;
     final fallback = Container(
-      width: 56,
-      height: 56,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
@@ -708,7 +729,7 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
           style: TextStyle(
             color: cs.onPrimary,
             fontFamily: 'Amiri',
-            fontSize: 20,
+            fontSize: size * 0.36,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -719,14 +740,21 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
       return fallback;
     }
 
-    return ClipOval(
-      child: SizedBox(
-        width: 56,
-        height: 56,
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.45),
+          width: 1.5,
+        ),
+      ),
+      child: ClipOval(
         child: Image.network(
           info.imageUrl!,
-          width: 56,
-          height: 56,
+          width: size,
+          height: size,
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => fallback,
         ),
@@ -735,11 +763,12 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
   }
 
   // ===========================================================================
-  // VIEW 2: سور القارئ (Reciter's 114 Surahs)
+  // VIEW 2: سور القارئ (Reciter's 114 Surahs + Multi-Riwayah Tabs)
   // ===========================================================================
   Widget _buildReciterSurahsView(BuildContext context, String reciterCode) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final group = QuranAudio.groupForCode(reciterCode);
     final query = _surahQuery.trim();
 
     final filteredSurahs = surahNames.entries.where((entry) {
@@ -749,6 +778,102 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
 
     return Column(
       children: [
+        // Reciter portrait + Riwayat tabs header when reciter has multiple riwayat
+        if (group.hasMultipleRiwayat)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(
+              AppDimensions.lg,
+              AppDimensions.xs,
+              AppDimensions.lg,
+              AppDimensions.xs,
+            ),
+            padding: const EdgeInsets.all(AppDimensions.md),
+            decoration: BoxDecoration(
+              color: theme.cardColor,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+              border: Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _buildReciterAvatar(
+                      context,
+                      group.name,
+                      group.riwayat.first,
+                      size: 52,
+                    ),
+                    const SizedBox(width: AppDimensions.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            group.name,
+                            style: TextStyle(
+                              color: cs.onSurface,
+                              fontFamily: 'Amiri',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'اختر الرواية (${group.riwayat.length} روايات متوفرة)',
+                            style: TextStyle(
+                              color: cs.onSurface.withValues(alpha: 0.65),
+                              fontFamily: 'Amiri',
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.sm),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: group.riwayat.map((riwayahInfo) {
+                      final isSelected = riwayahInfo.code == reciterCode;
+                      final dlCount = _downloadedFor(riwayahInfo.code).length;
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: ChoiceChip(
+                          selected: isSelected,
+                          onSelected: (_) {
+                            if (riwayahInfo.code == reciterCode) return;
+                            setState(() {
+                              _selectedReciterCode = riwayahInfo.code;
+                            });
+                            _refreshDownloadedSurahs(riwayahInfo.code);
+                          },
+                          selectedColor: cs.primary,
+                          backgroundColor: cs.surfaceContainerHighest
+                              .withValues(alpha: 0.5),
+                          label: Text(
+                            dlCount > 0
+                                ? '${riwayahInfo.riwayah} ($dlCount)'
+                                : riwayahInfo.riwayah,
+                            style: TextStyle(
+                              fontFamily: 'Amiri',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected ? cs.onPrimary : cs.onSurface,
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppDimensions.lg,
