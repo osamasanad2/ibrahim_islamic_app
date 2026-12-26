@@ -32,6 +32,21 @@ class AudioService {
     final isLocalFile = url.startsWith('file://');
     final localPath = isLocalFile ? Uri.parse(url).toFilePath() : null;
 
+    final handler = _activeHandler;
+    if (handler != null) {
+      handler.clearExternalCallbacks();
+      if (surahNumber != null) {
+        handler.currentSurah = surahNumber;
+      }
+      handler.updateExternalMedia(
+        id: url,
+        title: (surahName != null && surahName.isNotEmpty) ? 'سورة $surahName' : 'القرآن الكريم',
+        artist: (reciterName != null && reciterName.isNotEmpty) ? reciterName : 'إبراهيم',
+        playing: true,
+        loading: true,
+      );
+    }
+
     await _player.stop();
     if (localPath != null) {
       await _player.setFilePath(localPath);
@@ -39,6 +54,15 @@ class AudioService {
       await _player.setUrl(url).timeout(const Duration(seconds: 20));
     }
     unawaited(_player.play());
+    if (handler != null) {
+      handler.updateExternalMedia(
+        id: url,
+        title: (surahName != null && surahName.isNotEmpty) ? 'سورة $surahName' : 'القرآن الكريم',
+        artist: (reciterName != null && reciterName.isNotEmpty) ? reciterName : 'إبراهيم',
+        playing: true,
+        loading: false,
+      );
+    }
   }
 
   Future<void> pause() async => _player.pause();
