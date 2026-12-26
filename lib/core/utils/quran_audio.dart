@@ -19,6 +19,7 @@ class QuranAudio {
     'ماهر المعيقلي': ReciterInfo(code: 'maher', baseUrl: 'https://server12.mp3quran.net/maher'),
     'أبو بكر الشاطري': ReciterInfo(code: 'shatri', baseUrl: 'https://server11.mp3quran.net/shatri'),
     'ياسر الدوسري': ReciterInfo(code: 'yasser', baseUrl: 'https://server11.mp3quran.net/yasser'),
+    'بدر التركي': ReciterInfo(code: 'bader', baseUrl: 'https://server10.mp3quran.net/bader/Rewayat-Hafs-A-n-Assem'),
     'العفاسي': ReciterInfo(code: 'afs', baseUrl: 'https://server8.mp3quran.net/afs'),
     'عبد الباسط': ReciterInfo(code: 'basit', baseUrl: 'https://server7.mp3quran.net/basit'),
     'محمد اللحيدان': ReciterInfo(code: 'lhdan', baseUrl: 'https://server8.mp3quran.net/lhdan'),
@@ -39,6 +40,18 @@ class QuranAudio {
     'محمد جبريل': ReciterInfo(code: 'jbrl', baseUrl: 'https://server8.mp3quran.net/jbrl'),
     'عبد الله بصفر': ReciterInfo(code: 'bsfr', baseUrl: 'https://server6.mp3quran.net/bsfr'),
     'رعد محمد الكردي': ReciterInfo(code: 'kurdi', baseUrl: 'https://server6.mp3quran.net/kurdi'),
+    'وديع اليمني': ReciterInfo(code: 'wdee3', baseUrl: 'https://server6.mp3quran.net/wdee3'),
+    'مصطفى إسماعيل': ReciterInfo(code: 'mustafa', baseUrl: 'https://server8.mp3quran.net/mustafa'),
+    'محمود علي البنا': ReciterInfo(code: 'bna', baseUrl: 'https://server8.mp3quran.net/bna'),
+    'هاني الرفاعي': ReciterInfo(code: 'hani', baseUrl: 'https://server8.mp3quran.net/hani'),
+    'خالد القحطاني': ReciterInfo(code: 'qht', baseUrl: 'https://server10.mp3quran.net/qht'),
+    'عبد الله عواد الجهني': ReciterInfo(code: 'jhn', baseUrl: 'https://server13.mp3quran.net/jhn'),
+    'صلاح بو خاطر': ReciterInfo(code: 'bu_khtr', baseUrl: 'https://server8.mp3quran.net/bu_khtr'),
+    'أحمد نعينع': ReciterInfo(code: 'ahmad_nu', baseUrl: 'https://server11.mp3quran.net/ahmad_nu'),
+    'عبد الرشيد صوفي': ReciterInfo(code: 'soufi', baseUrl: 'https://server16.mp3quran.net/soufi/Rewayat-Hafs-A-n-Assem'),
+    'محمود الحصري (مجود)': ReciterInfo(code: 'husr_mjwd', baseUrl: 'https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad', riwayah: 'حفص عن عاصم - مجود'),
+    'المنشاوي (مجود)': ReciterInfo(code: 'minsh_mjwd', baseUrl: 'https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad', riwayah: 'حفص عن عاصم - مجود'),
+    'عبد الباسط (مجود)': ReciterInfo(code: 'basit_mjwd', baseUrl: 'https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad', riwayah: 'حفص عن عاصم - مجود'),
   };
 
   static String getSurahUrl(int surahNumber, {String reciterCode = 'afs'}) {
