@@ -124,6 +124,17 @@ class ProfileScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                   onTap: () {
                     ref.read(mushafStyleProvider.notifier).setEdition(edition);
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'تم تفعيل: ${edition.title}',
+                            style: const TextStyle(fontFamily: 'Amiri'),
+                          ),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
                   },
                   child: Container(
                     width: 220,

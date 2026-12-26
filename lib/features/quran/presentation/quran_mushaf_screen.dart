@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -271,26 +272,28 @@ class _MushafPage extends ConsumerWidget {
               border: Border.all(color: innerBorderColor, width: 1.2),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(
-                fontFamily: mushafEdition.fontFamily,
-                height: mushafEdition.lineHeight,
-              ),
-              child: MushafPage(
-                page: pageNumber.clamp(1, 604),
-                tajweed: tajweedMode,
-                colors: mushafColors,
-                maxFontSize: 34 + mushafEdition.fontSizeDelta,
-                onAyahTap: (ayahId) => AyahTafsirSheet.show(
-                  context,
-                  ayahId: ayahId,
-                  isNightMode: isNightMode,
-                ),
-                onTajweedTap: tajweedMode
-                    ? (hit) => _showTajweedRuleSheet(context, hit, isNightMode)
-                    : null,
-              ),
-            ),
+            child: (!tajweedMode &&
+                    mushafEdition != MushafScriptEdition.madani1405)
+                ? _CustomScriptMushafPage(
+                    pageNumber: pageNumber.clamp(1, 604),
+                    edition: mushafEdition,
+                    isNightMode: isNightMode,
+                  )
+                : MushafPage(
+                    page: pageNumber.clamp(1, 604),
+                    tajweed: tajweedMode,
+                    colors: mushafColors,
+                    maxFontSize: 34 + mushafEdition.fontSizeDelta,
+                    onAyahTap: (ayahId) => AyahTafsirSheet.show(
+                      context,
+                      ayahId: ayahId,
+                      isNightMode: isNightMode,
+                    ),
+                    onTajweedTap: tajweedMode
+                        ? (hit) =>
+                            _showTajweedRuleSheet(context, hit, isNightMode)
+                        : null,
+                  ),
           ),
         ),
       ),
@@ -595,6 +598,200 @@ class _IndexSheet extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CustomScriptMushafPage extends StatefulWidget {
+  final int pageNumber;
+  final MushafScriptEdition edition;
+  final bool isNightMode;
+
+  const _CustomScriptMushafPage({
+    required this.pageNumber,
+    required this.edition,
+    required this.isNightMode,
+  });
+
+  @override
+  State<_CustomScriptMushafPage> createState() =>
+      _CustomScriptMushafPageState();
+}
+
+class _CustomScriptMushafPageState extends State<_CustomScriptMushafPage> {
+  late Future<List<Ayah>> _pageFuture;
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _pageFuture = Quran.page(widget.pageNumber);
+  }
+
+  @override
+  void didUpdateWidget(covariant _CustomScriptMushafPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pageNumber != widget.pageNumber) {
+      _pageFuture = Quran.page(widget.pageNumber);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    super.dispose();
+  }
+
+  String _toArabicIndic(int n) {
+    const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    return n.toString().split('').map((c) => d[int.tryParse(c) ?? 0]).join();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor =
+        widget.isNightMode ? const Color(0xFFF3EFE6) : const Color(0xFF1A1A1A);
+    final accentColor = widget.isNightMode
+        ? const Color(0xFFD4AF37)
+        : const Color(0xFF1E6B4B);
+    final isOpening = widget.pageNumber == 1 || widget.pageNumber == 2;
+
+    return FutureBuilder<List<Ayah>>(
+      future: _pageFuture,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Center(
+            child: CircularProgressIndicator(color: accentColor),
+          );
+        }
+
+        for (final r in _recognizers) {
+          r.dispose();
+        }
+        _recognizers.clear();
+
+        final ayahs = snapshot.data!;
+        final sections =
+            <({int surahNumber, bool startsSurah, List<Ayah> ayahs})>[];
+        for (final a in ayahs) {
+          if (sections.isEmpty || a.number == 1) {
+            sections.add((
+              surahNumber: a.surah,
+              startsSurah: a.number == 1,
+              ayahs: [a],
+            ));
+          } else {
+            sections.last.ayahs.add(a);
+          }
+        }
+
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isOpening ? 16 : 10,
+              vertical: isOpening ? 20 : 10,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final section in sections) ...[
+                  if (section.startsSurah) ...[
+                    Container(
+                      margin: const EdgeInsets.only(top: 4, bottom: 10),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: accentColor.withValues(alpha: 0.55),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Text(
+                        'سُورَةُ ${Quran.surah(section.surahNumber).nameArabic}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: widget.edition.fontFamily,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: textColor,
+                        ),
+                      ),
+                    ),
+                    if (section.surahNumber != 1 && section.surahNumber != 9)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Text(
+                          'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: widget.edition.fontFamily,
+                            fontSize: 22,
+                            color: textColor,
+                          ),
+                        ),
+                      ),
+                  ],
+                  RichText(
+                    textAlign:
+                        isOpening ? TextAlign.center : TextAlign.justify,
+                    textDirection: TextDirection.rtl,
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontFamily: widget.edition.fontFamily,
+                        fontSize: 23 + widget.edition.fontSizeDelta,
+                        height: widget.edition.lineHeight,
+                        color: textColor,
+                      ),
+                      children: [
+                        for (final ayah in section.ayahs) ...[
+                          TextSpan(
+                            text: '${ayah.text.trim()} ',
+                            recognizer: () {
+                              final rec = TapGestureRecognizer()
+                                ..onTap = () => AyahTafsirSheet.show(
+                                      context,
+                                      ayahId: ayah.id,
+                                      isNightMode: widget.isNightMode,
+                                    );
+                              _recognizers.add(rec);
+                              return rec;
+                            }(),
+                          ),
+                          TextSpan(
+                            text: '﴿${_toArabicIndic(ayah.number)}﴾ ',
+                            style: TextStyle(
+                              color: accentColor,
+                              fontSize: 19,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Center(
+                  child: Text(
+                    _toArabicIndic(widget.pageNumber),
+                    style: TextStyle(
+                      fontFamily: widget.edition.fontFamily,
+                      fontSize: 15,
+                      color: accentColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
