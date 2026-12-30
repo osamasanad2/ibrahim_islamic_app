@@ -73,7 +73,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(chapter['title'] as String,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.gold,
                                         fontFamily: 'Amiri',
                                         fontSize: 18,
@@ -157,7 +157,7 @@ class _SectionContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.gold,
               fontFamily: 'Amiri',
               fontSize: 15,

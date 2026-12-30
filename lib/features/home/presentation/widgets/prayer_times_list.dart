@@ -33,7 +33,7 @@ class PrayerTimesList extends StatelessWidget {
               children: [
                 Icon(Icons.access_time, color: AppColors.gold, size: 16),
                 const SizedBox(width: AppDimensions.xs),
-                const Text(
+                Text(
                   'مواقيت الصلاة',
                   style: TextStyle(
                     color: AppColors.gold,
@@ -45,7 +45,7 @@ class PrayerTimesList extends StatelessWidget {
                 const Spacer(),
                 Text(
                   schedule.nextPrayerName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.goldMuted,
                     fontFamily: 'Amiri',
                     fontSize: 12,
@@ -58,7 +58,7 @@ class PrayerTimesList extends StatelessWidget {
                     color: AppColors.gold,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text('التالي',
+                  child: Text('التالي',
                     style: TextStyle(color: AppColors.navy, fontFamily: 'Inter', fontSize: 9, fontWeight: FontWeight.w700)),
                 ),
               ],
@@ -106,7 +106,7 @@ class PrayerTimesList extends StatelessWidget {
                 color: AppColors.gold,
                 borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
               ),
-              child: const Text('الآن',
+              child: Text('الآن',
                 style: TextStyle(color: AppColors.navy, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700)),
             ),
           ],

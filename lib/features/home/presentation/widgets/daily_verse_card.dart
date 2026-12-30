@@ -19,7 +19,7 @@ class DailyVerseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Row(
+          Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
               Icon(Icons.auto_stories, color: AppColors.gold, size: 14),
@@ -40,7 +40,7 @@ class DailyVerseCard extends StatelessWidget {
             verse.arabic,
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.gold,
               fontFamily: 'Amiri',
               fontSize: 20,
@@ -68,7 +68,7 @@ class DailyVerseCard extends StatelessWidget {
           const SizedBox(height: AppDimensions.xs),
           Text(
             '— سورة ${verse.surah}، الآية ${verse.ayah}',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.goldLight,
               fontFamily: 'Amiri',
               fontSize: 12,

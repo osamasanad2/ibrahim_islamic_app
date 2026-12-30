@@ -253,7 +253,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           return AlertDialog(
             backgroundColor: AppColors.navy,
             insetPadding: const EdgeInsets.all(16),
-            title: const Text('إعدادات الذكاء الاصطناعي', textAlign: TextAlign.center,
+            title: Text('إعدادات الذكاء الاصطناعي', textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 18)),
             content: SingleChildScrollView(
               child: Column(
@@ -433,7 +433,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('📌 للحصول على مفتاح مجاني:',
+                        Text('📌 للحصول على مفتاح مجاني:',
                           style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 13, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 8),
                         _linkTile('Google Gemini', 'ai.google.dev'),
@@ -557,7 +557,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 children: [
                   Icon(Icons.history, color: AppColors.gold, size: 24),
                   const SizedBox(width: 10),
-                  const Text('المحادثات السابقة',
+                  Text('المحادثات السابقة',
                     style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700)),
                   const Spacer(),
                   if (_sessions.isNotEmpty)
@@ -683,7 +683,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.navyLight,
         border: Border(top: BorderSide(color: AppColors.goldMuted)),
       ),
@@ -816,7 +816,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
         ),
         child: FadeTransition(
           opacity: _anim,
-          child: const Text('...',
+          child: Text('...',
               style: TextStyle(color: AppColors.gold, fontSize: 20, fontFamily: 'Inter')),
         ),
       ),

@@ -324,7 +324,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
             style: TextStyle(fontFamily: 'Amiri'),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: AppColors.gold),
         ),
       );
@@ -432,7 +432,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
                   children: [
                     Text(
                       c.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.gold,
                         fontFamily: 'Amiri',
                         fontSize: 16,
@@ -480,7 +480,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
                 ),
                 Text(
                   '${(progress * 100).toInt()}%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Inter',
                     fontSize: 12,
@@ -601,7 +601,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
                     child: LinearProgressIndicator(
                       value: progress,
                       backgroundColor: AppColors.navy,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
+                      valueColor: AlwaysStoppedAnimation<Color>(
                           AppColors.gold),
                       minHeight: 3,
                     ),
@@ -680,7 +680,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'لوحة المتصدرين',
                 style: TextStyle(
                   color: AppColors.gold,
@@ -701,7 +701,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
                     borderRadius:
                         BorderRadius.circular(AppDimensions.radiusFull),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.share, color: AppColors.navy, size: 14),
@@ -835,7 +835,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.gold,
             fontFamily: 'Inter',
             fontSize: 13,

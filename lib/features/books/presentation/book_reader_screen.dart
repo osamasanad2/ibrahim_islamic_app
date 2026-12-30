@@ -290,7 +290,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
           ),
           title: Text(
             bookTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Amiri',
               fontSize: 19,
               fontWeight: FontWeight.bold,
@@ -430,7 +430,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                     children: [
                       Icon(Icons.format_list_bulleted_rounded, color: AppColors.gold, size: 22),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'فهرس الكتاب',
                           style: TextStyle(
@@ -525,7 +525,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                 leading: Icon(Icons.bookmark_rounded, color: AppColors.gold, size: 20),
                 title: Text(
                   'العودة للصفحة المحفوظة (ص $_bookmarkedPage)',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 15,
                     fontWeight: FontWeight.bold,

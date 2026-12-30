@@ -34,7 +34,7 @@ class _TajweedReaderScreenState extends ConsumerState<TajweedReaderScreen> {
       isScrollControlled: true,
       builder: (ctx) => Container(
         height: MediaQuery.of(context).size.height * 0.7,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.navy,
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
         ),
@@ -345,7 +345,7 @@ class _TajweedReaderScreenState extends ConsumerState<TajweedReaderScreen> {
         ],
       ),
       body: ayahsAsync.when(
-        loading: () => const Center(
+        loading: () => Center(
           child: CircularProgressIndicator(color: AppColors.gold),
         ),
         error: (e, _) => Center(
@@ -364,7 +364,7 @@ class _TajweedReaderScreenState extends ConsumerState<TajweedReaderScreen> {
               ElevatedButton(
                 onPressed: () => ref.invalidate(surahContentProvider(widget.surahNumber)),
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
-                child: const Text(
+                child: Text(
                   'إعادة المحاولة',
                   style: TextStyle(color: AppColors.navy),
                 ),
@@ -520,14 +520,14 @@ class _TajweedAyahCardState extends State<_TajweedAyahCard> {
               Container(
                 width: 32,
                 height: 32,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.goldMuted,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
                     '${widget.ayah.numberInSurah}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.gold,
                       fontFamily: 'Inter',
                       fontSize: 12,
@@ -548,7 +548,7 @@ class _TajweedAyahCardState extends State<_TajweedAyahCard> {
                   ),
                   IconButton(
                     onPressed: () => _showTafsir(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.menu_book,
                       color: AppColors.goldMuted,
                       size: 20,
@@ -646,7 +646,7 @@ class _TajweedTafsirSheetState extends ConsumerState<_TajweedTafsirSheet>
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.65,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.navy,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimensions.radiusXl),
@@ -667,7 +667,7 @@ class _TajweedTafsirSheetState extends ConsumerState<_TajweedTafsirSheet>
           const SizedBox(height: AppDimensions.md),
           Text(
             'سورة رقم ${widget.surah} • آية رقم ${widget.ayah}',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.gold,
               fontFamily: 'Amiri',
               fontSize: 14,
@@ -782,7 +782,7 @@ class _TajweedMultiTafsirTabState extends ConsumerState<_TajweedMultiTafsirTab> 
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppDimensions.lg),
             child: async.when(
-              loading: () => const Padding(
+              loading: () => Padding(
                 padding: EdgeInsets.symmetric(vertical: 32),
                 child: Center(
                   child: CircularProgressIndicator(color: AppColors.gold),
@@ -832,7 +832,7 @@ class _TajweedAsbabTab extends ConsumerWidget {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppDimensions.lg),
       child: ayahAsync.when(
-        loading: () => const Padding(
+        loading: () => Padding(
           padding: EdgeInsets.symmetric(vertical: 32),
           child: Center(
             child: CircularProgressIndicator(color: AppColors.gold),
@@ -868,7 +868,7 @@ class _TajweedAsbabTab extends ConsumerWidget {
           }
 
           return surahAsync.when(
-            loading: () => const Padding(
+            loading: () => Padding(
               padding: EdgeInsets.symmetric(vertical: 32),
               child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
             ),

@@ -63,7 +63,7 @@ class _MoodQuranScreenState extends State<MoodQuranScreen> {
             elevation: 0,
             centerTitle: true,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
                   color: AppColors.goldLight),
               onPressed: _handleBack,
             ),
@@ -71,7 +71,7 @@ class _MoodQuranScreenState extends State<MoodQuranScreen> {
               _selectedMood == null
                   ? 'خريطة المشاعر والقرآن'
                   : _selectedMood!.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Amiri',
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
@@ -110,7 +110,7 @@ class _MoodQuranScreenState extends State<MoodQuranScreen> {
             child: Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: [AppColors.navy, AppColors.navyLight],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
@@ -132,7 +132,7 @@ class _MoodQuranScreenState extends State<MoodQuranScreen> {
                         color: AppColors.gold.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.menu_book_rounded,
                       color: AppColors.goldLight,
                       size: 26,
@@ -143,7 +143,7 @@ class _MoodQuranScreenState extends State<MoodQuranScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'آية لحالتك الآن',
                           style: TextStyle(
                             fontFamily: 'Amiri',
@@ -263,7 +263,7 @@ class _MoodQuranScreenState extends State<MoodQuranScreen> {
         ),
 
         const SizedBox(height: 22),
-        const _SectionHeader(
+        _SectionHeader(
           title: 'آياتٌ لقلبك',
           icon: Icons.auto_stories_rounded,
           color: AppColors.goldLight,
@@ -311,7 +311,7 @@ class _MoodQuranScreenState extends State<MoodQuranScreen> {
         ),
 
         const SizedBox(height: 14),
-        const _SectionHeader(
+        _SectionHeader(
           title: 'تذكيرٌ عملي وتأمل',
           icon: Icons.lightbulb_outline_rounded,
           color: AppColors.gold,
@@ -506,7 +506,7 @@ class _AyahCard extends StatelessWidget {
                 ),
                 child: Text(
                   '${ayah.surah} • آية ${ayah.ayahNumber}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -623,7 +623,7 @@ class _ReflectionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.navy, AppColors.navyLight],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
@@ -702,7 +702,7 @@ class _CardActionButton extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Amiri',
                 fontSize: 13,
                 color: AppColors.goldLight,

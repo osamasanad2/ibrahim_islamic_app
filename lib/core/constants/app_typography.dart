@@ -17,7 +17,7 @@ class AppTypography {
     height: 2.0,
   );
 
-  static const quranText = TextStyle(
+  static TextStyle get quranText => TextStyle(
     fontFamily: 'Amiri',
     fontSize: 28,
     fontWeight: FontWeight.w400,

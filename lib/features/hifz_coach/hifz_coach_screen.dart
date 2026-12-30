@@ -226,7 +226,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: AppColors.gold.withValues(alpha: 0.3)),
           ),
-          title: const Text(
+          title: Text(
             'حذف مقطع الحفظ',
             style: TextStyle(
               fontFamily: 'Amiri',
@@ -299,7 +299,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
                     color: AppColors.gold.withValues(alpha: 0.35),
                   ),
                 ),
-                title: const Row(
+                title: Row(
                   children: [
                     Icon(Icons.auto_stories, color: AppColors.gold, size: 22),
                     SizedBox(width: 8),
@@ -531,7 +531,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
           foregroundColor: AppColors.white,
           elevation: 0,
           centerTitle: true,
-          title: const Text(
+          title: Text(
             'المُحفّظ الذكي',
             style: TextStyle(
               fontFamily: 'Amiri',
@@ -600,7 +600,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.navy, AppColors.navyLight],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
@@ -618,7 +618,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.psychology_rounded, color: AppColors.gold, size: 22),
               SizedBox(width: 8),
@@ -699,7 +699,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
           ),
           child: Text(
             '$count',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Amiri',
               fontSize: 13,
               fontWeight: FontWeight.bold,
@@ -768,7 +768,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
               Expanded(
                 child: Text(
                   'سورة ${entry.surahName}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -951,7 +951,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
             ),
             child: Text(
               '${entry.surahNumber}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Amiri',
                 color: AppColors.goldLight,
                 fontWeight: FontWeight.bold,

@@ -78,11 +78,11 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                   borderSide: BorderSide.none,
                 ),
-                enabledBorder: const OutlineInputBorder(
+                enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(AppDimensions.radiusLg)),
                   borderSide: BorderSide(color: AppColors.goldMuted),
                 ),
-                focusedBorder: const OutlineInputBorder(
+                focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(AppDimensions.radiusLg)),
                   borderSide: BorderSide(color: AppColors.gold),
                 ),
@@ -129,7 +129,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         if (quranAsync is AsyncData && _query.isNotEmpty)
           _buildQuranSection(quranAsync.valueOrNull ?? [], surahs),
         if (globalAsync is AsyncLoading)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
           ),

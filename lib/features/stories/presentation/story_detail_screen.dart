@@ -75,7 +75,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
           const SizedBox(height: AppDimensions.lg),
           ..._story!.sections.map((section) => _buildSection(section)),
           const SizedBox(height: AppDimensions.xl),
-          const Center(
+          Center(
             child: Text(
               'والله أعلم',
               style: TextStyle(
@@ -97,7 +97,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.lg),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.navyLight, Color(0xFF1A2744)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -141,7 +141,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
               ),
               child: Text(
                 _story!.era,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontFamily: 'Amiri',
                   fontSize: 12,
@@ -179,7 +179,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
             ),
             child: Text(
               section.title,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.gold,
                 fontFamily: 'Amiri',
                 fontSize: 16,

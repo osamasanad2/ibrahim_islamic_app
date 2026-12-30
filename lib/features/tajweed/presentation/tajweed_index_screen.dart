@@ -191,7 +191,7 @@ class _TajweedSurahTile extends StatelessWidget {
                 color: AppColors.gold.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
               ),
-              child: const Text(
+              child: Text(
                 'تجويد',
                 style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 10),
               ),

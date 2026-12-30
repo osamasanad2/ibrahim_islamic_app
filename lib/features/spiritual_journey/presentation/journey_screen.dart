@@ -74,7 +74,7 @@ class _SpiritualJourneyScreenState extends State<SpiritualJourneyScreen> {
                     ),
                     Text(
                       '${_currentLevel + 1}/${levels.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.gold,
                         fontFamily: 'Inter',
                         fontSize: 14,
@@ -157,7 +157,7 @@ class _CurrentLevelBadge extends StatelessWidget {
               ),
               Text(
                 level.nameAr,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontFamily: 'Amiri',
                   fontSize: 28,
@@ -290,7 +290,7 @@ class _LevelNode extends StatelessWidget {
                         color: AppColors.gold,
                         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                       ),
-                      child: const Text(
+                      child: Text(
                         'أكملت هذا المستوى ✓',
                         style: TextStyle(
                           color: AppColors.navy,

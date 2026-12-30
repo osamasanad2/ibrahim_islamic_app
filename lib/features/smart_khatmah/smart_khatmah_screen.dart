@@ -173,7 +173,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
           finishedNow
               ? 'مبارك! أتممت الختمة بحمد الله وتوفيقه'
               : 'أحسنت! تم تسجيل ورد اليوم حتى صفحة $nextPage',
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Amiri',
             color: AppColors.goldLight,
             fontSize: 16,
@@ -210,7 +210,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
             borderRadius: BorderRadius.circular(18),
             side: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)),
           ),
-          title: const Text(
+          title: Text(
             'بدء ختمة جديدة',
             style: TextStyle(
               fontFamily: 'Amiri',
@@ -286,7 +286,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
           elevation: 0,
           centerTitle: true,
           iconTheme: IconThemeData(color: AppColors.goldLight),
-          title: const Text(
+          title: Text(
             'مُتتبع الختمة الذكي',
             style: TextStyle(
               fontFamily: 'Amiri',
@@ -311,7 +311,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
                     ),
                     child: Text(
                       'ختمات: ${_state.completedKhatmahs}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Amiri',
                         color: AppColors.goldLight,
                         fontSize: 14,
@@ -400,7 +400,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
                   children: [
                     Text(
                       percentText,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Amiri',
                         color: AppColors.goldLight,
                         fontSize: 38,
@@ -473,7 +473,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Amiri',
               color: AppColors.goldLight,
               fontSize: 16,
@@ -498,7 +498,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 22),
               SizedBox(width: 8),
@@ -596,7 +596,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'مزامنة الصفحة الحالية يدوياً',
                 style: TextStyle(
                   fontFamily: 'Amiri',
@@ -678,7 +678,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'مدة الختمة المستهدفة',
             style: TextStyle(
               fontFamily: 'Amiri',
@@ -761,7 +761,7 @@ class _KhatmahRingPainter extends CustomPainter {
       ..strokeWidth = strokeWidth;
 
     final progressPaint = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         colors: [AppColors.gold, AppColors.goldLight],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke

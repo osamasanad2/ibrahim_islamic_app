@@ -635,7 +635,7 @@ class _VerseCardState extends ConsumerState<_VerseCard> {
                 ),
                 child: Text(
                   '${widget.verse.surah} : ${widget.verse.ayahNumber}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Amiri',
                     fontSize: 13,
@@ -740,7 +740,7 @@ class _DuaCardState extends ConsumerState<_DuaCard> {
                 child: Text(
                   widget.dua.arabic,
                   textDirection: TextDirection.rtl,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Amiri',
                     fontSize: 20,
@@ -866,7 +866,7 @@ class _DuaCardState extends ConsumerState<_DuaCard> {
                 ),
                 child: Text(
                   'تكرار ${widget.dua.repeatCount}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Inter',
                     fontSize: 12,
@@ -912,7 +912,7 @@ class _InstructionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   section.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Amiri',
                     fontSize: 17,
@@ -979,7 +979,7 @@ class _InstructionCard extends StatelessWidget {
                       ),
                       child: Text(
                         '${i + 1}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.gold,
                           fontFamily: 'Inter',
                           fontSize: 11,

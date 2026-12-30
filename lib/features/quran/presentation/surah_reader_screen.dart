@@ -219,7 +219,7 @@ class _TafsirSheetState extends ConsumerState<_TafsirSheet> with SingleTickerPro
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.65,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.navy,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
       ),

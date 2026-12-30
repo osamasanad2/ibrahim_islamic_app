@@ -97,7 +97,7 @@ class _DetailContent extends StatelessWidget {
                         color: AppColors.gold.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                       ),
-                      child: const Text(
+                      child: Text(
                         'سبب النزول العام',
                         style: TextStyle(
                           color: AppColors.gold,
@@ -157,7 +157,7 @@ class _DetailContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppDimensions.sm),
-                const Text(
+                Text(
                   'أسباب نزول خاصة بآيات محددة',
                   style: TextStyle(
                     color: AppColors.gold,
@@ -204,7 +204,7 @@ class _SpecificAyahCard extends StatelessWidget {
             ),
             child: Text(
               'الآية ${entry.ayahNumber}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.gold,
                 fontFamily: 'Amiri',
                 fontSize: 12,

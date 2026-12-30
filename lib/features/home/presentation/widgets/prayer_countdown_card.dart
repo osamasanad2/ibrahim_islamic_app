@@ -52,13 +52,13 @@ class _PrayerCountdownCardState extends State<PrayerCountdownCard> {
       onTap: () => context.push('/prayer-times'),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [Color(0xFFB8973C), AppColors.gold, Color(0xFFE8C97A)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
               color: AppColors.goldMuted,
               blurRadius: 16,
@@ -70,7 +70,7 @@ class _PrayerCountdownCardState extends State<PrayerCountdownCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
@@ -88,7 +88,7 @@ class _PrayerCountdownCardState extends State<PrayerCountdownCard> {
             const SizedBox(height: AppDimensions.sm),
             Text(
               widget.schedule.nextPrayerName,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.navy,
                 fontFamily: 'Amiri',
                 fontSize: 32,
@@ -98,7 +98,7 @@ class _PrayerCountdownCardState extends State<PrayerCountdownCard> {
             const SizedBox(height: AppDimensions.xs),
             Text(
               _formatDuration(_remaining),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.navy,
                 fontFamily: 'Inter',
                 fontSize: 22,
@@ -107,7 +107,7 @@ class _PrayerCountdownCardState extends State<PrayerCountdownCard> {
               ),
             ),
             const SizedBox(height: AppDimensions.sm),
-            const Text(
+            Text(
               'اضغط لرؤية جميع المواقيت',
               style: TextStyle(
                 color: AppColors.navy,

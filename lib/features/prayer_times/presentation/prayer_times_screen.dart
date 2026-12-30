@@ -389,7 +389,7 @@ class _NextPrayerBannerState extends State<_NextPrayerBanner> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.navyLight, Color(0xFF1E3A6E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -415,7 +415,7 @@ class _NextPrayerBannerState extends State<_NextPrayerBanner> {
                       color: AppColors.gold.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.volume_up, color: AppColors.gold, size: 16),
@@ -501,7 +501,7 @@ class _PrayerCard extends StatelessWidget {
                   color: AppColors.gold,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                 ),
-                child: const Text('الآن',
+                child: Text('الآن',
                   style: TextStyle(color: AppColors.navy, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700)),
               ),
             ],

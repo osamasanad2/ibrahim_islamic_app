@@ -66,7 +66,7 @@ class _BookContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'فهرس السور',
                   style: TextStyle(
                     color: AppColors.gold,
@@ -110,7 +110,7 @@ class _BookHeader extends StatelessWidget {
       margin: const EdgeInsets.all(AppDimensions.lg),
       padding: const EdgeInsets.all(AppDimensions.xl),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.goldMuted, AppColors.navyLight],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
@@ -141,7 +141,7 @@ class _BookHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppDimensions.xs),
-          const Text(
+          Text(
             'للإمام أبي الحسن علي بن أحمد الواحدي',
             style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 14),
           ),
@@ -152,7 +152,7 @@ class _BookHeader extends StatelessWidget {
               color: AppColors.gold.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
             ),
-            child: const Text(
+            child: Text(
               'القرن الخامس الهجري',
               style: TextStyle(
                 color: AppColors.gold,
@@ -184,7 +184,7 @@ class _BookHeader extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 '$surahCount سورة - $entryCount مدخلاً',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.goldMuted,
                   fontFamily: 'Amiri',
                   fontSize: 12,
@@ -239,7 +239,7 @@ class _SurahCard extends StatelessWidget {
                   child: Center(
                     child: Text(
                       '${surah.number}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.gold,
                         fontFamily: 'Inter',
                         fontSize: 14,
@@ -266,7 +266,7 @@ class _SurahCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         surah.revelationType == 'Meccan' ? 'مكية' : 'مدنية',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.goldMuted,
                           fontFamily: 'Amiri',
                           fontSize: 12,

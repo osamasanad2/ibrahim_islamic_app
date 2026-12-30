@@ -30,7 +30,7 @@ class _CardTheme {
   final Color swatchColor;
 }
 
-const List<_CardTheme> _cardThemes = [
+List<_CardTheme> get _cardThemes => [
   _CardTheme(
     name: 'ذهبي ملكي',
     gradientColors: [Color(0xFF1F190D), Color(0xFF332610), Color(0xFF1A140A)],
@@ -252,7 +252,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
           foregroundColor: AppColors.textOnDark,
           elevation: 0,
           centerTitle: true,
-          title: const Text(
+          title: Text(
             'استوديو بطاقات الآيات',
             style: TextStyle(
               fontFamily: 'Amiri',
@@ -473,7 +473,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
             children: [
               Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 18),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'اختيار الآية',
                 style: TextStyle(
                   fontFamily: 'Amiri',
@@ -588,7 +588,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
   InputDecoration _dropdownDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(
+      labelStyle: TextStyle(
         fontFamily: 'Amiri',
         color: AppColors.gold,
         fontSize: 14,
@@ -618,7 +618,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.palette_outlined, color: AppColors.gold, size: 18),
               SizedBox(width: 8),
@@ -697,10 +697,10 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.format_size_rounded,
+              Icon(Icons.format_size_rounded,
                   color: AppColors.gold, size: 18),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'حجم الخط',
                 style: TextStyle(
                   fontFamily: 'Amiri',
@@ -719,7 +719,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
                 ),
                 child: Text(
                   _toArabicDigits(_fontSize.round()),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -766,7 +766,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
           elevation: 4,
         ),
         icon: _isSharing
-            ? const SizedBox(
+            ? SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(

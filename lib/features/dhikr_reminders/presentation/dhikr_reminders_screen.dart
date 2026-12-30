@@ -178,7 +178,7 @@ class _DhikrRemindersScreenState extends ConsumerState<DhikrRemindersScreen>
                             ),
                             child: Text(
                               phrase.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.gold,
                                 fontFamily: 'Amiri',
                                 fontSize: 22,
@@ -211,7 +211,7 @@ class _DhikrRemindersScreenState extends ConsumerState<DhikrRemindersScreen>
                               child: Center(
                                 child: Text(
                                   '$_counter',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.gold,
                                     fontFamily: 'Inter',
                                     fontSize: 36,

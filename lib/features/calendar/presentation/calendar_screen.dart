@@ -188,7 +188,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             TextButton.icon(
               onPressed: _goToToday,
               icon: Icon(Icons.today, color: AppColors.gold, size: 20),
-              label: const Text(
+              label: Text(
                 'اليوم',
                 style: TextStyle(
                   color: AppColors.gold,
@@ -248,7 +248,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               children: [
                 Text(
                   '${_arabicMonthName(month)} $year',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Amiri',
                     fontSize: 26,
@@ -312,7 +312,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             child: Text(
               _weekdayNames[i],
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.goldLight,
                 fontFamily: 'Amiri',
                 fontSize: 13,
@@ -480,7 +480,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               _selectedDay != null
                     ? 'مناسبات يوم $_selectedDay'
                   : 'المناسبات الإسلامية',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.gold,
                 fontFamily: 'Amiri',
                 fontSize: 18,

@@ -38,7 +38,7 @@ Future<void> main() async {
       details.stack,
       reason: 'Flutter ErrorWidget',
     );
-    return const Material(
+    return Material(
       color: AppColors.navy,
       child: Center(
         child: Padding(

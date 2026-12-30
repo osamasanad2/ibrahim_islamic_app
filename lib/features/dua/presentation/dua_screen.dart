@@ -238,7 +238,7 @@ class _DuaScreenState extends State<DuaScreen> with TickerProviderStateMixin {
         children: [
           Text(
             '${_filtered.length} دعاء',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.goldLight,
               fontFamily: 'Inter',
               fontSize: 12,
@@ -248,7 +248,7 @@ class _DuaScreenState extends State<DuaScreen> with TickerProviderStateMixin {
           if (_selectedCategory != 'الكل')
             GestureDetector(
               onTap: () => _selectCategory('الكل'),
-              child: const Text(
+              child: Text(
                 'إظهار الكل',
                 style: TextStyle(
                   color: AppColors.gold,
@@ -304,7 +304,7 @@ class _DuaCard extends StatelessWidget {
           Text(
             dua.arabic,
             textDirection: TextDirection.rtl,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.gold,
               fontFamily: 'Amiri',
               fontSize: 19,
@@ -328,7 +328,7 @@ class _DuaCard extends StatelessWidget {
             children: [
               Text(
                 dua.reference,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.goldLight,
                   fontFamily: 'Amiri',
                   fontSize: 13,
@@ -342,7 +342,7 @@ class _DuaCard extends StatelessWidget {
                 ),
                 child: Text(
                   dua.category,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.goldLight,
                     fontFamily: 'Amiri',
                     fontSize: 11,

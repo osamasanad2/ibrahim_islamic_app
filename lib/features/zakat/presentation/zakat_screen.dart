@@ -85,7 +85,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(color: AppColors.goldMuted),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.info_outline, color: AppColors.gold),
           SizedBox(width: 12),
@@ -144,19 +144,19 @@ class _ZakatScreenState extends State<ZakatScreen> {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.xl),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.goldLight, AppColors.gold],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(color: AppColors.goldMuted, blurRadius: 15, spreadRadius: 2),
         ],
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'مبلغ الزكاة المستحق',
             style: TextStyle(color: AppColors.navy, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.bold),
           ),
@@ -166,7 +166,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
             style: TextStyle(color: AppColors.navy, fontSize: 36, fontWeight: FontWeight.w900, fontFamily: 'Inter'),
           ),
           if (_totalZakat == 0)
-            const Text(
+            Text(
               'لم يبلغ مالك النصاب الشرعي بعد.',
               style: TextStyle(color: AppColors.navy, fontFamily: 'Amiri', fontSize: 14),
             ),

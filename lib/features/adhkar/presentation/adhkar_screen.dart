@@ -181,7 +181,7 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
 
   Widget _buildMainTabs() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.goldMuted, width: 0.5)),
       ),
       child: Row(
@@ -286,7 +286,7 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
             ),
           ),
           if (isLoading)
-            const SizedBox(width: 36, height: 36,
+            SizedBox(width: 36, height: 36,
               child: Padding(padding: EdgeInsets.all(6), child: CircularProgressIndicator(color: AppColors.gold, strokeWidth: 2)))
           else
             GestureDetector(

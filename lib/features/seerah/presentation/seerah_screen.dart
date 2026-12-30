@@ -146,7 +146,7 @@ class _SeerahScreenState extends State<SeerahScreen> {
             child: const Icon(Icons.timeline, color: Color(0xFF2196F3), size: 24),
           ),
           const SizedBox(width: AppDimensions.md),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('السيرة النبوية',
@@ -192,7 +192,7 @@ class _SeerahScreenState extends State<SeerahScreen> {
           const Text('الرحيق المختوم',
             style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text('الشيخ صفي الرحمن المباركفوري',
+          Text('الشيخ صفي الرحمن المباركفوري',
             style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12)),
           const SizedBox(height: AppDimensions.sm),
           if (totalChapters > 0) ...[
@@ -235,7 +235,7 @@ class _SeerahScreenState extends State<SeerahScreen> {
           padding: const EdgeInsets.fromLTRB(AppDimensions.lg, AppDimensions.lg, AppDimensions.lg, AppDimensions.sm),
           child: Row(
             children: [
-              const Text('مصادر أخرى',
+              Text('مصادر أخرى',
                 style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.w700)),
               const Spacer(),
               GestureDetector(
