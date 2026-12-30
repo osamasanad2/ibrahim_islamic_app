@@ -127,7 +127,7 @@ class _MosqueMapScreenState extends ConsumerState<MosqueMapScreen> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.goldMuted),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.gold, strokeWidth: 2)),
                               SizedBox(width: 12),
