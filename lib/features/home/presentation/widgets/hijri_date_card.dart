@@ -58,7 +58,7 @@ class _HijriDateCardState extends State<HijriDateCard> {
                 children: [
                   Text(
                     '$dayName $_today.hDay $hijriMonth $_today.hYear هـ',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.gold,
                       fontFamily: 'Amiri',
                       fontSize: 16,

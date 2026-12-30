@@ -386,7 +386,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'اختر القارئ',
                     style: TextStyle(
                       color: AppColors.goldLight,
@@ -454,7 +454,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                                     ),
                                   ),
                                   if (selected)
-                                    const Icon(
+                                    Icon(
                                       Icons.check_circle_rounded,
                                       color: AppColors.gold,
                                     ),
@@ -503,7 +503,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
           scrolledUnderElevation: 0,
           centerTitle: true,
           iconTheme: IconThemeData(color: AppColors.Dark.textPrimary),
-          title: const Text(
+          title: Text(
             'وضع السكينة والنوم',
             style: TextStyle(
               color: AppColors.goldLight,
@@ -532,7 +532,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.bedtime_rounded,
                           size: 14,
                           color: AppColors.goldLight,
@@ -540,7 +540,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                         const SizedBox(width: 5),
                         Text(
                           _formatCountdown(_remainingSeconds!),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.goldLight,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -634,7 +634,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.record_voice_over_rounded,
                     color: AppColors.gold,
                     size: 18,
@@ -642,14 +642,14 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'القارئ: $_selectedReciterName',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.goldLight,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down_rounded,
                     color: AppColors.goldLight,
                     size: 20,
@@ -851,7 +851,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.timer_outlined,
                 color: AppColors.gold,
                 size: 20,
@@ -869,7 +869,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
               if (_remainingSeconds != null)
                 Text(
                   'يتوقف بعد ${_formatCountdown(_remainingSeconds!)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.goldLight,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -1058,7 +1058,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
@@ -1104,7 +1104,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
             const SizedBox(width: 8),
             Text(
               'جاري التحميل $percent%',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.goldLight,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -1129,7 +1129,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.download_for_offline_outlined,
               color: AppColors.goldLight,
               size: 17,
@@ -1162,7 +1162,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
             color: AppColors.goldMuted,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(
+          child: Text(
             'متاح بدون نت ✓',
             style: TextStyle(
               color: AppColors.goldLight,
@@ -1180,7 +1180,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Text(
           '$percent%',
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.goldLight,
             fontSize: 12,
             fontWeight: FontWeight.w600,

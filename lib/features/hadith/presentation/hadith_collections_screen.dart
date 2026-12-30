@@ -79,7 +79,7 @@ class _CollectionCard extends StatelessWidget {
                   ),
                   Text(
                     '${collection.totalHadiths} حديث',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.goldMuted,
                       fontFamily: 'Inter',
                       fontSize: 12,

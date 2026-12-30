@@ -169,7 +169,7 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                         border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6)),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(Icons.cloud_download_rounded, color: AppColors.gold, size: 26),
                           SizedBox(width: 12),
@@ -413,7 +413,7 @@ class _BookCardState extends State<_BookCard> {
                           const SizedBox(width: 4),
                           Text(
                             'توقفت عند ص $_savedPage',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.gold,
                               fontFamily: 'Amiri',
                               fontSize: 12,
@@ -453,7 +453,7 @@ class _BookCardState extends State<_BookCard> {
                               ? Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const SizedBox(
+                                    SizedBox(
                                       width: 14,
                                       height: 14,
                                       child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
@@ -487,7 +487,7 @@ class _BookCardState extends State<_BookCard> {
                                           borderRadius: BorderRadius.circular(10),
                                           border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(Icons.download_rounded, size: 13, color: AppColors.gold),
@@ -620,7 +620,7 @@ class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
                 child: Text(
                   'مكتبة التفاسير وعلوم القرآن (بدون نت)',
@@ -702,7 +702,7 @@ class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const SizedBox(
+                                SizedBox(
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
@@ -713,7 +713,7 @@ class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
                                 const SizedBox(width: 6),
                                 Text(
                                   '${(prog * 100).round()}%',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.gold,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,

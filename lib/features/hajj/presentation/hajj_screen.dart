@@ -130,7 +130,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
               const SizedBox(width: AppDimensions.sm),
               Text(
                 '$progress%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontFamily: 'Amiri',
                   fontSize: 14,
@@ -211,7 +211,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
       child: Theme(
         data: Theme.of(context).copyWith(
           dividerColor: Colors.transparent,
-          colorScheme: const ColorScheme.dark(
+          colorScheme: ColorScheme.dark(
             primary: AppColors.gold,
           ),
           unselectedWidgetColor: AppColors.textOnDarkMuted,
@@ -301,7 +301,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'الدعاء:',
             style: TextStyle(
               color: AppColors.gold,
@@ -315,7 +315,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
             dua,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.goldLight,
               fontFamily: 'Amiri',
               fontSize: 20,
@@ -340,7 +340,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'أحكام مهمة:',
             style: TextStyle(
               color: AppColors.gold,
@@ -372,7 +372,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: AppDimensions.sm),
           child: Text(
             'قائمة الإجراءات:',
@@ -421,7 +421,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.navyLight,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         side: BorderSide(color: AppColors.goldMuted),
       ),
@@ -445,7 +445,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
                     ),
                   ),
                   const SizedBox(height: AppDimensions.md),
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.work, color: AppColors.gold, size: 24),
                       SizedBox(width: 10),

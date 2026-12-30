@@ -307,7 +307,7 @@ class _QiblaScreenState extends State<QiblaScreen> with SingleTickerProviderStat
             children: [
               Text(
                 '${_qiblaAngle.toStringAsFixed(1)}°',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontFamily: 'Inter',
                   fontSize: 32,
@@ -362,7 +362,7 @@ class _QiblaScreenState extends State<QiblaScreen> with SingleTickerProviderStat
               child: Center(
                 child: Text(
                   l.label == 'ش_ق' ? 'ش' : l.label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Inter',
                     fontSize: 11,

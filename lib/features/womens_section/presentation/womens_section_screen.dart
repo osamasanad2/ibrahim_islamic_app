@@ -632,7 +632,7 @@ class _WomensSectionScreenState extends ConsumerState<WomensSectionScreen> {
         backgroundColor: AppColors.navy,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           color: AppColors.gold,
           fontFamily: 'Amiri',
           fontSize: 22,
@@ -688,7 +688,7 @@ class _WomensSectionScreenState extends ConsumerState<WomensSectionScreen> {
                   Expanded(
                     child: Text(
                       section.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.gold,
                         fontFamily: 'Amiri',
                         fontSize: 18,
@@ -699,7 +699,7 @@ class _WomensSectionScreenState extends ConsumerState<WomensSectionScreen> {
                   Badge(
                     label: Text(
                       '${section.items.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         color: AppColors.navy,
                         fontFamily: 'Inter',
@@ -772,7 +772,7 @@ class _WomensSectionScreenState extends ConsumerState<WomensSectionScreen> {
                 margin: const EdgeInsets.only(top: 3),
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.gold,
                 ),
@@ -781,7 +781,7 @@ class _WomensSectionScreenState extends ConsumerState<WomensSectionScreen> {
               Expanded(
                 child: Text(
                   item.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.goldLight,
                     fontFamily: 'Amiri',
                     fontSize: 16,

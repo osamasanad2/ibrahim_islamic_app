@@ -23,7 +23,7 @@ class ContinueReadingCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: AppDimensions.md),
         padding: const EdgeInsets.all(AppDimensions.md),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [Color(0xFF2D4B7A), AppColors.navy],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -45,7 +45,7 @@ class ContinueReadingCard extends StatelessWidget {
               child: Icon(Icons.menu_book, color: AppColors.gold, size: 20),
             ),
             const SizedBox(width: AppDimensions.md),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

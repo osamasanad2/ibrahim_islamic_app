@@ -115,7 +115,7 @@ class _HadithScreenState extends State<HadithScreen> {
                         ),
                         child: Text(
                           '${chapterHadiths.length}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.gold,
                             fontFamily: 'Inter',
                             fontSize: 11,
@@ -229,7 +229,7 @@ class _HadithCardState extends State<_HadithCard> {
                 ),
                 child: Text(
                   'الحديث ${h.number}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Inter',
                     fontSize: 11,
@@ -246,7 +246,7 @@ class _HadithCardState extends State<_HadithCard> {
                 ),
                 child: Text(
                   h.source,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.goldMuted,
                     fontFamily: 'Inter',
                     fontSize: 10,
@@ -275,7 +275,7 @@ class _HadithCardState extends State<_HadithCard> {
                       h.narrator.contains('رضي الله')
                           ? 'عَنْ ${h.narrator} قَالَ:'
                           : 'عَنْ ${h.narrator} قَالَ:',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.goldLight,
                         fontFamily: 'Amiri',
                         fontSize: 14,
@@ -287,7 +287,7 @@ class _HadithCardState extends State<_HadithCard> {
                   '«${h.fullArabic.replaceAll('"', '').replaceAll('"', '')}»',
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.right,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.gold,
                     fontFamily: 'Amiri',
                     fontSize: 18,
@@ -330,7 +330,7 @@ class _HadithCardState extends State<_HadithCard> {
                     children: [
                       Text(
                         widget.expanded ? 'إخفاء الترجمة' : 'عرض الترجمة',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.goldMuted,
                           fontFamily: 'Amiri',
                           fontSize: 12,

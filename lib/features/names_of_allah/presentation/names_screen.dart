@@ -74,13 +74,13 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                     margin: const EdgeInsets.all(AppDimensions.lg),
                     padding: const EdgeInsets.all(AppDimensions.xl),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [AppColors.navyLight, Color(0xFF1A2C4E)],
                       ),
                       borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                       border: Border.all(color: AppColors.goldMuted),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
                         Text(
                           'وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَى فَادْعُوهُ بِهَا',
@@ -121,7 +121,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                               children: [
                                 Text(
                                   name.arabic,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.gold,
                                     fontFamily: 'Amiri',
                                     fontSize: 20,
@@ -143,7 +143,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                                 ),
                                 Text(
                                   '${name.id}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.goldMuted,
                                     fontFamily: 'Inter',
                                     fontSize: 9,
@@ -170,7 +170,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         padding: const EdgeInsets.all(AppDimensions.xl),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.navy,
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
         ),

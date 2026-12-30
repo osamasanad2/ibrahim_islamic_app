@@ -180,7 +180,7 @@ class _GradientCircularProgress extends StatelessWidget {
             children: [
               Text(
                 '${(progress * 100).toStringAsFixed(0)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontFamily: 'Inter',
                   fontSize: 40,
@@ -286,7 +286,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.navyLight,
-        title: const Text(
+        title: Text(
           'بدء ختمة جديدة',
           style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri'),
         ),
@@ -311,7 +311,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
                 _lastMilestone = null;
               });
             },
-            child: const Text(
+            child: Text(
               'تأكيد',
               style: TextStyle(color: AppColors.gold),
             ),
@@ -370,7 +370,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'كم يوماً تريد لختم القرآن؟',
             style: TextStyle(
               color: AppColors.gold,
@@ -425,7 +425,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
                   children: [
                     Text(
                       '$juzPerDay',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.gold,
                         fontFamily: 'Inter',
                         fontSize: 40,
@@ -467,7 +467,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
                   borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'بدء الختمة',
                 style: TextStyle(
                   color: AppColors.navy,
@@ -546,12 +546,12 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.local_fire_department,
+              Icon(Icons.local_fire_department,
                   color: AppColors.gold, size: 20),
               const SizedBox(width: AppDimensions.sm),
               Text(
                 'سلسلة القراءة: ${plan.streak} أيام متتالية',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontFamily: 'Amiri',
                   fontSize: 16,
@@ -574,7 +574,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
             child: Text(
               plan.milestone!,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.goldLight,
                 fontFamily: 'Amiri',
                 fontSize: 16,
@@ -598,7 +598,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.xl),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.gold, AppColors.goldLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -613,7 +613,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
             style: TextStyle(fontSize: 48),
           ),
           const SizedBox(height: AppDimensions.md),
-          const Text(
+          Text(
             'تمت الختمة بنجاح!',
             style: TextStyle(
               color: AppColors.navy,
@@ -625,7 +625,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
           const SizedBox(height: AppDimensions.md),
           Text(
             'تاريخ الإكمال: ${completionDate.year}/${completionDate.month}/${completionDate.day}',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.navy,
               fontFamily: 'Inter',
               fontSize: 14,
@@ -635,7 +635,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
           const SizedBox(height: AppDimensions.sm),
           Text(
             'عدد الأيام: ${plan.actualDaysTaken} يوماً',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.navy,
               fontFamily: 'Inter',
               fontSize: 14,
@@ -649,7 +649,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
               color: AppColors.navy.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
             ),
-            child: const Text(
+            child: Text(
               'اللهم ارحمني بالقرآن العظيم، واجعله لي إماماً ونوراً وهدى ورحمة، اللهم ذكرني منه ما نسيت، وعلمني منه ما جهلت، وارزقني تلاوته آناء الليل وأطراف النهار، واجعله لي حجة يا رب العالمين',
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
@@ -678,7 +678,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
             icon: Icon(Icons.menu_book, color: AppColors.navy),
             label: Text(
               'قراءة اليوم: ${_pageRangeText(reading.pageStart, reading.pageEnd)}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.navy,
                 fontFamily: 'Amiri',
                 fontSize: 16,
@@ -694,7 +694,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
           ),
         ),
         const SizedBox(height: AppDimensions.lg),
-        const Align(
+        Align(
           alignment: Alignment.centerRight,
           child: Text(
             'قائمة القراءة اليومية',
@@ -803,7 +803,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
                       color: AppColors.gold.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                     ),
-                    child: const Text(
+                    child: Text(
                       'اليوم',
                       style: TextStyle(
                         color: AppColors.gold,
@@ -862,7 +862,7 @@ class _StatBox extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.gold,
                 fontFamily: 'Inter',
                 fontSize: 24,

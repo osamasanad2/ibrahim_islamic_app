@@ -203,7 +203,7 @@ class _FigureCard extends StatelessWidget {
             _infoRow(Icons.location_on, 'مكان الوفاة', figure.deathPlace!),
           _infoRow(Icons.star, 'أشتهر بـ', figure.knownFor),
           const SizedBox(height: 8),
-          const Text('أهم الإنجازات:',
+          Text('أهم الإنجازات:',
             style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           ...figure.achievements.map((a) => Padding(

@@ -100,7 +100,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: AppDimensions.md),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.gold,
           fontFamily: 'Amiri',
           fontSize: 20,

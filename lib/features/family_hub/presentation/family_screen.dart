@@ -21,7 +21,7 @@ class FamilyHubScreen extends StatelessWidget {
           children: [
             _buildFamilyStats(),
             const SizedBox(height: AppDimensions.xl),
-            const Text(
+            Text(
               'تحديات العائلة',
               style: TextStyle(
                 color: AppColors.gold,
@@ -45,7 +45,7 @@ class FamilyHubScreen extends StatelessWidget {
               participants: 3,
             ),
             const SizedBox(height: AppDimensions.xl),
-            const Text(
+            Text(
               'أفراد العائلة',
               style: TextStyle(
                 color: AppColors.gold,
@@ -70,7 +70,7 @@ class FamilyHubScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.xl),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.navyLight, Color(0xFF1E3A6E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -89,7 +89,7 @@ class FamilyHubScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppDimensions.sm),
-          const Text(
+          Text(
             '١,٢٥٠',
             style: TextStyle(
               color: AppColors.gold,
@@ -157,7 +157,7 @@ class FamilyHubScreen extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.gold,
                   fontFamily: 'Amiri',
                   fontSize: 18,
@@ -261,7 +261,7 @@ class FamilyHubScreen extends StatelessWidget {
       child: TextButton.icon(
         onPressed: () {},
         icon: Icon(Icons.add, color: AppColors.gold),
-        label: const Text(
+        label: Text(
           'إضافة فرد جديد للعائلة',
           style: TextStyle(
             color: AppColors.gold,

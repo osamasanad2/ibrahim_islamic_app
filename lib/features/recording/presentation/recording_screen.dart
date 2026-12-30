@@ -128,7 +128,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
             ),
           const SizedBox(height: AppDimensions.xl),
           Divider(color: AppColors.goldMuted, thickness: 0.5),
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(AppDimensions.md),
             child: Align(
               alignment: Alignment.centerRight,
