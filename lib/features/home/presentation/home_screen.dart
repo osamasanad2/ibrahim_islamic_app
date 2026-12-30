@@ -887,19 +887,19 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
-                                          primary.withValues(alpha: 0.22),
-                                          primary.withValues(alpha: 0.08),
+                                          item.color.withValues(alpha: 0.22),
+                                          item.color.withValues(alpha: 0.08),
                                         ],
                                         begin: Alignment.topRight,
                                         end: Alignment.bottomLeft,
                                       ),
                                       borderRadius: BorderRadius.circular(11),
                                       border: Border.all(
-                                        color: primary.withValues(alpha: 0.45),
+                                        color: item.color.withValues(alpha: 0.45),
                                         width: 1.1,
                                       ),
                                     ),
-                                    child: Icon(item.icon, color: primary, size: 20),
+                                    child: Icon(item.icon, color: item.color, size: 20),
                                   ),
                                   title: Text(
                                     item.name,
@@ -1113,19 +1113,19 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
-                                          primary.withValues(alpha: 0.22),
-                                          primary.withValues(alpha: 0.08),
+                                          item.color.withValues(alpha: 0.22),
+                                          item.color.withValues(alpha: 0.08),
                                         ],
                                         begin: Alignment.topRight,
                                         end: Alignment.bottomLeft,
                                       ),
                                       borderRadius: BorderRadius.circular(11),
                                       border: Border.all(
-                                        color: primary.withValues(alpha: 0.45),
+                                        color: item.color.withValues(alpha: 0.45),
                                         width: 1.1,
                                       ),
                                     ),
-                                    child: Icon(item.icon, color: primary, size: 20),
+                                    child: Icon(item.icon, color: item.color, size: 20),
                                   ),
                                   title: Text(
                                     item.name,
@@ -1268,19 +1268,19 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              primary.withValues(alpha: 0.22),
-                              primary.withValues(alpha: 0.08),
+                              item.color.withValues(alpha: 0.22),
+                              item.color.withValues(alpha: 0.08),
                             ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
                           borderRadius: BorderRadius.circular(11),
                           border: Border.all(
-                            color: primary.withValues(alpha: 0.45),
+                            color: item.color.withValues(alpha: 0.45),
                             width: 1.1,
                           ),
                         ),
-                        child: Icon(item.icon, color: primary, size: 20),
+                        child: Icon(item.icon, color: item.color, size: 20),
                       ),
                       const SizedBox(height: 6),
                       Text(
