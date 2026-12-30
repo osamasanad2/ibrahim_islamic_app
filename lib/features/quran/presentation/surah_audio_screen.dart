@@ -705,33 +705,54 @@ class _SurahAudioScreenState extends ConsumerState<SurahAudioScreen> {
     double size = 56,
   }) {
     final cs = Theme.of(context).colorScheme;
-    final fallback = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [
-            cs.primary.withValues(alpha: 0.9),
-            cs.secondary.withValues(alpha: 0.75),
-          ],
-        ),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.35),
-          width: 1.5,
-        ),
-      ),
-      child: Center(
-        child: Text(
-          _initialsFor(name),
-          style: TextStyle(
-            color: cs.onPrimary,
-            fontFamily: 'Amiri',
-            fontSize: size * 0.36,
-            fontWeight: FontWeight.w700,
+    // أفاتار مصمم: تدرج حتمي ثابت من كود القارئ من لوحة التطبيق،
+    // لمن لا صورة حرة موثقة له ولأي فشل تحميل.
+    const avatarPalettes = <(Color, Color)>[
+      (Color(0xFF0F3D3E), Color(0xFF12836F)),
+      (Color(0xFF1A2C4E), Color(0xFFC9A84C)),
+      (Color(0xFF123524), Color(0xFF2E9E72)),
+      (Color(0xFF3B1F2E), Color(0xFFA85C75)),
+      (Color(0xFF10222B), Color(0xFF2B95B5)),
+      (Color(0xFF241812), Color(0xFFB45328)),
+    ];
+    final hash = info.code.codeUnits.fold<int>(0, (a, c) => a * 31 + c);
+    final (gradA, gradB) =
+        avatarPalettes[hash.abs() % avatarPalettes.length];
+    final fallback = Semantics(
+      label: 'صورة القارئ $name',
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [gradA, gradB],
           ),
+          border: Border.all(
+            color: cs.primary.withValues(alpha: 0.45),
+            width: 1.5,
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              Icons.auto_awesome_rounded,
+              color: Colors.white.withValues(alpha: 0.12),
+              size: size * 0.8,
+            ),
+            Text(
+              _initialsFor(name),
+              style: TextStyle(
+                color: Colors.white,
+                fontFamily: 'Amiri',
+                fontSize: size * 0.36,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );
