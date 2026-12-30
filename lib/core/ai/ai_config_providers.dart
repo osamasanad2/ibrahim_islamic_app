@@ -12,13 +12,9 @@ final selectedAiProviderId = StateProvider<String>((ref) {
   final savedProvider = LocalStorage().getString('ai_provider', defaultValue: '');
   if (savedProvider.isNotEmpty) return savedProvider;
 
-  // BYOK only: auto-select a provider only when the user saved their own
-  // usable key for it on this device. No embedded/shared key exists.
-  for (final providerId in ['gemini', 'openai', 'openrouter', 'together']) {
-    final ownKey = LocalStorage().getString('ai_key_$providerId', defaultValue: '');
-    if (AppApiKeys.isUsable(ownKey)) return providerId;
-  }
-
+  // Offline-first: the grounded on-device assistant is the default even if
+  // the user saved a BYOK key. An online provider is used only when the
+  // user explicitly chose it in settings (saved 'ai_provider' above).
   return 'local';
 });
 
