@@ -12,7 +12,8 @@ jobs:
           fetch-depth: 0
       - name: Restore same signing key from history (masked)
         run: |
-          git show 8bd6f40:android/app/ibrahim-release.jks > /tmp/release.jks
+          git show 8bd6f40:android/app/ibrahim-release.jks > "$GITHUB_WORKSPACE/android/app/release.jks"
+          ls -l "$GITHUB_WORKSPACE/android/app/release.jks"
           git show 8bd6f40:android/app/build.gradle.kts > /tmp/old.gradle.kts
           python3 - <<'PY'
           import re, os
@@ -21,7 +22,7 @@ jobs:
               m = re.search(name + r'\s*=.*?"([^"]*)"\s*$', text, re.M)
               return m.group(1)
           vals = {
-              'ANDROID_KEYSTORE_PATH': '/tmp/release.jks',
+              'ANDROID_KEYSTORE_PATH': os.environ['GITHUB_WORKSPACE'] + '/android/app/release.jks',
               'ANDROID_KEYSTORE_PASSWORD': fallback('storePassword'),
               'ANDROID_KEY_ALIAS': fallback('keyAlias'),
               'ANDROID_KEY_PASSWORD': fallback('keyPassword'),
