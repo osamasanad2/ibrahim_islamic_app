@@ -186,7 +186,7 @@ const List<ExploreServiceItem> kAllExploreServices = [
   ExploreServiceItem(
     id: 'tasbeeh',
     icon: Icons.fingerprint_rounded,
-    color: Color(0xFF22C55E),
+    color: Color(0xFF8B5CF6),
     name: 'المسبحة الذكية',
     detail: 'عداد + تنبيه',
     category: 'الكل',
