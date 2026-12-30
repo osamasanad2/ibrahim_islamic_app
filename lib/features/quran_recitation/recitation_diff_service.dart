@@ -53,7 +53,8 @@ class RecitationDiffService {
   );
 
   // Keep only Arabic letters and whitespace after normalization.
-  static final RegExp _nonArabicLetterRegex = RegExp(r'[^\u0621-\u063A\u0641-\u064A\s]');
+  static final RegExp _nonArabicLetterRegex =
+      RegExp(r'[^\u0621-\u063A\u0641-\u064A\s]');
   static final RegExp _multiSpaceRegex = RegExp(r'\s+');
 
   /// Normalizes Arabic text by removing diacritics/tashkeel and unifying
@@ -203,7 +204,9 @@ class RecitationDiffService {
     }
     processGap(prevExp, n, prevRec, m);
 
-    final accuracy = (correctCount / n * 100.0).clamp(0.0, 100.0);
+    // دقة صادقة: الكلمات الزائدة تخفضها كما تخفضها الخاطئة والناقصة.
+    final accuracy =
+        (correctCount / (n + extraCount) * 100.0).clamp(0.0, 100.0);
 
     return RecitationDiffResult(
       words: words,

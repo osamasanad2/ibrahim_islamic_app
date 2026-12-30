@@ -35,34 +35,30 @@ class RecitationAiService {
     );
   }
 
-  /// Sends recorded audio bytes directly as inline base64 audio to Gemini 2.5 Flash
-  /// for exact Arabic Quran transcription and brief Tajweed feedback.
+  /// Optional cloud fallback (BYOK): transcription ONLY.
+  ///
+  /// Honest measurement rule: the expected Quran text is NEVER sent to
+  /// any model — no prompt, no context — so the model cannot silently
+  /// correct memorization mistakes. Alignment happens locally after
+  /// transcription. The default recitation path is fully offline
+  /// on-device ASR (see lib/core/asr); this exists only as an explicit
+  /// user-chosen alternative.
   Future<RecitationEvaluation> evaluateAudio({
     required Uint8List audioBytes,
     required String mimeType,
-    required String expectedText,
-    required String surahName,
     required String geminiApiKey,
   }) async {
     final base64Audio = base64Encode(audioBytes);
 
     const systemPrompt = '''
-أنت معلم قرآن كريم وتجويد خبير ولطيف.
-مهمتك:
-1. استمع للتسجيل الصوتي واكتب النص العربي الذي قرأه القارئ حرفياً كما نطقه دون تصحيح أخطاء الحفظ (حتى نتمكن من مقارنة الحفظ بدقة).
-2. قدم ملاحظات تجويدية وحفظية موجزة ومشجعة باللغة العربية (المدود، الغنة، مخارج الحروف، مواضع الخطأ أو النسيان إن وجدت).
+مهمتك التفريغ الصوتي فقط: اكتب النص العربي الذي نطقه القارئ حرفيًا كما سمعته، دون تصحيح أو إكمال أو تخمين ما كان ينبغي أن يقوله. إن أخطأ أو نسي أو زاد كلمة فاكتب ما قاله فعلًا.
 
 أجب بصيغة JSON صالحة فقط بدون أي نص إضافي أو علامات ``` بالشكل التالي:
-{"transcript": "النص الذي قرأه القارئ هنا", "feedback": "ملاحظات التجويد والحفظ الموجزة هنا"}
+{"transcript": "النص الذي نطقه القارئ هنا"}
 ''';
 
-    final userPrompt = '''
-السورة: $surahName
-النص المتوقع للتسميع:
-$expectedText
-
-استمع للتسجيل الصوتي المرفق، ثم أعد JSON يحتوي على transcript (ما نطقه القارئ حرفياً) و feedback (ملاحظات التجويد والحفظ).
-''';
+    const userPrompt =
+        'فرّغ التسجيل الصوتي المرفق حرفيًا كما نُطق، وأعد JSON فيه transcript فقط.';
 
     const fallbackModels = [
       'gemini-2.5-flash',
@@ -127,12 +123,15 @@ $expectedText
     if (response == null) {
       final status = lastDioError?.response?.statusCode;
       if (status == 400 || status == 401 || status == 403) {
-        throw Exception('مفتاح Gemini غير صالح أو منتهي. يرجى التحقق منه في الإعدادات.');
+        throw Exception(
+            'مفتاح Gemini غير صالح أو منتهي. يرجى التحقق منه في الإعدادات.');
       }
       if (status == 429) {
-        throw Exception('تم تجاوز الحد المجاني المؤقت لـ Gemini، حاول بعد دقيقة.');
+        throw Exception(
+            'تم تجاوز الحد المجاني المؤقت لـ Gemini، حاول بعد دقيقة.');
       }
-      throw Exception('تعذر الاتصال بخدمة Gemini ($status). تحقق من الإنترنت وحاول مجدداً.');
+      throw Exception(
+          'تعذر الاتصال بخدمة Gemini ($status). تحقق من الإنترنت وحاول مجدداً.');
     }
 
     final candidates = response.data['candidates'] as List?;
@@ -162,9 +161,10 @@ $expectedText
       final feedback = (decoded['feedback'] as String? ?? '').trim();
       return RecitationEvaluation(
         transcript: transcript,
+        // ملاحظات أي نموذج سحابي تقريبية لا حكم تجويد موثّق.
         tajweedFeedback: feedback.isNotEmpty
-            ? feedback
-            : 'بارك الله فيك، تم تحليل تلاوتك بنجاح.',
+            ? 'ملاحظة تقريبية: $feedback'
+            : 'تم تفريغ تلاوتك ومقارنتها محليًا.',
         usedAudio: true,
       );
     } catch (_) {
@@ -176,8 +176,10 @@ $expectedText
     }
   }
 
-  /// Generates brief Arabic Tajweed & memorization feedback for text-based recitation
-  /// using the currently configured AI provider via [AIService].
+  /// Post-hoc encouragement feedback ONLY (never measurement): the
+  /// accuracy was already computed locally before this is called, and
+  /// the reply is labelled approximate in the UI. Offline local
+  /// feedback is used whenever no provider/key is configured.
   Future<String> getTextTajweedFeedback({
     required String providerId,
     required String model,
@@ -225,7 +227,7 @@ $recitedText
         systemPrompt: systemPrompt,
       );
       return response.trim().isNotEmpty
-          ? response.trim()
+          ? 'ملاحظة تقريبية: ${response.trim()}'
           : _buildOfflineFeedback(accuracy);
     } catch (_) {
       return _buildOfflineFeedback(accuracy);
