@@ -620,6 +620,7 @@ class ProfileScreen extends ConsumerWidget {
       case 'ru': return 'Русский';
       case 'tr': return 'Türkçe';
       case 'es': return 'Español';
+      case 'de': return 'Deutsch';
       default: return 'English';
     }
   }
@@ -628,8 +629,9 @@ class ProfileScreen extends ConsumerWidget {
     final locales = [
       const Locale('ar'), const Locale('en'), const Locale('fr'),
       const Locale('ru'), const Locale('tr'), const Locale('es'),
+      const Locale('de'),
     ];
-    final labels = ['العربية', 'English', 'Français', 'Русский', 'Türkçe', 'Español'];
+    final labels = ['العربية', 'English', 'Français', 'Русский', 'Türkçe', 'Español', 'Deutsch'];
     final current = ref.read(localeProvider);
 
     showModalBottomSheet(
