@@ -60,6 +60,9 @@ import '../../features/sleep_audio/sleep_audio_screen.dart';
 import '../../features/quran_loop/quran_loop_screen.dart';
 import '../../features/thematic_quran/thematic_quran_screen.dart';
 import '../../features/seasonal_worship/seasonal_worship_screen.dart';
+import '../../features/inheritance/presentation/inheritance_calculator_screen.dart';
+import '../../features/quran_glossary/presentation/quran_glossary_screen.dart';
+import '../../features/prayer_tracker/presentation/prayer_tracker_screen.dart';
 import '../../features/quran_journal/quran_journal_screen.dart';
 import '../../features/islamic_quiz/islamic_quiz_screen.dart';
 import '../../features/weekly_report/weekly_report_screen.dart';
@@ -208,6 +211,9 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(path: '/islamic-quiz', builder: (context, state) => const IslamicQuizScreen()),
       GoRoute(path: '/weekly-report', builder: (context, state) => const WeeklyReportScreen()),
       GoRoute(path: '/dhikr-reminders', builder: (context, state) => const DhikrRemindersScreen()),
+      GoRoute(path: '/inheritance-calculator', builder: (context, state) => const InheritanceCalculatorScreen()),
+      GoRoute(path: '/quran-glossary', builder: (context, state) => const QuranGlossaryScreen()),
+      GoRoute(path: '/prayer-tracker', builder: (context, state) => const PrayerTrackerScreen()),
     ],
   );
 }

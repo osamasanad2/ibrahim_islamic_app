@@ -399,6 +399,33 @@ const List<ExploreServiceItem> kAllExploreServices = [
     category: 'الكل',
     route: '/social',
   ),
+  ExploreServiceItem(
+    id: 'inheritance-calculator',
+    icon: Icons.balance_rounded,
+    color: Color(0xFF0EA5E9),
+    name: 'حاسبة الميراث',
+    detail: 'توزيع الأنصبة الشرعية بدقة',
+    category: 'الكل',
+    route: '/inheritance-calculator',
+  ),
+  ExploreServiceItem(
+    id: 'quran-glossary',
+    icon: Icons.menu_book_rounded,
+    color: Color(0xFF10B981),
+    name: 'غريب القرآن',
+    detail: 'معجم معاني الكلمات القرآنية',
+    category: 'القرآن',
+    route: '/quran-glossary',
+  ),
+  ExploreServiceItem(
+    id: 'prayer-tracker',
+    icon: Icons.check_circle_outline_rounded,
+    color: Color(0xFFF59E0B),
+    name: 'متتبع الصلوات',
+    detail: 'متابعة الفرائض والسنن الرواتب',
+    category: 'العبادات',
+    route: '/prayer-tracker',
+  ),
 ];
 
 const List<String> kDefaultHomeServiceIds = [
