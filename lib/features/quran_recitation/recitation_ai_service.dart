@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ai/ai_config_providers.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/chat_message.dart';
-import '../../core/ai/remote_config_service.dart';
 import '../../core/constants/api_keys.dart';
 import '../../core/di/providers.dart';
 import '../../core/storage/local_storage.dart';
@@ -28,20 +27,12 @@ class RecitationAiService {
 
   RecitationAiService(this._dio, this._aiService);
 
-  /// Resolves the best available Gemini API key from local settings,
-  /// Firebase Remote Config, or `.env`.
+  /// Resolves the user's own saved Gemini API key (BYOK only).
+  /// No shared/embedded key is distributed with the app.
   static String resolveGeminiApiKey() {
-    final stored = LocalStorage().getString('ai_key_gemini', defaultValue: '');
-    if (stored.isNotEmpty) return stored;
-
-    final remote = RemoteConfigService.geminiApiKey;
-    if (remote != null && remote.isNotEmpty) return remote;
-
-    if (AppApiKeys.geminiApiKey.isNotEmpty) {
-      return AppApiKeys.geminiApiKey;
-    }
-
-    return '';
+    return AppApiKeys.sanitize(
+      LocalStorage().getString('ai_key_gemini', defaultValue: ''),
+    );
   }
 
   /// Sends recorded audio bytes directly as inline base64 audio to Gemini 2.5 Flash

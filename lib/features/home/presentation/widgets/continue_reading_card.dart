@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_dimensions.dart';
-import '../../../../../core/storage/local_storage.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
+import '../../../../core/storage/local_storage.dart';
 import '../../../quran/presentation/quran_mushaf_screen.dart';
 
 class ContinueReadingCard extends StatelessWidget {

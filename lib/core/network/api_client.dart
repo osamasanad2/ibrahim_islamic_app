@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class ApiClient {
@@ -27,12 +28,18 @@ class ApiClient {
     dio.interceptors.addAll([
       _ErrorInterceptor(),
       RetryInterceptor(dio: dio),
-      PrettyDioLogger(
-        requestHeader: true,
-        requestBody: true,
-        responseBody: true,
-        compact: true,
-      ),
+      // Debug builds only, and never headers or bodies: they carry API
+      // keys, user chats and recorded audio.
+      if (kDebugMode)
+        PrettyDioLogger(
+          request: false,
+          requestHeader: false,
+          requestBody: false,
+          responseHeader: false,
+          responseBody: false,
+          error: true,
+          compact: true,
+        ),
     ]);
   }
 }

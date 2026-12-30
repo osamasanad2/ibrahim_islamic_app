@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/ai/ai_config_providers.dart';
-import '../../../../core/ai/chat_message.dart';
-import '../../../../core/ai/chat_session.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/services/chat_history_service.dart';
-import '../../../../core/services/connectivity_test_service.dart';
-import '../../../../core/di/providers.dart';
-import '../../../../core/storage/local_storage.dart';
+import '../../../core/ai/ai_config_providers.dart';
+import '../../../core/ai/chat_message.dart';
+import '../../../core/ai/chat_session.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/services/chat_history_service.dart';
+import '../../../core/services/connectivity_test_service.dart';
+import '../../../core/di/providers.dart';
+import '../../../core/storage/local_storage.dart';
 
 class AiChatScreen extends ConsumerStatefulWidget {
   const AiChatScreen({super.key});
@@ -297,16 +297,11 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  if (ref.read(hasRemoteKeyProvider))
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8),
-                      child: Text('المفتاح مضبوط تلقائياً — اتركه فارغاً أو أدخل مفتاحك الخاص', 
-                        style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 12)),
-                    ),
                   Text(currentProv.apiKeyLabel, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: apiCtrl,
+                    obscureText: true,
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(color: Colors.white, fontSize: 12),
                     decoration: InputDecoration(

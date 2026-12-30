@@ -4,10 +4,10 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/utils/audio_service.dart';
-import '../../../../core/utils/offline_audio_manager.dart';
-import '../../../../core/utils/quran_audio.dart';
+import '../../../core/constants/app_dimensions.dart';
+import '../../../core/utils/audio_service.dart';
+import '../../../core/utils/offline_audio_manager.dart';
+import '../../../core/utils/quran_audio.dart';
 
 final surahNames = {
   1: 'الفاتحة', 2: 'البقرة', 3: 'آل عمران', 4: 'النساء', 5: 'المائدة',

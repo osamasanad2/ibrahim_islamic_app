@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'dart:convert';
 import 'dart:math' as math;
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/storage/local_storage.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
+import '../../../core/storage/local_storage.dart';
 
 const int _totalPages = 604;
 const int _totalJuz = 30;

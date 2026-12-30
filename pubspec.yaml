@@ -5,7 +5,7 @@ version: 1.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
-  flutter: '>=3.16.0'
+  flutter: '>=3.38.4'
 
 dependencies:
   flutter:
@@ -22,6 +22,7 @@ dependencies:
 
   # Networking
   dio: ^5.4.3
+  http: ^1.6.0
   pretty_dio_logger: ^1.3.1
 
   # Local Storage
@@ -42,7 +43,6 @@ dependencies:
   firebase_auth: ^4.19.6
   cloud_firestore: ^4.17.4
   firebase_messaging: ^14.9.4
-  firebase_remote_config: ^4.3.18
   # firebase_crashlytics: ^3.5.7     # يتطلب google-services.json حقيقي
   # firebase_analytics: ^10.10.7     # يتطلب google-services.json حقيقي
 
@@ -53,11 +53,9 @@ dependencies:
   flutter_svg: ^2.0.10+1
   percent_indicator: ^4.2.3
   just_audio: ^0.9.40              # Quran audio
+  audio_session: ^0.1.25
   audio_service: ^0.18.0           # Background audio notification
   flutter_tts: ^4.0.0              # Azkar TTS
-
-  # Environment
-  flutter_dotenv: ^5.1.0
 
   # Utils
   intl: ^0.20.2
@@ -85,7 +83,6 @@ flutter:
   generate: true
 
   assets:
-    - .env
     - assets/quran/
     - assets/azkar/
     - assets/dua/

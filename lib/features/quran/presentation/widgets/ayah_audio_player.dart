@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/utils/audio_service.dart';
-import '../../../../../core/utils/quran_audio.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/audio_service.dart';
+import '../../../../core/utils/quran_audio.dart';
 
 class AyahAudioPlayer extends ConsumerStatefulWidget {
   final int surahNumber;
