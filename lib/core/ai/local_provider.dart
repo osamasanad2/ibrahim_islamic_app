@@ -1,19 +1,24 @@
 import 'chat_message.dart';
 import 'ai_provider.dart';
+import 'offline_assistant.dart';
 
+/// Default provider: grounded retrieval over the verified corpus bundled
+/// with the app. Works fully offline, free, no API key, and never fabricates
+/// a verse, hadith or fatwa. Online BYOK providers remain an explicit
+/// user choice in settings only.
 class LocalProvider extends AIProvider {
   @override
   String get id => 'local';
   @override
-  String get displayName => 'Local (مجاني)';
+  String get displayName => 'إبراهيم دون إنترنت (مجاني)';
   @override
-  String get defaultModel => 'local';
+  String get defaultModel => 'offline-grounded';
   @override
   String get apiKeyLabel => '';
   @override
   bool get needsApiKey => false;
   @override
-  List<String> get availableModels => ['local'];
+  List<String> get availableModels => ['offline-grounded'];
 
   @override
   Future<String> generateResponse({
@@ -22,20 +27,16 @@ class LocalProvider extends AIProvider {
     required String model,
     required String apiKey,
   }) async {
-    // Very small local fallback: simple rule-based replies for offline/free use.
-    final lastUser = messages.lastWhere((m) => m.isUser, orElse: () => messages.isNotEmpty ? messages.last : ChatMessage(content: '', isUser: true, timestamp: DateTime.now()));
-    final text = lastUser.content.toLowerCase();
-
-    if (text.contains('مرحبا') || text.contains('السلام') || text.contains('hello')) {
-      return 'وعليكم السلام! كيف أستطيع مساعدتك اليوم؟';
-    }
-    if (text.contains('?') || text.contains('؟')) {
-      return 'سؤال جيد — للأسف هذا المزود المحلي يعطي ردودًا تجريبية فقط.';
-    }
-
-    // Fallback: echo with short reply
-    final echo = text.length > 120 ? '${text.substring(0, 120)}...' : text;
-    if (echo.trim().isEmpty) return 'مرحبا! هذا رد تجريبي من الموفر المحلي.';
-    return 'رد تجريبي: $echo';
+    final lastUser = messages.lastWhere((m) => m.isUser,
+        orElse: () => ChatMessage(
+            content: '', isUser: true, timestamp: DateTime.now()));
+    // Optional user-approved context is appended by the screen after a
+    // marker; it is only echoed for orientation and never leaves the device.
+    String? context;
+    const marker = '[[سياق-محلي]]';
+    final idx = systemPrompt.indexOf(marker);
+    if (idx >= 0) context = systemPrompt.substring(idx + marker.length).trim();
+    final assistant = await OfflineAssistant.load();
+    return assistant.answer(lastUser.content, context: context);
   }
 }
