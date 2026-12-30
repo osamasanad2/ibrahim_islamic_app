@@ -67,16 +67,18 @@ dependencies:
   timezone: ^0.11.0
   path_provider: ^2.1.5
   record: ^6.0.0
+  # On-device offline ASR (whisper.cpp) for Tarteel-like recitation
+  whisper_ggml: ^2.14.1
+  crypto: ^3.0.6
   mushaf_text: ^1.4.1
   quran_mushaf: ^0.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  riverpod_generator: ^2.4.0
+  riverpod_generator: ^2.6.1
   build_runner: ^2.4.9
   flutter_lints: ^4.0.0
-  hive_generator: ^2.0.1
   flutter_launcher_icons: ^0.14.4
 
 flutter:
