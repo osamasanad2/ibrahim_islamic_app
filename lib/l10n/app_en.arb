@@ -1,11 +1,9 @@
 {
   "@@locale": "en",
   "@@info": "English translations for Ibrahim Islamic App",
-
   "appName": "Ibrahim",
   "appTagline": "Your daily spiritual companion",
   "appShareText": "Ibrahim - Your daily spiritual companion\nEverything you need for a complete faith journey: Quran, Azkar, Dua, Prayer times, and more!\nDownload it now",
-
   "navHome": "Home",
   "navQuran": "Quran",
   "navExplore": "Explore",
@@ -17,7 +15,6 @@
   "navQibla": "Qibla",
   "navSeerah": "Seerah",
   "navSettings": "Settings",
-
   "quickAccessTitle": "Quick Access",
   "quickMushaf": "Mushaf",
   "quickHadith": "Hadith",
@@ -43,7 +40,6 @@
   "quickNamesOfAllah": "Names of Allah",
   "quickAsbabNuzul": "Asbab al-Nuzul",
   "quickStories": "Islamic Stories",
-
   "prayerFajr": "Fajr",
   "prayerSunrise": "Sunrise",
   "prayerDhuhr": "Dhuhr",
@@ -63,10 +59,8 @@
   "prayerAdhan": "Adhan",
   "prayerNow": "Now",
   "prayerLocationFailed": "Could not determine your location",
-
   "prayerDayTracker": "Prayers Today",
   "quranPages": "Quran Pages",
-
   "quranTitle": "Holy Quran",
   "quranMushafMode": "Mushaf Mode",
   "quranSearchHint": "Search for a surah...",
@@ -98,7 +92,6 @@
   "quranNoBookmarks": "No bookmarks",
   "quranNoBookmarksHint": "Tap the bookmark icon next to a verse to save it",
   "quranBookmarkRemoved": "Verse $ayah removed from $surah",
-
   "hadithTitle": "Hadith Encyclopedia",
   "hadithCollections": "Hadith Collections",
   "hadithHadiths": "Hadith",
@@ -115,7 +108,6 @@
   "hadithNawawi": "Al-Arba'un al-Nawawiyyah",
   "hadithNawawiAuthor": "Imam al-Nawawi",
   "hadithDailyHadith": "Hadith of the Day — $number",
-
   "azkarMorning": "Morning Azkar",
   "azkarEvening": "Evening Azkar",
   "azkarVarious": "Various Azkar",
@@ -133,7 +125,6 @@
   "azkarOfEvening": "Evening Azkar",
   "azkarOfMorning": "Morning Azkar",
   "azkarDhikrCount": "Dhikr {index} of {total}",
-
   "duaTitle": "Duas and Supplications",
   "duaCategoryAll": "All",
   "duaCategoryAnxious": "Anxious",
@@ -148,7 +139,6 @@
   "duaNoDuas": "No duas in this category",
   "duaSubtitle": "From Quran and Sunnah",
   "duaTitle2": "Supplications",
-
   "tasbeehTitle": "Tasbeeh",
   "tasbeehSubhanallah": "Subhanallah",
   "tasbeehAlhamdulillah": "Alhamdulillah",
@@ -162,7 +152,6 @@
   "tasbeehSmartTasbeeh": "Smart Tasbeeh",
   "tasbeehOf": "of $target",
   "tasbeehCycles": "Cycles: $count",
-
   "seerahTitle": "Prophetic Biography",
   "seerahSubtitle": "The biography of the best of mankind, Muhammad ﷺ",
   "seerahBook": "Book",
@@ -173,7 +162,6 @@
   "seerahOtherSources": "Other Sources",
   "seerahRahiq": "Ar-Raheeq Al-Makhtum",
   "seerahRahiqAuthor": "Shaykh Safiur Rahman al-Mubarakfuri",
-
   "booksTitle": "Islamic Library",
   "booksSearch": "Search for a book...",
   "booksCount": "$count book(s)",
@@ -183,7 +171,6 @@
   "booksComingSoon": "Content for this book is being added",
   "booksTableOfContents": "Table of Contents",
   "booksCategory": "Book",
-
   "categoryTafsir": "Tafsir",
   "categoryHadith": "Hadith",
   "categoryFiqh": "Fiqh",
@@ -194,7 +181,6 @@
   "categoryTazkiyah": "Tazkiyah",
   "categoryAzkar": "Azkar",
   "categoryDua": "Dua",
-
   "profileTitle": "Profile",
   "profileUser": "User",
   "profileLocalAccount": "Local Account",
@@ -220,7 +206,6 @@
   "profileDuaRequest2": "Don't forget us in your righteous prayers",
   "profileSendWhatsApp": "Contact developer via WhatsApp",
   "profileClose": "Close",
-
   "settingsNotifications": "Notifications",
   "settingsPrayerNotifications": "Prayer Time Notifications",
   "settingsPrayerDesc": "Alert at the time of each prayer",
@@ -231,7 +216,6 @@
   "settingsReminders": "Various Reminders",
   "settingsRemindDhikr": "Reminder to remember Allah and send blessings upon the Prophet",
   "settingsRandomReminders": "Random notifications throughout the day",
-
   "onboardingWelcome": "Welcome to Ibrahim",
   "onboardingWelcomeDesc": "Your daily spiritual companion — everything you need for a complete faith journey in one app.",
   "onboardingPrayerTimes": "Prayer Times",
@@ -243,7 +227,6 @@
   "onboardingSkip": "Skip",
   "onboardingNext": "Next",
   "onboardingStart": "Start the Journey",
-
   "aiTitle": "Ibrahim AI",
   "aiNewChat": "New Chat",
   "aiApiKeyEmpty": "API Key Empty",
@@ -269,7 +252,6 @@
   "aiNoPreviousChats": "No previous chats",
   "aiAskMe": "Ask me anything...",
   "aiSetupKeyFirst": "Tap ⚙️ to configure the API key first",
-
   "exploreTitle": "Explore",
   "exploreSearch": "Search the library...",
   "exploreCategoryAll": "All",
@@ -280,7 +262,6 @@
   "exploreCategoryBooks": "Books",
   "exploreCategoryTafsir": "Tafsir",
   "exploreCategorySeerah": "Seerah",
-
   "searchGlobal": "Global Search",
   "searchHint": "Search Quran, Hadith, Dua, Azkar, Books...",
   "searchPlaceholder": "Search for anything...",
@@ -295,14 +276,12 @@
   "searchBooks": "Books",
   "searchNamesOfAllah": "Names of Allah",
   "searchCompanions": "Islamic Figures",
-
   "moodQuestion": "How are you feeling now?",
   "moodAnxious": "Anxious",
   "moodGrateful": "Grateful",
   "moodSad": "Sad",
   "moodHappy": "Happy",
   "moodTired": "Tired",
-
   "suggestionNow": "Suggestion Now",
   "suggestionFajrPrayer": "Pray the Fajr Sunnah",
   "suggestionMorningAzkar": "Morning Azkar",
@@ -311,9 +290,7 @@
   "suggestionEveningAzkar": "Evening Azkar",
   "suggestionNightPrayer": "Night prayer (Qiyam)",
   "suggestionRememberAllah": "Always remember Allah",
-
   "recentActivity": "Recently",
-
   "khatmaTitle": "Khatma Planner",
   "khatmaPart": "Part $start",
   "khatmaParts": "Parts $start - $end",
@@ -347,14 +324,12 @@
   "khatmaMilestoneHalf": "💪 Half the Khatma — keep going!",
   "khatmaMilestoneQuarter": "✨ Quarter of the Khatma — Allah bless you!",
   "khatmaMilestoneStart": "🌱 Auspicious beginning — keep going!",
-
   "comapnionsTitle": "Islamic Figures",
   "companionsAll": "All",
   "companionsNoFigures": "No figures in this category",
   "companionsPlaceOfDeath": "Place of Death",
   "companionsKnownFor": "Known for",
   "companionsAchievements": "Key Achievements:",
-
   "qiblaTitle": "Qibla Direction",
   "qiblaCalibrate": "Move your phone in a circle to calibrate",
   "qiblaRetry": "Retry",
@@ -365,7 +340,6 @@
   "qiblaSouth": "South",
   "qiblaEast": "East",
   "qiblaWest": "West",
-
   "tajweedTitle": "Tajweed",
   "tajweedMushaf": "Color-coded Tajweed Mushaf",
   "tajweedSelectSurah": "Select a Surah",
@@ -380,7 +354,6 @@
   "tajweedIdgham": "Idgham without Ghunnah",
   "tajweedQalqalah": "Qalqalah",
   "tajweedTafkheem": "Tafkheem",
-
   "ruqyahTitle": "Ruqyah",
   "ruqyahAyahTab": "Ruqyah Verses",
   "ruqyahDuaTab": "Ruqyah Duas",
@@ -392,7 +365,6 @@
   "ruqyahSignsEnvy": "Signs of Hasad (Envy) and Evil Eye",
   "ruqyahTreatmentSteps": "Steps of Shar'i Treatment",
   "ruqyahProhibitedPractices": "Prohibited Practices",
-
   "hajjTitle": "Hajj & Umrah Guide",
   "hajjHajj": "Hajj",
   "hajjUmrah": "Umrah",
@@ -404,9 +376,7 @@
   "hajjKitTitle": "Pilgrim's Kit",
   "hajjKitDesc": "Everything a pilgrim needs",
   "hajjShareText": "Join me on Ibrahim app...",
-
   "womensSectionTitle": "Women's Section",
-
   "socialTitle": "Social Integration",
   "socialChallenges": "Challenges",
   "socialAchievements": "Achievements",
@@ -422,7 +392,6 @@
   "socialPages": "Pages",
   "socialDays": "Days",
   "socialKhatmas": "Khatmas",
-
   "zakatTitle": "Zakat Calculator",
   "zakatCalculate": "Calculate Zakat",
   "zakatDescription": "Zakat is 2.5% of total wealth if it reaches the Nisab and one lunar year has passed.",
@@ -432,7 +401,6 @@
   "zakatStocks": "Stocks & Investments",
   "zakatDue": "Zakat Due",
   "zakatBelowNisab": "Your wealth has not reached the Nisab yet.",
-
   "sadaqahTitle": "Sadaqah",
   "sadaqahType": "Sadaqah",
   "sadaqahZakat": "Zakat",
@@ -444,7 +412,6 @@
   "sadaqahAdd": "Add New",
   "sadaqahAddBtn": "Add",
   "sadaqahSelectType": "Select Type",
-
   "journeyTitle": "Spiritual Journey",
   "journeyCurrentLevel": "Your Current Level",
   "journeyLevelBeginner": "Beginner",
@@ -461,7 +428,6 @@
   "journeyLevelKhalilDesc": "All levels completed",
   "journeyCompletedLevel": "You completed this level ✓",
   "journeySpiritualProgress": "Your Spiritual Progress",
-
   "wirdTitle": "Daily Wird",
   "wirdDaily": "Daily Wird",
   "wirdProgress": "Today's Progress",
@@ -477,20 +443,16 @@
   "wirdDuaDesc": "Dua and remembrance",
   "wirdSadaqah": "Sadaqah",
   "wirdSadaqahDesc": "Charity, even if small",
-
   "fiqhTitle": "Fiqh of Worship",
-
   "recordingTitle": "Voice Recording",
   "recordingTapToRecord": "Tap to Record",
   "recordingRecording": "Recording...",
   "recordingPrevious": "Previous Recordings",
   "recordingNoRecordings": "No recordings",
-
   "mosqueMapTitle": "Nearby Mosques",
   "mosqueMapSearching": "Searching for nearby mosques...",
   "mosqueMapLocationFailed": "Could not determine your location, please enable GPS",
   "mosqueMapMosque": "Mosque",
-
   "familyHubTitle": "Family Hub",
   "familyHubChallenges": "Family Challenges",
   "familyHubGroupKhatma": "Group Khatma",
@@ -503,13 +465,11 @@
   "familyHubFirst": "1st",
   "familyHubLevel": "Level: $level",
   "familyHubAddMember": "Add New Family Member",
-
   "namesOfAllahTitle": "Names of Allah",
   "namesOfAllahSubtitle": "99 Names",
   "namesOfAllahVerse": "And to Allah belong the best names, so invoke Him by them",
   "namesOfAllahHadith": "Whoever enumerates them will enter Paradise",
   "namesOfAllahCount": "$id of 99",
-
   "globalAll": "All",
   "globalSearch": "Search",
   "globalCancel": "Cancel",
@@ -530,12 +490,10 @@
   "globalDisable": "Disable",
   "globalOn": "On",
   "globalOff": "Off",
-
   "locationTitle": "Enable Location",
   "locationMessage": "Please enable location service for accurate prayer times",
   "locationCancel": "Cancel",
   "locationEnable": "Enable",
-
   "reciterAfasy": "Al-Afasy",
   "reciterMinshawi": "Al-Minshawi",
   "reciterAbdulBaset": "Abdul Basit",
@@ -544,7 +502,6 @@
   "reciterLuhaidan": "Muhammad Al-Luhaidan",
   "reciterHusary": "Mahmoud Al-Husary",
   "reciterIslamSobhi": "Islam Sobhi",
-
   "notifPrayerTimes": "Prayer Times",
   "notifPrayerTimeTitle": "It's time for prayer",
   "notifPrayerTimeBody": "It's time for $prayer prayer",
@@ -555,7 +512,49 @@
   "notifConnectivityWorking": "Internet connection is working",
   "notifConnectivityFailed": "📡 Internet Connection",
   "notifConnectivityFailedBody": "Internet connection failed: $error",
-
   "yearHijriFormat": "$day $month $year AH",
-  "dateMiladiFormat": "$day $month $year CE"
+  "dateMiladiFormat": "$day $month $year CE",
+  "navListen": "Listen",
+  "languageTitle": "Language",
+  "settingsSubtitle": "Notifications, times, storage and privacy",
+  "profilePersonal": "Profile",
+  "quranPagesLabel": "Quran pages",
+  "levelLabel": "Level",
+  "bookmarksCount": "{count} bookmarks",
+  "@bookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "howFeelNow": "How do you feel now?",
+  "copied": "Copied",
+  "savedToBookmarks": "Saved to bookmarks",
+  "settingsAdhanSound": "Adhan sound (Allahu Akbar)",
+  "settingsAdhanSoundDesc": "Takbir at prayer time, respects silent/Do Not Disturb",
+  "settingsTestAdhan": "Test adhan notification",
+  "settingsTestAdhanDesc": "Hear the alert now and check permissions",
+  "settingsAdvancedNotif": "Advanced notification settings",
+  "settingsAdvancedNotifDesc": "Alert times and reminders",
+  "settingsAutoGps": "Automatic precise location",
+  "settingsAutoGpsDesc": "For more accurate adhan, times and qibla; stays on your device",
+  "settingsCity": "City",
+  "settingsCalcMethod": "Calculation method",
+  "settingsAsrHanafi": "Asr according to Hanafi school",
+  "settingsAsrHanafiDesc": "Off means Shafi‘i, Maliki and Hanbali",
+  "settingsClearCache": "Clear image cache",
+  "settingsClearCacheDesc": "Does not delete your bookmarks or progress",
+  "settingsCacheCleared": "Image cache cleared",
+  "settingsAiKeyDesc": "Your own key, stored only on your device",
+  "settingsPrivacySources": "Privacy, sources and rights",
+  "settingsPrivacyDesc": "Attribution of fonts, images and data",
+  "savedBookmarksCount": "{count} saved bookmarks",
+  "@savedBookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

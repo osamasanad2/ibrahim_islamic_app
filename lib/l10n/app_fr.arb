@@ -1,11 +1,9 @@
 {
   "@@locale": "fr",
   "@@info": "Traduction française de l'application islamique Ibrahim",
-
   "appName": "Ibrahim",
   "appTagline": "Votre compagnon spirituel quotidien",
   "appShareText": "Ibrahim — Votre compagnon spirituel quotidien\nTout ce dont vous avez besoin pour un parcours de foi complet : Coran, Azkar, Douas, horaires de prière et plus !\nTéléchargez-le maintenant",
-
   "navHome": "Accueil",
   "navQuran": "Coran",
   "navExplore": "Explorer",
@@ -17,7 +15,6 @@
   "navQibla": "Qibla",
   "navSeerah": "Sira",
   "navSettings": "Paramètres",
-
   "quickAccessTitle": "Accès rapide",
   "quickMushaf": "Mushaf",
   "quickHadith": "Hadith",
@@ -43,7 +40,6 @@
   "quickNamesOfAllah": "Noms d'Allah",
   "quickAsbabNuzul": "Asbab an-Nuzul",
   "quickStories": "Histoires Islamiques",
-
   "prayerFajr": "Fajr",
   "prayerSunrise": "Lever du soleil",
   "prayerDhuhr": "Dhuhr",
@@ -63,10 +59,8 @@
   "prayerAdhan": "Adhan",
   "prayerNow": "Maintenant",
   "prayerLocationFailed": "Impossible de déterminer votre position",
-
   "prayerDayTracker": "Prières aujourd'hui",
   "quranPages": "Pages du Coran",
-
   "quranTitle": "Saint Coran",
   "quranMushafMode": "Mode Mushaf",
   "quranSearchHint": "Rechercher une sourate...",
@@ -98,7 +92,6 @@
   "quranNoBookmarks": "Aucun signet",
   "quranNoBookmarksHint": "Appuyez sur l'icône de signet à côté d'un verset pour le sauvegarder",
   "quranBookmarkRemoved": "Verset $ayah retiré de $surah",
-
   "hadithTitle": "Encyclopédie des hadiths",
   "hadithCollections": "Recueils de hadiths",
   "hadithHadiths": "Hadiths",
@@ -115,7 +108,6 @@
   "hadithNawawi": "Al-Arba'un an-Nawawiyya",
   "hadithNawawiAuthor": "Imam an-Nawawi",
   "hadithDailyHadith": "Hadith du jour — $number",
-
   "azkarMorning": "Azkar du matin",
   "azkarEvening": "Azkar du soir",
   "azkarVarious": "Azkar divers",
@@ -133,7 +125,6 @@
   "azkarOfEvening": "Azkar du soir",
   "azkarOfMorning": "Azkar du matin",
   "azkarDhikrCount": "Dhikr {index} sur {total}",
-
   "duaTitle": "Douas et invocations",
   "duaCategoryAll": "Tout",
   "duaCategoryAnxious": "Anxieux",
@@ -148,7 +139,6 @@
   "duaNoDuas": "Aucune doua dans cette catégorie",
   "duaSubtitle": "Du Coran et de la Sunna",
   "duaTitle2": "Invocations",
-
   "tasbeehTitle": "Tasbih",
   "tasbeehSubhanallah": "Subhanallah",
   "tasbeehAlhamdulillah": "Alhamdulillah",
@@ -162,7 +152,6 @@
   "tasbeehSmartTasbeeh": "Tasbih intelligent",
   "tasbeehOf": "sur $target",
   "tasbeehCycles": "Cycles : $count",
-
   "seerahTitle": "Biographie prophétique",
   "seerahSubtitle": "La biographie du meilleur des hommes, Muhammad ﷺ",
   "seerahBook": "Livre",
@@ -173,7 +162,6 @@
   "seerahOtherSources": "Autres sources",
   "seerahRahiq": "Ar-Rahiq al-Makhtum",
   "seerahRahiqAuthor": "Cheikh Safi ar-Rahman al-Mubarakfuri",
-
   "booksTitle": "Bibliothèque islamique",
   "booksSearch": "Rechercher un livre...",
   "booksCount": "$count livre(s)",
@@ -183,7 +171,6 @@
   "booksComingSoon": "Le contenu de ce livre est en cours d'ajout",
   "booksTableOfContents": "Table des matières",
   "booksCategory": "Livre",
-
   "categoryTafsir": "Tafsir",
   "categoryHadith": "Hadith",
   "categoryFiqh": "Fiqh",
@@ -194,7 +181,6 @@
   "categoryTazkiyah": "Tazkiya",
   "categoryAzkar": "Azkar",
   "categoryDua": "Doua",
-
   "profileTitle": "Profil",
   "profileUser": "Utilisateur",
   "profileLocalAccount": "Compte local",
@@ -220,7 +206,6 @@
   "profileDuaRequest2": "N'oubliez pas de faire une doua pour nous",
   "profileSendWhatsApp": "Contacter le développeur via WhatsApp",
   "profileClose": "Fermer",
-
   "settingsNotifications": "Notifications",
   "settingsPrayerNotifications": "Notifications des prières",
   "settingsPrayerDesc": "Alerte à l'heure de chaque prière",
@@ -231,7 +216,6 @@
   "settingsReminders": "Rappels divers",
   "settingsRemindDhikr": "Rappel de se souvenir d'Allah et de bénir le Prophète",
   "settingsRandomReminders": "Notifications aléatoires pendant la journée",
-
   "onboardingWelcome": "Bienvenue sur Ibrahim",
   "onboardingWelcomeDesc": "Votre compagnon spirituel quotidien — tout ce dont vous avez besoin pour un parcours de foi complet dans une seule application.",
   "onboardingPrayerTimes": "Horaires de prière",
@@ -243,7 +227,6 @@
   "onboardingSkip": "Passer",
   "onboardingNext": "Suivant",
   "onboardingStart": "Commencer le voyage",
-
   "aiTitle": "Ibrahim IA",
   "aiNewChat": "Nouveau chat",
   "aiApiKeyEmpty": "Clé API vide",
@@ -269,7 +252,6 @@
   "aiNoPreviousChats": "Aucun chat précédent",
   "aiAskMe": "Demandez-moi...",
   "aiSetupKeyFirst": "Appuyez sur ⚙️ pour configurer la clé API d'abord",
-
   "exploreTitle": "Explorer",
   "exploreSearch": "Rechercher dans la bibliothèque...",
   "exploreCategoryAll": "Tout",
@@ -280,7 +262,6 @@
   "exploreCategoryBooks": "Livres",
   "exploreCategoryTafsir": "Tafsir",
   "exploreCategorySeerah": "Sira",
-
   "searchGlobal": "Recherche globale",
   "searchHint": "Rechercher dans le Coran, les Hadiths, les Douas, les Azkar, les Livres...",
   "searchPlaceholder": "Rechercher n'importe quoi...",
@@ -295,14 +276,12 @@
   "searchBooks": "Livres",
   "searchNamesOfAllah": "Noms d'Allah",
   "searchCompanions": "Figures islamiques",
-
   "moodQuestion": "Comment vous sentez-vous maintenant ?",
   "moodAnxious": "Anxieux",
   "moodGrateful": "Reconnaissant",
   "moodSad": "Triste",
   "moodHappy": "Heureux",
   "moodTired": "Fatigué",
-
   "suggestionNow": "Suggestion du moment",
   "suggestionFajrPrayer": "Priez la sunna du Fajr",
   "suggestionMorningAzkar": "Azkar du matin",
@@ -311,9 +290,7 @@
   "suggestionEveningAzkar": "Azkar du soir",
   "suggestionNightPrayer": "Prière nocturne (Qiyam)",
   "suggestionRememberAllah": "Souvenez-vous toujours d'Allah",
-
   "recentActivity": "Récemment",
-
   "khatmaTitle": "Planificateur de khatma",
   "khatmaPart": "Partie $start",
   "khatmaParts": "Parties $start - $end",
@@ -347,14 +324,12 @@
   "khatmaMilestoneHalf": "💪 Moitié de la khatma — continuez !",
   "khatmaMilestoneQuarter": "✨ Quart de la khatma — qu'Allah vous bénisse !",
   "khatmaMilestoneStart": "🌱 Un début prometteur — continuez !",
-
   "comapnionsTitle": "Figures islamiques",
   "companionsAll": "Tout",
   "companionsNoFigures": "Aucune figure dans cette catégorie",
   "companionsPlaceOfDeath": "Lieu de décès",
   "companionsKnownFor": "Connu pour",
   "companionsAchievements": "Réalisations principales :",
-
   "qiblaTitle": "Direction de la Qibla",
   "qiblaCalibrate": "Déplacez votre téléphone en cercle pour calibrer",
   "qiblaRetry": "Réessayer",
@@ -365,7 +340,6 @@
   "qiblaSouth": "Sud",
   "qiblaEast": "Est",
   "qiblaWest": "Ouest",
-
   "tajweedTitle": "Tajwid",
   "tajweedMushaf": "Mushaf coloré avec tajwid",
   "tajweedSelectSurah": "Sélectionnez une sourate",
@@ -380,7 +354,6 @@
   "tajweedIdgham": "Idgham sans ghunna",
   "tajweedQalqalah": "Qalqala",
   "tajweedTafkheem": "Tafkhim",
-
   "ruqyahTitle": "Ruqya",
   "ruqyahAyahTab": "Verset de ruqya",
   "ruqyahDuaTab": "Douas de ruqya",
@@ -392,7 +365,6 @@
   "ruqyahSignsEnvy": "Signes de l'envie et du mauvais œil",
   "ruqyahTreatmentSteps": "Étapes du traitement légiféré",
   "ruqyahProhibitedPractices": "Pratiques interdites",
-
   "hajjTitle": "Guide du Hajj et de la Omra",
   "hajjHajj": "Hajj",
   "hajjUmrah": "Omra",
@@ -404,9 +376,7 @@
   "hajjKitTitle": "Kit du pèlerin",
   "hajjKitDesc": "Tout ce dont un pèlerin a besoin",
   "hajjShareText": "Rejoignez-moi sur l'application Ibrahim...",
-
   "womensSectionTitle": "Section féminine",
-
   "socialTitle": "Intégration sociale",
   "socialChallenges": "Défis",
   "socialAchievements": "Réalisations",
@@ -422,7 +392,6 @@
   "socialPages": "Pages",
   "socialDays": "Jours",
   "socialKhatmas": "Khatmas",
-
   "zakatTitle": "Calculateur de Zakat",
   "zakatCalculate": "Calculer la Zakat",
   "zakatDescription": "La Zakat est de 2,5% de la richesse totale si elle atteint le Nisab et qu'une année lunaire s'est écoulée.",
@@ -432,7 +401,6 @@
   "zakatStocks": "Actions et investissements",
   "zakatDue": "Zakat due",
   "zakatBelowNisab": "Votre richesse n'a pas encore atteint le Nisab.",
-
   "sadaqahTitle": "Sadaqa",
   "sadaqahType": "Sadaqa",
   "sadaqahZakat": "Zakat",
@@ -444,7 +412,6 @@
   "sadaqahAdd": "Ajouter",
   "sadaqahAddBtn": "Ajouter",
   "sadaqahSelectType": "Sélectionnez le type",
-
   "journeyTitle": "Voyage spirituel",
   "journeyCurrentLevel": "Votre niveau actuel",
   "journeyLevelBeginner": "Débutant",
@@ -461,7 +428,6 @@
   "journeyLevelKhalilDesc": "Tous les niveaux terminés",
   "journeyCompletedLevel": "Vous avez terminé ce niveau ✓",
   "journeySpiritualProgress": "Votre progression spirituelle",
-
   "wirdTitle": "Wird quotidien",
   "wirdDaily": "Wird quotidien",
   "wirdProgress": "Progression du jour",
@@ -477,20 +443,16 @@
   "wirdDuaDesc": "Doua et remembrance",
   "wirdSadaqah": "Sadaqa",
   "wirdSadaqahDesc": "Aumône, même minime",
-
   "fiqhTitle": "Fiqh de l'adoration",
-
   "recordingTitle": "Enregistrement audio",
   "recordingTapToRecord": "Appuyez pour enregistrer",
   "recordingRecording": "Enregistrement en cours...",
   "recordingPrevious": "Enregistrements précédents",
   "recordingNoRecordings": "Aucun enregistrement",
-
   "mosqueMapTitle": "Mosquées à proximité",
   "mosqueMapSearching": "Recherche des mosquées à proximité...",
   "mosqueMapLocationFailed": "Impossible de déterminer votre position, veuillez activer le GPS",
   "mosqueMapMosque": "Mosquée",
-
   "familyHubTitle": "Espace familial",
   "familyHubChallenges": "Défis familiaux",
   "familyHubGroupKhatma": "Khatma collective",
@@ -503,13 +465,11 @@
   "familyHubFirst": "1er",
   "familyHubLevel": "Niveau : $level",
   "familyHubAddMember": "Ajouter un nouveau membre",
-
   "namesOfAllahTitle": "Noms d'Allah",
   "namesOfAllahSubtitle": "99 noms",
   "namesOfAllahVerse": "C'est à Allah qu'appartiennent les plus beaux noms, invoquez-Le par eux",
   "namesOfAllahHadith": "Quiconque les énumère entrera au Paradis",
   "namesOfAllahCount": "$id sur 99",
-
   "globalAll": "Tout",
   "globalSearch": "Rechercher",
   "globalCancel": "Annuler",
@@ -530,17 +490,14 @@
   "globalDisable": "Désactiver",
   "globalOn": "Activé",
   "globalOff": "Désactivé",
-
   "locationTitle": "Activer la localisation",
   "locationMessage": "Veuillez activer le service de localisation pour des horaires de prière précis",
   "locationCancel": "Annuler",
   "locationEnable": "Activer",
-
   "reciterAfasy": "Al-Afasy",
   "reciterMinshawi": "Al-Minshawi",
   "reciterAbdulBaset": "Abdul Basit",
   "reciterMaher": "Maher Al-Mu'aiqly",
-
   "notifPrayerTimes": "Horaires de prière",
   "notifPrayerTimeTitle": "C'est l'heure de la prière",
   "notifPrayerTimeBody": "C'est l'heure de la prière du $prayer",
@@ -551,7 +508,49 @@
   "notifConnectivityWorking": "La connexion Internet fonctionne",
   "notifConnectivityFailed": "📡 Connexion Internet",
   "notifConnectivityFailedBody": "Échec de la connexion Internet : $error",
-
   "yearHijriFormat": "$day $month $year H",
-  "dateMiladiFormat": "$day $month $year"
+  "dateMiladiFormat": "$day $month $year",
+  "navListen": "Écouter",
+  "languageTitle": "Langue",
+  "settingsSubtitle": "Notifications, horaires, stockage et confidentialité",
+  "profilePersonal": "Profil",
+  "quranPagesLabel": "Pages du Coran",
+  "levelLabel": "Niveau",
+  "bookmarksCount": "{count} signets",
+  "@bookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "howFeelNow": "Comment vous sentez-vous ?",
+  "copied": "Copié",
+  "savedToBookmarks": "Enregistré dans les signets",
+  "settingsAdhanSound": "Son de l’adhan (Allahu Akbar)",
+  "settingsAdhanSoundDesc": "Takbir à l’heure de la prière, respecte silencieux/Ne pas déranger",
+  "settingsTestAdhan": "Tester la notification d’adhan",
+  "settingsTestAdhanDesc": "Écoutez l’alerte et vérifiez les autorisations",
+  "settingsAdvancedNotif": "Paramètres avancés des notifications",
+  "settingsAdvancedNotifDesc": "Heures d’alerte et rappels",
+  "settingsAutoGps": "Localisation précise automatique",
+  "settingsAutoGpsDesc": "Pour un adhan, des horaires et une qibla plus précis ; reste sur votre appareil",
+  "settingsCity": "Ville",
+  "settingsCalcMethod": "Méthode de calcul",
+  "settingsAsrHanafi": "Asr selon l’école hanafite",
+  "settingsAsrHanafiDesc": "Désactivé signifie chafiite, malikite et hanbalite",
+  "settingsClearCache": "Effacer le cache d’images",
+  "settingsClearCacheDesc": "Ne supprime ni vos signets ni votre progression",
+  "settingsCacheCleared": "Cache d’images effacé",
+  "settingsAiKeyDesc": "Votre propre clé, conservée uniquement sur votre appareil",
+  "settingsPrivacySources": "Confidentialité, sources et droits",
+  "settingsPrivacyDesc": "Attribution des polices, images et données",
+  "savedBookmarksCount": "{count} signets enregistrés",
+  "@savedBookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

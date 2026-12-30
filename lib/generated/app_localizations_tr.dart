@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1577,4 +1578,102 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dateMiladiFormat => '\$day \$month \$year';
+
+  @override
+  String get navListen => 'Dinle';
+
+  @override
+  String get languageTitle => 'Dil';
+
+  @override
+  String get settingsSubtitle => 'Bildirimler, vakitler, depolama ve gizlilik';
+
+  @override
+  String get profilePersonal => 'Profil';
+
+  @override
+  String get quranPagesLabel => 'Kuran sayfaları';
+
+  @override
+  String get levelLabel => 'Seviye';
+
+  @override
+  String bookmarksCount(int count) {
+    return '$count yer imi';
+  }
+
+  @override
+  String get howFeelNow => 'Şu an nasıl hissediyorsunuz?';
+
+  @override
+  String get copied => 'Kopyalandı';
+
+  @override
+  String get savedToBookmarks => 'Yer imlerine kaydedildi';
+
+  @override
+  String get settingsAdhanSound => 'Ezan sesi (Allahu Ekber)';
+
+  @override
+  String get settingsAdhanSoundDesc =>
+      'Namaz vaktinde tekbir, sessiz/Rahatsız Etmeyin moduna uyar';
+
+  @override
+  String get settingsTestAdhan => 'Ezan bildirimini test et';
+
+  @override
+  String get settingsTestAdhanDesc =>
+      'Uyarıyı şimdi dinleyin ve izinleri kontrol edin';
+
+  @override
+  String get settingsAdvancedNotif => 'Gelişmiş bildirim ayarları';
+
+  @override
+  String get settingsAdvancedNotifDesc => 'Uyarı zamanları ve hatırlatıcılar';
+
+  @override
+  String get settingsAutoGps => 'Otomatik hassas konum';
+
+  @override
+  String get settingsAutoGpsDesc =>
+      'Daha doğru ezan, vakit ve kıble için; cihazınızda kalır';
+
+  @override
+  String get settingsCity => 'Şehir';
+
+  @override
+  String get settingsCalcMethod => 'Hesaplama yöntemi';
+
+  @override
+  String get settingsAsrHanafi => 'Hanefi mezhebine göre ikindi';
+
+  @override
+  String get settingsAsrHanafiDesc =>
+      'Kapalı olması Şafii, Maliki ve Hanbeli demektir';
+
+  @override
+  String get settingsClearCache => 'Resim önbelleğini temizle';
+
+  @override
+  String get settingsClearCacheDesc =>
+      'Yer imlerinizi veya ilerlemenizi silmez';
+
+  @override
+  String get settingsCacheCleared => 'Resim önbelleği temizlendi';
+
+  @override
+  String get settingsAiKeyDesc =>
+      'Kendi anahtarınız, yalnızca cihazınızda saklanır';
+
+  @override
+  String get settingsPrivacySources => 'Gizlilik, kaynaklar ve haklar';
+
+  @override
+  String get settingsPrivacyDesc =>
+      'Yazı tipleri, resimler ve verilerin kaynağı';
+
+  @override
+  String savedBookmarksCount(int count) {
+    return '$count kaydedilmiş yer imi';
+  }
 }

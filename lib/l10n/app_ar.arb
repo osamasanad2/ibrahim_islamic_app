@@ -1,11 +1,9 @@
 {
   "@@locale": "ar",
   "@@info": "الترجمة العربية لتطبيق إبراهيم الإسلامي",
-
   "appName": "إبراهيم",
   "appTagline": "مرافقك الروحي اليومي",
   "appShareText": "تطبيق إبراهيم - رفيقك الروحي اليومي\nكل ما تحتاجه لرحلة إيمانية متكاملة: قرآن، أذكار، أدعية، مواقيت الصلاة، وأكثر!\nحمّله الآن",
-
   "navHome": "الرئيسية",
   "navQuran": "القرآن",
   "navExplore": "استكشف",
@@ -17,7 +15,6 @@
   "navQibla": "القبلة",
   "navSeerah": "السيرة",
   "navSettings": "الإعدادات",
-
   "quickAccessTitle": "الوصول السريع",
   "quickMushaf": "المصحف",
   "quickHadith": "الأحاديث",
@@ -43,7 +40,6 @@
   "quickNamesOfAllah": "أسماء الله",
   "quickAsbabNuzul": "أسباب النزول",
   "quickStories": "قصص إسلامية",
-
   "prayerFajr": "الفجر",
   "prayerSunrise": "الشروق",
   "prayerDhuhr": "الظهر",
@@ -63,10 +59,8 @@
   "prayerAdhan": "أذان",
   "prayerNow": "الآن",
   "prayerLocationFailed": "تعذر تحديد موقعك",
-
   "prayerDayTracker": "الصلوات اليوم",
   "quranPages": "صفحات القرآن",
-
   "quranTitle": "القرآن الكريم",
   "quranMushafMode": "وضع المصحف",
   "quranSearchHint": "ابحث عن سورة...",
@@ -98,7 +92,6 @@
   "quranNoBookmarks": "لا توجد علامات مرجعية",
   "quranNoBookmarksHint": "اضغط على أيقونة bookmark بجانب آية لحفظها",
   "quranBookmarkRemoved": "تم إزالة الآية $ayah من $surah",
-
   "hadithTitle": "موسوعة الأحاديث",
   "hadithCollections": "مصادر الأحاديث",
   "hadithHadiths": "أحاديث",
@@ -115,7 +108,6 @@
   "hadithNawawi": "الأربعون النووية",
   "hadithNawawiAuthor": "الإمام النووي",
   "hadithDailyHadith": "حديث اليوم — $number",
-
   "azkarMorning": "أذكار الصباح",
   "azkarEvening": "أذكار المساء",
   "azkarVarious": "الأذكار المنوعة",
@@ -133,7 +125,6 @@
   "azkarOfEvening": "أذكار المساء",
   "azkarOfMorning": "أذكار الصباح",
   "azkarDhikrCount": "ذِكر {index} من {total}",
-
   "duaTitle": "الأدعية والأذكار",
   "duaCategoryAll": "الكل",
   "duaCategoryAnxious": "قلق",
@@ -148,7 +139,6 @@
   "duaNoDuas": "لا توجد أدعية في هذه الفئة",
   "duaSubtitle": "من القرآن والسنة",
   "duaTitle2": "الأدعية",
-
   "tasbeehTitle": "تسبيح",
   "tasbeehSubhanallah": "سبحان الله",
   "tasbeehAlhamdulillah": "الحمد لله",
@@ -162,7 +152,6 @@
   "tasbeehSmartTasbeeh": "المسبحة الذكية",
   "tasbeehOf": "من $_target",
   "tasbeehCycles": "الجولات: $_count",
-
   "seerahTitle": "السيرة النبوية",
   "seerahSubtitle": "سيرة خير البشر محمد صلى الله عليه وسلم",
   "seerahBook": "كتاب",
@@ -173,7 +162,6 @@
   "seerahOtherSources": "مصادر أخرى",
   "seerahRahiq": "الرحيق المختوم",
   "seerahRahiqAuthor": "الشيخ صفي الرحمن المباركفوري",
-
   "booksTitle": "المكتبة الإسلامية",
   "booksSearch": "ابحث عن كتاب...",
   "booksCount": "$count كتاب",
@@ -183,7 +171,6 @@
   "booksComingSoon": "محتوى هذا الكتاب قيد الإضافة",
   "booksTableOfContents": "فهرس الكتاب",
   "booksCategory": "كتاب",
-
   "categoryTafsir": "تفسير",
   "categoryHadith": "حديث",
   "categoryFiqh": "فقه",
@@ -194,7 +181,6 @@
   "categoryTazkiyah": "تزكية",
   "categoryAzkar": "أذكار",
   "categoryDua": "دعاء",
-
   "profileTitle": "الملف الشخصي",
   "profileUser": "المستخدم",
   "profileLocalAccount": "حساب محلي",
@@ -220,7 +206,6 @@
   "profileDuaRequest2": "لا تنسونا من صالح دعائكم",
   "profileSendWhatsApp": "مراسلة المطور عبر واتساب",
   "profileClose": "إغلاق",
-
   "settingsNotifications": "الإشعارات",
   "settingsPrayerNotifications": "أوقات الصلاة",
   "settingsPrayerDesc": "تنبيه عند دخول وقت كل صلاة",
@@ -231,7 +216,6 @@
   "settingsReminders": "تذكيرات متنوعة",
   "settingsRemindDhikr": "تذكير بذكر الله والصلاة على النبي",
   "settingsRandomReminders": "تنبيهات عشوائية خلال اليوم",
-
   "onboardingWelcome": "مرحباً بك في إبراهيم",
   "onboardingWelcomeDesc": "مرافقك الروحي اليومي — كل ما تحتاجه لرحلة إيمانية متكاملة في تطبيق واحد.",
   "onboardingPrayerTimes": "مواقيت الصلاة",
@@ -243,7 +227,6 @@
   "onboardingSkip": "تخطي",
   "onboardingNext": "التالي",
   "onboardingStart": "ابدأ الرحلة",
-
   "aiTitle": "إبراهيم AI",
   "aiNewChat": "محادثة جديدة",
   "aiApiKeyEmpty": "المفتاح فارغ",
@@ -269,7 +252,6 @@
   "aiNoPreviousChats": "لا توجد محادثات سابقة",
   "aiAskMe": "اسألني...",
   "aiSetupKeyFirst": "اضغط ⚙️ لإعداد المفتاح أولاً",
-
   "exploreTitle": "استكشف",
   "exploreSearch": "ابحث في المكتبة...",
   "exploreCategoryAll": "الكل",
@@ -280,7 +262,6 @@
   "exploreCategoryBooks": "الكتب",
   "exploreCategoryTafsir": "التفسير",
   "exploreCategorySeerah": "السيرة",
-
   "searchGlobal": "البحث الشامل",
   "searchHint": "ابحث في القرآن، الحديث، الأدعية، الأذكار، الكتب...",
   "searchPlaceholder": "ابحث عن أي شيء...",
@@ -295,14 +276,12 @@
   "searchBooks": "الكتب",
   "searchNamesOfAllah": "أسماء الله الحسنى",
   "searchCompanions": "أعلام المسلمين",
-
   "moodQuestion": "كيف تشعر الآن؟",
   "moodAnxious": "قلق",
   "moodGrateful": "شاكر",
   "moodSad": "حزين",
   "moodHappy": "سعيد",
   "moodTired": "متعب",
-
   "suggestionNow": "اقتراح الآن",
   "suggestionFajrPrayer": "صلِّ ركعتي الفجر",
   "suggestionMorningAzkar": "أذكار الصباح",
@@ -311,9 +290,7 @@
   "suggestionEveningAzkar": "أذكار المساء",
   "suggestionNightPrayer": "قيام الليل",
   "suggestionRememberAllah": "تذكّر الله دائماً",
-
   "recentActivity": "مؤخراً",
-
   "khatmaTitle": "مخطط الختمة",
   "khatmaPart": "الجزء $start",
   "khatmaParts": "الجزء $start - $end",
@@ -347,14 +324,12 @@
   "khatmaMilestoneHalf": "💪 نصف الختمة — استمر!",
   "khatmaMilestoneQuarter": "✨ ربع الختمة — بارك الله فيك!",
   "khatmaMilestoneStart": "🌱 بداية موفقة — استمر!",
-
   "comapnionsTitle": "أعلام المسلمين",
   "companionsAll": "الكل",
   "companionsNoFigures": "لا يوجد أعلام في هذا التصنيف",
   "companionsPlaceOfDeath": "مكان الوفاة",
   "companionsKnownFor": "أشتهر بـ",
   "companionsAchievements": "أهم الإنجازات:",
-
   "qiblaTitle": "اتجاه القبلة",
   "qiblaCalibrate": "حرك الهاتف بشكل دائري للمعايرة",
   "qiblaRetry": "إعادة المحاولة",
@@ -365,7 +340,6 @@
   "qiblaSouth": "جنوب",
   "qiblaEast": "شرق",
   "qiblaWest": "غرب",
-
   "tajweedTitle": "التجويد",
   "tajweedMushaf": "المصحف الملون بالتجويد",
   "tajweedSelectSurah": "اختر سورة",
@@ -380,7 +354,6 @@
   "tajweedIdgham": "إدغام بغير غنة",
   "tajweedQalqalah": "قلقلة",
   "tajweedTafkheem": "تفخيم",
-
   "ruqyahTitle": "الرقية الشرعية",
   "ruqyahAyahTab": "آيات الرقية",
   "ruqyahDuaTab": "أدعية الرقية",
@@ -392,7 +365,6 @@
   "ruqyahSignsEnvy": "علامات الحسد والعين",
   "ruqyahTreatmentSteps": "خطوات العلاج الشرعي",
   "ruqyahProhibitedPractices": "الممارسات المحظورة",
-
   "hajjTitle": "دليل الحج والعمرة",
   "hajjHajj": "الحج",
   "hajjUmrah": "العمرة",
@@ -404,9 +376,7 @@
   "hajjKitTitle": "حقيبة الحاج",
   "hajjKitDesc": "تذكرة بكل ما يحتاجه الحاج والمعتمر",
   "hajjShareText": "انضم إلي في تطبيق إبراهيم...",
-
   "womensSectionTitle": "قسم المرأة",
-
   "socialTitle": "التكامل الاجتماعي",
   "socialChallenges": "التحديات",
   "socialAchievements": "الإنجازات",
@@ -422,7 +392,6 @@
   "socialPages": "صفحات",
   "socialDays": "أيام",
   "socialKhatmas": "ختـم",
-
   "zakatTitle": "حاسبة الزكاة",
   "zakatCalculate": "احسب الزكاة",
   "zakatDescription": "الزكاة هي 2.5% من إجمالي الثروة إذا بلغت النصاب وحال عليها الحول.",
@@ -432,7 +401,6 @@
   "zakatStocks": "الأسهم والاستثمارات",
   "zakatDue": "مبلغ الزكاة المستحق",
   "zakatBelowNisab": "لم يبلغ مالك النصاب الشرعي بعد.",
-
   "sadaqahTitle": "صدقة",
   "sadaqahType": "صدقة",
   "sadaqahZakat": "زكاة",
@@ -444,7 +412,6 @@
   "sadaqahAdd": "إضافة جديدة",
   "sadaqahAddBtn": "إضافة",
   "sadaqahSelectType": "اختر النوع",
-
   "journeyTitle": "الرحلة الإيمانية",
   "journeyCurrentLevel": "مستواك الحالي",
   "journeyLevelBeginner": "المبتدئ",
@@ -461,7 +428,6 @@
   "journeyLevelKhalilDesc": "جميع المستويات مكتملة",
   "journeyCompletedLevel": "أكملت هذا المستوى ✓",
   "journeySpiritualProgress": "تقدمك الروحي",
-
   "wirdTitle": "الورد اليومي",
   "wirdDaily": "الورد اليومي",
   "wirdProgress": "تقدمك اليوم",
@@ -477,20 +443,16 @@
   "wirdDuaDesc": "الدعاء والذكر",
   "wirdSadaqah": "صدقة",
   "wirdSadaqahDesc": "الصدقة ولو بالقليل",
-
   "fiqhTitle": "فقه العبادات",
-
   "recordingTitle": "التسجيل الصوتي",
   "recordingTapToRecord": "اضغط للتسجيل",
   "recordingRecording": "جاري التسجيل...",
   "recordingPrevious": "التسجيلات السابقة",
   "recordingNoRecordings": "لا توجد تسجيلات",
-
   "mosqueMapTitle": "المساجد القريبة",
   "mosqueMapSearching": "جاري البحث عن المساجد القريبة...",
   "mosqueMapLocationFailed": "تعذر تحديد موقعك، يرجى تفعيل الـ GPS",
   "mosqueMapMosque": "مسجد",
-
   "familyHubTitle": "ملتقى العائلة",
   "familyHubChallenges": "تحديات العائلة",
   "familyHubGroupKhatma": "ختمة جماعية",
@@ -503,13 +465,11 @@
   "familyHubFirst": "الأول",
   "familyHubLevel": "المستوى: $level",
   "familyHubAddMember": "إضافة فرد جديد للعائلة",
-
   "namesOfAllahTitle": "أسماء الله الحسنى",
   "namesOfAllahSubtitle": "99 اسماً",
   "namesOfAllahVerse": "وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَى فَادْعُوهُ بِهَا",
   "namesOfAllahHadith": "من أحصاها دخل الجنة",
   "namesOfAllahCount": "$id من 99",
-
   "globalAll": "الكل",
   "globalSearch": "بحث",
   "globalCancel": "إلغاء",
@@ -530,12 +490,10 @@
   "globalDisable": "تعطيل",
   "globalOn": "تشغيل",
   "globalOff": "إيقاف",
-
   "locationTitle": "تفعيل الموقع",
   "locationMessage": "يرجى تفعيل خدمة الموقع للحصول على مواقيت الصلاة بدقة",
   "locationCancel": "إلغاء",
   "locationEnable": "تفعيل",
-
   "reciterAfasy": "العفاسي",
   "reciterMinshawi": "المنشاوي",
   "reciterAbdulBaset": "عبد الباسط",
@@ -544,7 +502,6 @@
   "reciterLuhaidan": "محمد اللحيدان",
   "reciterHusary": "محمود الحصري",
   "reciterIslamSobhi": "إسلام صبحي",
-
   "notifPrayerTimes": "أوقات الصلاة",
   "notifPrayerTimeTitle": "حان وقت الصلاة",
   "notifPrayerTimeBody": "حان وقت صلاة $prayer",
@@ -555,7 +512,49 @@
   "notifConnectivityWorking": "الاتصال بالإنترنت يعمل",
   "notifConnectivityFailed": "📡 اتصال الإنترنت",
   "notifConnectivityFailedBody": "فشل الاتصال بالإنترنت: $error",
-
   "yearHijriFormat": "$day $month $year هـ",
-  "dateMiladiFormat": "$day $month $year م"
+  "dateMiladiFormat": "$day $month $year م",
+  "navListen": "الاستماع",
+  "languageTitle": "اللغة",
+  "settingsSubtitle": "الإشعارات والمواقيت والتخزين والخصوصية",
+  "profilePersonal": "الملف الشخصي",
+  "quranPagesLabel": "صفحات القرآن",
+  "levelLabel": "المستوى",
+  "bookmarksCount": "{count} إشارة",
+  "@bookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "howFeelNow": "كيف تشعر الآن؟",
+  "copied": "تم النسخ",
+  "savedToBookmarks": "حُفظ في الإشارات",
+  "settingsAdhanSound": "صوت الأذان (الله أكبر)",
+  "settingsAdhanSoundDesc": "تكبير الأذان عند دخول الوقت، يحترم صامت/عدم الإزعاج",
+  "settingsTestAdhan": "تجربة إشعار الأذان",
+  "settingsTestAdhanDesc": "اسمع صوت التنبيه الآن وتأكد من الأذونات",
+  "settingsAdvancedNotif": "إعدادات الإشعارات المتقدمة",
+  "settingsAdvancedNotifDesc": "أوقات التنبيه والتذكيرات",
+  "settingsAutoGps": "تحديد الموقع الدقيق تلقائيًا",
+  "settingsAutoGpsDesc": "لأذان ومواقيت وقبلة أدق؛ يبقى على جهازك فقط",
+  "settingsCity": "المدينة",
+  "settingsCalcMethod": "طريقة الحساب",
+  "settingsAsrHanafi": "العصر على المذهب الحنفي",
+  "settingsAsrHanafiDesc": "إيقافه يعني الشافعي والمالكي والحنبلي",
+  "settingsClearCache": "مسح ذاكرة الصور المؤقتة",
+  "settingsClearCacheDesc": "لا يحذف إشاراتك أو تقدمك",
+  "settingsCacheCleared": "تم مسح ذاكرة الصور المؤقتة",
+  "settingsAiKeyDesc": "مفتاحك أنت، يُحفظ على جهازك فقط",
+  "settingsPrivacySources": "الخصوصية والمصادر والحقوق",
+  "settingsPrivacyDesc": "نسب الخطوط والصور والبيانات",
+  "savedBookmarksCount": "{count} إشارة محفوظة",
+  "@savedBookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

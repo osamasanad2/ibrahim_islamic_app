@@ -1,11 +1,9 @@
 {
   "@@locale": "tr",
   "@@info": "İbrahim İslami Uygulaması Türkçe çeviriler",
-
   "appName": "İbrahim",
   "appTagline": "Günlük manevi yol arkadaşınız",
   "appShareText": "İbrahim — Günlük manevi yol arkadaşınız\nEksiksiz bir iman yolculuğu için ihtiyacınız olan her şey: Kuran, Zikirler, Dua, Namaz vakitleri ve daha fazlası!\nHemen indirin",
-
   "navHome": "Ana Sayfa",
   "navQuran": "Kuran",
   "navExplore": "Keşfet",
@@ -17,7 +15,6 @@
   "navQibla": "Kıble",
   "navSeerah": "Siyer",
   "navSettings": "Ayarlar",
-
   "quickAccessTitle": "Hızlı Erişim",
   "quickMushaf": "Mushaf",
   "quickHadith": "Hadis",
@@ -43,7 +40,6 @@
   "quickNamesOfAllah": "Allah'ın İsimleri",
   "quickAsbabNuzul": "Esbab-ı Nüzul",
   "quickStories": "İslami Hikayeler",
-
   "prayerFajr": "İmsak",
   "prayerSunrise": "Güneş",
   "prayerDhuhr": "Öğle",
@@ -63,10 +59,8 @@
   "prayerAdhan": "Ezan",
   "prayerNow": "Şimdi",
   "prayerLocationFailed": "Konumunuz belirlenemedi",
-
   "prayerDayTracker": "Bugünkü Namazlar",
   "quranPages": "Kuran Sayfaları",
-
   "quranTitle": "Kuran-ı Kerim",
   "quranMushafMode": "Mushaf Modu",
   "quranSearchHint": "Sure ara...",
@@ -98,7 +92,6 @@
   "quranNoBookmarks": "Yer imi yok",
   "quranNoBookmarksHint": "Bir ayetin yanındaki yer imi simgesine dokunarak kaydedin",
   "quranBookmarkRemoved": "$ayah. ayeti $surah suresinden kaldırıldı",
-
   "hadithTitle": "Hadis Ansiklopedisi",
   "hadithCollections": "Hadis Koleksiyonları",
   "hadithHadiths": "Hadis",
@@ -115,7 +108,6 @@
   "hadithNawawi": "Kırk Hadis (Nevevi)",
   "hadithNawawiAuthor": "İmam Nevevi",
   "hadithDailyHadith": "Günün Hadisi — $number",
-
   "azkarMorning": "Sabah Zikirleri",
   "azkarEvening": "Akşam Zikirleri",
   "azkarVarious": "Çeşitli Zikirler",
@@ -133,7 +125,6 @@
   "azkarOfEvening": "Akşam Zikirleri",
   "azkarOfMorning": "Sabah Zikirleri",
   "azkarDhikrCount": "{total}'den {index}. zikir",
-
   "duaTitle": "Dualar ve Yakarışlar",
   "duaCategoryAll": "Tümü",
   "duaCategoryAnxious": "Endişeli",
@@ -148,7 +139,6 @@
   "duaNoDuas": "Bu kategoride dua yok",
   "duaSubtitle": "Kuran ve Sünnetten",
   "duaTitle2": "Dualar",
-
   "tasbeehTitle": "Tesbih",
   "tasbeehSubhanallah": "Sübhanallah",
   "tasbeehAlhamdulillah": "Elhamdülillah",
@@ -162,7 +152,6 @@
   "tasbeehSmartTasbeeh": "Akıllı Tesbih",
   "tasbeehOf": "$target hedefinden",
   "tasbeehCycles": "Devir: $count",
-
   "seerahTitle": "Peygamber'in Hayatı",
   "seerahSubtitle": "İnsanların en hayırlısı Muhammed ﷺ'in hayatı",
   "seerahBook": "Kitap",
@@ -173,7 +162,6 @@
   "seerahOtherSources": "Diğer Kaynaklar",
   "seerahRahiq": "Er-Rahik el-Mahtum",
   "seerahRahiqAuthor": "Şeyh Safiyyurrahman el-Mübarekfuri",
-
   "booksTitle": "İslam Kütüphanesi",
   "booksSearch": "Kitap ara...",
   "booksCount": "$count kitap",
@@ -183,7 +171,6 @@
   "booksComingSoon": "Bu kitabın içeriği ekleniyor",
   "booksTableOfContents": "İçindekiler",
   "booksCategory": "Kitap",
-
   "categoryTafsir": "Tefsir",
   "categoryHadith": "Hadis",
   "categoryFiqh": "Fıkıh",
@@ -194,7 +181,6 @@
   "categoryTazkiyah": "Tezkiye",
   "categoryAzkar": "Zikir",
   "categoryDua": "Dua",
-
   "profileTitle": "Profil",
   "profileUser": "Kullanıcı",
   "profileLocalAccount": "Yerel Hesap",
@@ -220,7 +206,6 @@
   "profileDuaRequest2": "Salih dualarınızda bizi unutmayın",
   "profileSendWhatsApp": "WhatsApp üzerinden geliştiriciye ulaşın",
   "profileClose": "Kapat",
-
   "settingsNotifications": "Bildirimler",
   "settingsPrayerNotifications": "Namaz Vakti Bildirimleri",
   "settingsPrayerDesc": "Her namaz vaktinde uyarı",
@@ -231,7 +216,6 @@
   "settingsReminders": "Çeşitli Hatırlatmalar",
   "settingsRemindDhikr": "Allah'ı anma ve Peygamber'e salavat getirme hatırlatması",
   "settingsRandomReminders": "Gün içinde rastgele bildirimler",
-
   "onboardingWelcome": "İbrahim'e Hoş Geldiniz",
   "onboardingWelcomeDesc": "Günlük manevi yol arkadaşınız — eksiksiz bir iman yolculuğu için ihtiyacınız olan her şey tek bir uygulamada.",
   "onboardingPrayerTimes": "Namaz Vakitleri",
@@ -243,7 +227,6 @@
   "onboardingSkip": "Geç",
   "onboardingNext": "İleri",
   "onboardingStart": "Yolculuğa Başla",
-
   "aiTitle": "İbrahim AI",
   "aiNewChat": "Yeni Sohbet",
   "aiApiKeyEmpty": "API Anahtarı Boş",
@@ -269,7 +252,6 @@
   "aiNoPreviousChats": "Önceki sohbet yok",
   "aiAskMe": "Bana sor...",
   "aiSetupKeyFirst": "API anahtarını yapılandırmak için ⚙️ düğmesine basın",
-
   "exploreTitle": "Keşfet",
   "exploreSearch": "Kütüphanede ara...",
   "exploreCategoryAll": "Tümü",
@@ -280,7 +262,6 @@
   "exploreCategoryBooks": "Kitaplar",
   "exploreCategoryTafsir": "Tefsir",
   "exploreCategorySeerah": "Siyer",
-
   "searchGlobal": "Genel Arama",
   "searchHint": "Kuran, Hadis, Dua, Zikir, Kitaplar'da ara...",
   "searchPlaceholder": "Herhangi bir şey ara...",
@@ -295,14 +276,12 @@
   "searchBooks": "Kitaplar",
   "searchNamesOfAllah": "Allah'ın İsimleri",
   "searchCompanions": "İslam Büyükleri",
-
   "moodQuestion": "Şu an nasıl hissediyorsunuz?",
   "moodAnxious": "Endişeli",
   "moodGrateful": "Şükreden",
   "moodSad": "Üzgün",
   "moodHappy": "Mutlu",
   "moodTired": "Yorgun",
-
   "suggestionNow": "Şimdi Öneri",
   "suggestionFajrPrayer": "İmsak sünnetini kılın",
   "suggestionMorningAzkar": "Sabah Zikirleri",
@@ -311,9 +290,7 @@
   "suggestionEveningAzkar": "Akşam Zikirleri",
   "suggestionNightPrayer": "Gece namazı (Kıyam)",
   "suggestionRememberAllah": "Allah'ı her zaman anın",
-
   "recentActivity": "Son Aktiviteler",
-
   "khatmaTitle": "Hatime Planlayıcı",
   "khatmaPart": "Bölüm $start",
   "khatmaParts": "Bölümler $start - $end",
@@ -347,14 +324,12 @@
   "khatmaMilestoneHalf": "💪 Hattin yarısı — devam et!",
   "khatmaMilestoneQuarter": "✨ Hattin çeyreği — Allah razı olsun!",
   "khatmaMilestoneStart": "🌱 Hayırlı başlangıç — devam et!",
-
   "comapnionsTitle": "İslam Büyükleri",
   "companionsAll": "Tümü",
   "companionsNoFigures": "Bu kategoride büyük yok",
   "companionsPlaceOfDeath": "Vefat Yeri",
   "companionsKnownFor": "Tanınan",
   "companionsAchievements": "Önemli Başarılar:",
-
   "qiblaTitle": "Kıble Yönü",
   "qiblaCalibrate": "Kalibrasyon için telefonunuzu daire şeklinde hareket ettirin",
   "qiblaRetry": "Tekrar Dene",
@@ -365,7 +340,6 @@
   "qiblaSouth": "Güney",
   "qiblaEast": "Doğu",
   "qiblaWest": "Batı",
-
   "tajweedTitle": "Tecvid",
   "tajweedMushaf": "Tecvidli Renkli Mushaf",
   "tajweedSelectSurah": "Sure Seçin",
@@ -380,7 +354,6 @@
   "tajweedIdgham": "İdğam-ı Bila-Ğunne",
   "tajweedQalqalah": "Kal kale",
   "tajweedTafkheem": "Tefhim",
-
   "ruqyahTitle": "Rukye",
   "ruqyahAyahTab": "Rukye Ayetleri",
   "ruqyahDuaTab": "Rukye Duaları",
@@ -392,7 +365,6 @@
   "ruqyahSignsEnvy": "Haset ve Nazar Belirtileri",
   "ruqyahTreatmentSteps": "Şeri Tedavi Adımları",
   "ruqyahProhibitedPractices": "Yasak Uygulamalar",
-
   "hajjTitle": "Hac ve Umre Rehberi",
   "hajjHajj": "Hac",
   "hajjUmrah": "Umre",
@@ -404,9 +376,7 @@
   "hajjKitTitle": "Hacı Seti",
   "hajjKitDesc": "Bir hacının ihtiyacı olan her şey",
   "hajjShareText": "İbrahim uygulamasında bana katılın...",
-
   "womensSectionTitle": "Kadın Bölümü",
-
   "socialTitle": "Sosyal Entegrasyon",
   "socialChallenges": "Meydan Okumalar",
   "socialAchievements": "Başarılar",
@@ -422,7 +392,6 @@
   "socialPages": "Sayfa",
   "socialDays": "Gün",
   "socialKhatmas": "Hatim",
-
   "zakatTitle": "Zekat Hesaplayıcı",
   "zakatCalculate": "Zekat Hesapla",
   "zakatDescription": "Zekat, nisaba ulaşması ve üzerinden bir kameri yıl geçmesi halinde toplam servetin %2,5'idir.",
@@ -432,7 +401,6 @@
   "zakatStocks": "Hisse Senetleri ve Yatırımlar",
   "zakatDue": "Ödenecek Zekat",
   "zakatBelowNisab": "Servetiniz henüz nisaba ulaşmadı.",
-
   "sadaqahTitle": "Sadaka",
   "sadaqahType": "Sadaka",
   "sadaqahZakat": "Zekat",
@@ -444,7 +412,6 @@
   "sadaqahAdd": "Yeni Ekle",
   "sadaqahAddBtn": "Ekle",
   "sadaqahSelectType": "Tür Seçin",
-
   "journeyTitle": "Manevi Yolculuk",
   "journeyCurrentLevel": "Mevcut Seviyeniz",
   "journeyLevelBeginner": "Başlangıç",
@@ -461,7 +428,6 @@
   "journeyLevelKhalilDesc": "Tüm seviyeler tamamlandı",
   "journeyCompletedLevel": "Bu seviyeyi tamamladınız ✓",
   "journeySpiritualProgress": "Manevi İlerlemeniz",
-
   "wirdTitle": "Günlük Vird",
   "wirdDaily": "Günlük Vird",
   "wirdProgress": "Bugünkü İlerleme",
@@ -477,20 +443,16 @@
   "wirdDuaDesc": "Dua ve zikir",
   "wirdSadaqah": "Sadaka",
   "wirdSadaqahDesc": "Sadaka, az da olsa",
-
   "fiqhTitle": "İbadet Fıkhı",
-
   "recordingTitle": "Ses Kaydı",
   "recordingTapToRecord": "Kaydetmek için dokunun",
   "recordingRecording": "Kaydediliyor...",
   "recordingPrevious": "Önceki Kayıtlar",
   "recordingNoRecordings": "Kayıt yok",
-
   "mosqueMapTitle": "Yakındaki Camiler",
   "mosqueMapSearching": "Yakındaki camiler aranıyor...",
   "mosqueMapLocationFailed": "Konumunuz belirlenemedi, lütfen GPS'i etkinleştirin",
   "mosqueMapMosque": "Cami",
-
   "familyHubTitle": "Aile Merkezi",
   "familyHubChallenges": "Aile Meydan Okumaları",
   "familyHubGroupKhatma": "Grup Hatmi",
@@ -503,13 +465,11 @@
   "familyHubFirst": "1.",
   "familyHubLevel": "Seviye: $level",
   "familyHubAddMember": "Yeni Aile Üyesi Ekle",
-
   "namesOfAllahTitle": "Allah'ın İsimleri",
   "namesOfAllahSubtitle": "99 isim",
   "namesOfAllahVerse": "En güzel isimler Allah'ındır, O'na onlarla dua edin",
   "namesOfAllahHadith": "Kim onları sayarsa cennete girer",
   "namesOfAllahCount": "99'dan $id",
-
   "globalAll": "Tümü",
   "globalSearch": "Ara",
   "globalCancel": "İptal",
@@ -530,17 +490,14 @@
   "globalDisable": "Devre Dışı Bırak",
   "globalOn": "Açık",
   "globalOff": "Kapalı",
-
   "locationTitle": "Konumu Etkinleştir",
   "locationMessage": "Doğru namaz vakitleri için lütfen konum servisini etkinleştirin",
   "locationCancel": "İptal",
   "locationEnable": "Etkinleştir",
-
   "reciterAfasy": "El-Afasi",
   "reciterMinshawi": "El-Minşavi",
   "reciterAbdulBaset": "Abdulbasit",
   "reciterMaher": "Maher el-Muaykli",
-
   "notifPrayerTimes": "Namaz Vakitleri",
   "notifPrayerTimeTitle": "Namaz vakti",
   "notifPrayerTimeBody": "$prayer namazı vakti girdi",
@@ -551,7 +508,49 @@
   "notifConnectivityWorking": "İnternet bağlantısı çalışıyor",
   "notifConnectivityFailed": "📡 İnternet Bağlantısı",
   "notifConnectivityFailedBody": "İnternet bağlantısı başarısız: $error",
-
   "yearHijriFormat": "$day $month $year",
-  "dateMiladiFormat": "$day $month $year"
+  "dateMiladiFormat": "$day $month $year",
+  "navListen": "Dinle",
+  "languageTitle": "Dil",
+  "settingsSubtitle": "Bildirimler, vakitler, depolama ve gizlilik",
+  "profilePersonal": "Profil",
+  "quranPagesLabel": "Kuran sayfaları",
+  "levelLabel": "Seviye",
+  "bookmarksCount": "{count} yer imi",
+  "@bookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "howFeelNow": "Şu an nasıl hissediyorsunuz?",
+  "copied": "Kopyalandı",
+  "savedToBookmarks": "Yer imlerine kaydedildi",
+  "settingsAdhanSound": "Ezan sesi (Allahu Ekber)",
+  "settingsAdhanSoundDesc": "Namaz vaktinde tekbir, sessiz/Rahatsız Etmeyin moduna uyar",
+  "settingsTestAdhan": "Ezan bildirimini test et",
+  "settingsTestAdhanDesc": "Uyarıyı şimdi dinleyin ve izinleri kontrol edin",
+  "settingsAdvancedNotif": "Gelişmiş bildirim ayarları",
+  "settingsAdvancedNotifDesc": "Uyarı zamanları ve hatırlatıcılar",
+  "settingsAutoGps": "Otomatik hassas konum",
+  "settingsAutoGpsDesc": "Daha doğru ezan, vakit ve kıble için; cihazınızda kalır",
+  "settingsCity": "Şehir",
+  "settingsCalcMethod": "Hesaplama yöntemi",
+  "settingsAsrHanafi": "Hanefi mezhebine göre ikindi",
+  "settingsAsrHanafiDesc": "Kapalı olması Şafii, Maliki ve Hanbeli demektir",
+  "settingsClearCache": "Resim önbelleğini temizle",
+  "settingsClearCacheDesc": "Yer imlerinizi veya ilerlemenizi silmez",
+  "settingsCacheCleared": "Resim önbelleği temizlendi",
+  "settingsAiKeyDesc": "Kendi anahtarınız, yalnızca cihazınızda saklanır",
+  "settingsPrivacySources": "Gizlilik, kaynaklar ve haklar",
+  "settingsPrivacyDesc": "Yazı tipleri, resimler ve verilerin kaynağı",
+  "savedBookmarksCount": "{count} kaydedilmiş yer imi",
+  "@savedBookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

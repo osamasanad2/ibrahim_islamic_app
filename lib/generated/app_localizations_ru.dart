@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1580,4 +1581,100 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dateMiladiFormat => '\$day \$month \$year г.';
+
+  @override
+  String get navListen => 'Слушать';
+
+  @override
+  String get languageTitle => 'Язык';
+
+  @override
+  String get settingsSubtitle =>
+      'Уведомления, время, хранилище и конфиденциальность';
+
+  @override
+  String get profilePersonal => 'Профиль';
+
+  @override
+  String get quranPagesLabel => 'Страницы Корана';
+
+  @override
+  String get levelLabel => 'Уровень';
+
+  @override
+  String bookmarksCount(int count) {
+    return '$count закладок';
+  }
+
+  @override
+  String get howFeelNow => 'Как вы себя чувствуете?';
+
+  @override
+  String get copied => 'Скопировано';
+
+  @override
+  String get savedToBookmarks => 'Сохранено в закладки';
+
+  @override
+  String get settingsAdhanSound => 'Звук азана (Аллаху Акбар)';
+
+  @override
+  String get settingsAdhanSoundDesc =>
+      'Такбир во время намаза, учитывает беззвучный режим';
+
+  @override
+  String get settingsTestAdhan => 'Проверить уведомление азана';
+
+  @override
+  String get settingsTestAdhanDesc =>
+      'Прослушайте сигнал и проверьте разрешения';
+
+  @override
+  String get settingsAdvancedNotif => 'Расширенные настройки уведомлений';
+
+  @override
+  String get settingsAdvancedNotifDesc => 'Время оповещений и напоминания';
+
+  @override
+  String get settingsAutoGps => 'Автоматическое точное местоположение';
+
+  @override
+  String get settingsAutoGpsDesc =>
+      'Для более точного азана, времени и киблы; остаётся на устройстве';
+
+  @override
+  String get settingsCity => 'Город';
+
+  @override
+  String get settingsCalcMethod => 'Метод расчёта';
+
+  @override
+  String get settingsAsrHanafi => 'Аср по ханафитскому мазхабу';
+
+  @override
+  String get settingsAsrHanafiDesc =>
+      'Выключено — шафиитский, маликитский и ханбалитский';
+
+  @override
+  String get settingsClearCache => 'Очистить кэш изображений';
+
+  @override
+  String get settingsClearCacheDesc => 'Не удаляет закладки и прогресс';
+
+  @override
+  String get settingsCacheCleared => 'Кэш изображений очищен';
+
+  @override
+  String get settingsAiKeyDesc => 'Ваш ключ, хранится только на устройстве';
+
+  @override
+  String get settingsPrivacySources => 'Конфиденциальность, источники и права';
+
+  @override
+  String get settingsPrivacyDesc => 'Указание шрифтов, изображений и данных';
+
+  @override
+  String savedBookmarksCount(int count) {
+    return '$count сохранённых закладок';
+  }
 }

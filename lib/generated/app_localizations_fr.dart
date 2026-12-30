@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1587,4 +1588,103 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dateMiladiFormat => '\$day \$month \$year';
+
+  @override
+  String get navListen => 'Écouter';
+
+  @override
+  String get languageTitle => 'Langue';
+
+  @override
+  String get settingsSubtitle =>
+      'Notifications, horaires, stockage et confidentialité';
+
+  @override
+  String get profilePersonal => 'Profil';
+
+  @override
+  String get quranPagesLabel => 'Pages du Coran';
+
+  @override
+  String get levelLabel => 'Niveau';
+
+  @override
+  String bookmarksCount(int count) {
+    return '$count signets';
+  }
+
+  @override
+  String get howFeelNow => 'Comment vous sentez-vous ?';
+
+  @override
+  String get copied => 'Copié';
+
+  @override
+  String get savedToBookmarks => 'Enregistré dans les signets';
+
+  @override
+  String get settingsAdhanSound => 'Son de l’adhan (Allahu Akbar)';
+
+  @override
+  String get settingsAdhanSoundDesc =>
+      'Takbir à l’heure de la prière, respecte silencieux/Ne pas déranger';
+
+  @override
+  String get settingsTestAdhan => 'Tester la notification d’adhan';
+
+  @override
+  String get settingsTestAdhanDesc =>
+      'Écoutez l’alerte et vérifiez les autorisations';
+
+  @override
+  String get settingsAdvancedNotif => 'Paramètres avancés des notifications';
+
+  @override
+  String get settingsAdvancedNotifDesc => 'Heures d’alerte et rappels';
+
+  @override
+  String get settingsAutoGps => 'Localisation précise automatique';
+
+  @override
+  String get settingsAutoGpsDesc =>
+      'Pour un adhan, des horaires et une qibla plus précis ; reste sur votre appareil';
+
+  @override
+  String get settingsCity => 'Ville';
+
+  @override
+  String get settingsCalcMethod => 'Méthode de calcul';
+
+  @override
+  String get settingsAsrHanafi => 'Asr selon l’école hanafite';
+
+  @override
+  String get settingsAsrHanafiDesc =>
+      'Désactivé signifie chafiite, malikite et hanbalite';
+
+  @override
+  String get settingsClearCache => 'Effacer le cache d’images';
+
+  @override
+  String get settingsClearCacheDesc =>
+      'Ne supprime ni vos signets ni votre progression';
+
+  @override
+  String get settingsCacheCleared => 'Cache d’images effacé';
+
+  @override
+  String get settingsAiKeyDesc =>
+      'Votre propre clé, conservée uniquement sur votre appareil';
+
+  @override
+  String get settingsPrivacySources => 'Confidentialité, sources et droits';
+
+  @override
+  String get settingsPrivacyDesc =>
+      'Attribution des polices, images et données';
+
+  @override
+  String savedBookmarksCount(int count) {
+    return '$count signets enregistrés';
+  }
 }
