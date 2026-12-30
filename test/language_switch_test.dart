@@ -20,7 +20,7 @@ void main() {
 
   test('RTL only for Arabic among offered languages', () {
     expect(isRTL(const Locale('ar')), isTrue);
-    for (final c in ['en', 'es', 'fr', 'ru', 'tr']) {
+    for (final c in ['en', 'es', 'fr', 'ru', 'tr', 'de']) {
       expect(isRTL(Locale(c)), isFalse, reason: c);
     }
   });
@@ -56,5 +56,13 @@ void main() {
         .setLocale(const Locale('es'));
     await tester.pumpAndSettle();
     expect(find.text('Inicio|Escuchar|Idioma'), findsOneWidget);
+    await container
+        .read(localeProvider.notifier)
+        .setLocale(const Locale('de'));
+    await tester.pumpAndSettle();
+    expect(find.text('Startseite|Anhören|Sprache'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('app_locale'), 'de');
+    expect(AppLocalizations.supportedLocales, contains(const Locale('de')));
   });
 }
