@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../core/ai/offline_assistant.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:mushaf_text/mushaf_text.dart';
@@ -201,7 +202,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   static final Map<String, String> _cache = {};
   static final Map<String, Map<String, dynamic>> _surahSeriesCache = {};
   static Map<String, String>? _muyassarMap;
-  static List<dynamic>? _asbabData;
+  static Map<String, String>? _asbabData;
 
   static const List<Map<String, String>> _ayahReciters = [
     {'id': 'ar.shaatree', 'name': 'أبو بكر الشاطري'},
@@ -616,7 +617,8 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     final isCacheable = !failed &&
         result.isNotEmpty &&
         !result.startsWith('تعذر') &&
-        !result.startsWith('لا يتوفر');
+        !result.startsWith('لا يتوفر') &&
+        !result.startsWith('لا يثبت');
     if (isCacheable) {
       _cache[cacheKey] = result;
       await _writeDiskTafsirCache(cacheKey, result);
@@ -714,39 +716,22 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   }
 
   Future<String> _loadAsbabAlNuzul(int surah, int ayah, String text) async {
+    // Local verified data only. The bundled file is a map
+    // "surah:ayah" -> text; older code expected a list, never found an
+    // entry, then AI-generated a reason and cached it as trusted content.
+    // That generation path is removed: no entry means we say so honestly.
     try {
       if (_asbabData == null) {
-        final raw = await rootBundle.loadString('assets/tafsir/asbab_al_nuzul.json');
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          _asbabData = decoded;
-        } else if (decoded is Map && decoded['items'] is List) {
-          _asbabData = decoded['items'] as List;
-        } else {
-          _asbabData = [];
-        }
+        final raw =
+            await rootBundle.loadString('assets/tafsir/asbab_al_nuzul.json');
+        _asbabData = OfflineAssistant.parseAsbab(raw);
       }
-      for (final item in _asbabData ?? const []) {
-        if (item is Map) {
-          final s = item['surah'] ?? item['surah_number'];
-          final a = item['ayah'] ?? item['ayah_number'];
-          if (s == surah && a == ayah) {
-            final reason = item['reason'] ?? item['text'] ?? item['asbab'];
-            if (reason is String && reason.trim().isNotEmpty) {
-              return reason.trim();
-            }
-          }
-        }
-      }
+      final reason = _asbabData?['$surah:$ayah'];
+      if (reason != null && reason.trim().isNotEmpty) return reason.trim();
     } catch (_) {}
-
-    // Fallback to AI for Asbab Al-Nuzul if not in local file
-    return _fetchAiAnalysis(
-      'اذكر سبب نزول هذه الآية الكريمة إن ثبت فيها سبب نزول صحيح من كتب أسباب النزول (مثل الواحدي والسيوطي)، وإن لم يثبت سبب نزول خاص فوضّح ذلك مع ذكر سياقها ومناسبتها:',
-      _surahName,
-      ayah,
-      text,
-    );
+    return 'لا يثبت سبب نزول خاص لهذه الآية في المصدر المحلي على جهازك، '
+        'ولا نولّد سببًا بالذكاء الاصطناعي ونعرضه كمصدر موثوق. '
+        'راجع سياق الآية في التفسير الميسّر.';
   }
 
   Future<String> _fetchAiAnalysis(

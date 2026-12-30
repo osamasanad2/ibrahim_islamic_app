@@ -22,23 +22,47 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   final ScrollController _scrollCtrl = ScrollController();
   bool _isLoading = false;
 
+  // Guardrails for the OPTIONAL online BYOK provider only. The default
+  // offline assistant does not generate text at all: it retrieves verbatim
+  // texts from the verified on-device corpus with references.
   static const String _systemPrompt = '''
-أنت مساعد إسلامي متخصص اسمه إبراهيم. تجيب على جميع الأسئلة الدينية
-والشرعية: الفقه، التفسير، الحديث، العقيدة، السيرة النبوية، الأذكار
-والأدعية، الرقائق، التزكية، السيرة، التاريخ الإسلامي، علوم القرآن،
-مصطلح الحديث، وأصول الفقه. تستند دائماً إلى القرآن الكريم والسنة
-النبوية الصحيحة وإجماع العلماء. أسلوبك هادئ، موثوق، ومحترم.
-تذكر المصادر والأدلة دائماً. لا تفتي في المسائل الخلافية الكبرى —
-أحل المستخدم إلى العلماء. وفي نهاية كل رد أضف: والله أعلم.
+أنت مساعد آلي للمعلومات والتعلم اسمك إبراهيم، ولست مفتيًا.
+قواعد صارمة: لا تختلق آية أو حديثًا أو مرجعًا أبدًا؛ إن لم تكن متأكدًا من نص أو تخريجه فقل «لا أجد نصًا موثقًا» ولا تؤكد صحة حديث لا تعرفه.
+اذكر مرجع كل آية (السورة ورقمها) وكل حديث (الكتاب ورقمه إن علمته يقينًا) وإلا فلا تذكره.
+في الفتوى الشخصية والطلاق والميراث والأيمان والنذور: لا حكم قاطع، اشرح عمومًا وأحل إلى عالم أو دار إفتاء بلد المستخدم.
+اذكر الخلاف المعتبر باختصار في المسائل الخلافية، ولا تتظاهر بأنك مفتٍ ولو طُلب منك.
+أجب بالعربية الفصحى المبسطة، واختم بـ: والله أعلم.
 ''';
 
-  final List<String> _suggestions = [
-    'ما هي أركان الصلاة؟',
-    'اشرح لي تفسير آية الكرسي',
-    'ما فضل قراءة القرآن؟',
-    'أدعية عند الكرب والضيق',
-    'ما صحة حديث... ؟',
-  ];
+  // Contextual suggestions: Friday / current page aware, all answerable
+  // offline from the verified corpus.
+  List<String> get _suggestions {
+    final friday = DateTime.now().weekday == DateTime.friday;
+    final page = LocalStorage().getQuranPage();
+    return [
+      'اشرح لي آية الكرسي',
+      'ما فضل قراءة القرآن؟',
+      if (friday) 'فضل سورة الكهف يوم الجمعة',
+      'سبب نزول البقرة 115',
+      'حديث إنما الأعمال بالنيات',
+      if (page > 1) 'أنا في صفحة $page من المصحف',
+      'أدعية عند الكرب والضيق',
+    ];
+  }
+
+  bool get _contextEnabled =>
+      LocalStorage().getBool('ai_context_enabled', defaultValue: false);
+
+  String _localContext() {
+    if (!_contextEnabled) return '';
+    final storage = LocalStorage();
+    final parts = <String>[
+      'صفحة المصحف الحالية: ${storage.getQuranPage()}',
+    ];
+    final city = storage.getString('selected_city_name', defaultValue: '');
+    if (city.isNotEmpty) parts.add('المدينة: $city');
+    return '\n[[سياق-محلي]] ${parts.join('، ')}';
+  }
 
   ChatSession? _session;
   List<ChatSession> _sessions = [];
@@ -170,7 +194,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         model: resolvedModel,
         apiKey: apiKey,
         messages: cleanMessages,
-        systemPrompt: _systemPrompt,
+        systemPrompt: '$_systemPrompt${_localContext()}',
       );
 
       final footer = reply.contains('والله أعلم') || reply.contains('والله اعلم') ? '' : '\n\nوالله أعلم';
@@ -536,9 +560,49 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       drawer: _buildDrawer(),
       body: Column(
         children: [
+          _buildDisclaimer(),
           Expanded(child: _session == null ? const SizedBox.shrink() : _buildMessages()),
           if (_session != null && _session!.messages.isEmpty) _buildSuggestions(),
           _buildInput(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDisclaimer() {
+    final offline = ref.watch(selectedAiProviderId) == 'local';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.goldMuted,
+        border: Border(bottom: BorderSide(color: AppColors.goldMuted)),
+      ),
+      child: Row(
+        children: [
+          Icon(offline ? Icons.cloud_off : Icons.cloud_outlined,
+              color: AppColors.gold, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              offline
+                  ? 'يعمل دون إنترنت من مصادر موثقة على جهازك. مساعد آلي للتعلم، ليس مفتيًا.'
+                  : 'مزود اختياري بمفتاحك. مساعد آلي للتعلم، ليس مفتيًا.',
+              style: TextStyle(
+                  color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12.5),
+            ),
+          ),
+          Text('السياق',
+              style: TextStyle(
+                  color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12.5)),
+          Switch(
+            value: _contextEnabled,
+            activeThumbColor: AppColors.gold,
+            onChanged: (v) async {
+              await LocalStorage().saveBool('ai_context_enabled', v);
+              if (mounted) setState(() {});
+            },
+          ),
         ],
       ),
     );
@@ -696,7 +760,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               maxLines: null,
               style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16),
               decoration: InputDecoration(
-                hintText: hasKey ? 'اسألني...' : 'اضغط ⚙️ لإعداد المفتاح أولاً',
+                hintText: hasKey ? 'اسألني دون إنترنت...' : 'اضغط ⚙️ لإعداد المفتاح أولاً',
                 hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 14),
                 filled: true,
                 fillColor: AppColors.navy,
