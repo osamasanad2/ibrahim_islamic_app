@@ -40,7 +40,7 @@ class SourcesScreen extends StatelessWidget {
     (
       title: 'نموذج التسميع دون إنترنت',
       detail:
-          'tarteel-ai/whisper-base-ar-quran من Tarteel AI بترخيص Apache-2.0 (ضبط دقيق على تلاوة قرآنية)، محوّل إلى ggml q5_1 ويعمل بـ whisper.cpp (MIT) عبر حزمة whisper_ggml. يُنزَّل مرة واحدة (~57MB) بتحقق بصمة SHA-256 ثم يعمل دون إنترنت، وصوت المستخدم لا يغادر الجهاز.',
+          'tarteel-ai/whisper-base-ar-quran من Tarteel AI بترخيص Apache-2.0 (ضبط دقيق على تلاوة قرآنية)، مُصدَّر إلى sherpa-onnx int8 (Apache-2.0). يُنزَّل مرة واحدة (~153MB) بتحقق بصمة SHA-256 ثم يعمل دون إنترنت، وصوت المستخدم لا يغادر الجهاز.',
       url: 'https://huggingface.co/tarteel-ai/whisper-base-ar-quran',
     ),
     (

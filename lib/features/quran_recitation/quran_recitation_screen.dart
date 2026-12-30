@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import 'package:record/record.dart';
-import 'package:whisper_ggml/whisper_ggml.dart';
 import '../../core/asr/offline_asr_model.dart';
+import '../../core/asr/offline_asr_session.dart';
 import '../../core/providers/mushaf_style_provider.dart';
 import '../../core/storage/local_storage.dart';
 import 'alignment/recitation_alignment_engine.dart';
@@ -85,8 +85,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
 
   // ── Offline Tarteel-like recitation (on-device ASR) ────────
   final _asrModel = OfflineAsrModel();
-  final _whisper = WhisperController();
-  WhisperLiveSession? _liveSession;
+  OfflineAsrSession? _liveSession;
   StreamSubscription<String>? _partialsSub;
   RecitationAlignmentEngine? _engine;
   int _enginePage = 0;
@@ -417,14 +416,8 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
           numChannels: 1,
         ),
       );
-      final modelPath = (await _asrModel.modelFile()).path;
-      final session = await _whisper.transcribeLive(
-        modelPath: modelPath,
-        pcm16Stream: pcmStream,
-        lang: 'ar',
-        suppressNonSpeechTokens: true,
-        keepModelLoaded: true,
-      );
+      final session = OfflineAsrSession(_asrModel);
+      await session.start(pcmStream);
       _liveSession = session;
       _lastPartialAt = DateTime.now();
       _longPauses = 0;
@@ -619,7 +612,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     }
   }
 
-  /// تنزيل النموذج مرة واحدة (~57MB) ثم تسميع دون إنترنت نهائيًا.
+  /// تنزيل النموذج مرة واحدة (~153MB) ثم تسميع دون إنترنت نهائيًا.
   Future<void> _showModelDownloadDialog() async {
     final theme = Theme.of(context);
     final onSurface = theme.colorScheme.onSurface;
@@ -643,7 +636,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                   Text(
                     ready
                         ? 'النموذج جاهز على جهازك. التسميع يعمل دون إنترنت، وصوتك لا يغادر الجهاز.'
-                        : 'نزّل نموذج التسميع مرة واحدة (نحو 57 ميجا) ثم يعمل التسميع دون إنترنت نهائيًا، وصوتك لا يغادر الجهاز أبدًا.',
+                        : 'نزّل نموذج التسميع مرة واحدة (نحو 153 ميجا) ثم يعمل التسميع دون إنترنت نهائيًا، وصوتك لا يغادر الجهاز أبدًا.',
                     style: TextStyle(fontFamily: 'Amiri', color: onSurface),
                   ),
                   const SizedBox(height: 8),
@@ -677,7 +670,6 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                   TextButton(
                     onPressed: () async {
                       await _asrModel.delete();
-                      await _whisper.releaseModel();
                       if (!mounted) return;
                       setState(() => _modelReady = false);
                       setDialogState(() {});

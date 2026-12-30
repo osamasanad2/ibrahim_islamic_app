@@ -68,7 +68,7 @@ dependencies:
   path_provider: ^2.1.5
   record: ^6.0.0
   # On-device offline ASR (whisper.cpp) for Tarteel-like recitation
-  whisper_ggml: ^2.14.1
+  sherpa_onnx: ^1.12.0
   crypto: ^3.0.6
   mushaf_text: ^1.4.1
   quran_mushaf: ^0.2.0
