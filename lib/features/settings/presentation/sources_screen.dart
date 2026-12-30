@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/utils/quran_audio.dart';
 
 /// شاشة «المصادر والحقوق»: نسب كل محتوى وخط وصورة مستخدمة في التطبيق.
 class SourcesScreen extends StatelessWidget {
@@ -52,9 +53,42 @@ class SourcesScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('المصادر والحقوق')),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: _entries.length,
+        itemCount: _entries.length + 1 + QuranAudio.reciterPhotoCredits.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, i) {
+          if (i == _entries.length) {
+            return Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 2),
+              child: Text(
+                'صور القرّاء — المصوّر والترخيص',
+                style: TextStyle(
+                  color: cs.primary,
+                  fontFamily: 'Amiri',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            );
+          }
+          if (i > _entries.length) {
+            final c =
+                QuranAudio.reciterPhotoCredits[i - _entries.length - 1];
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.photo_camera_rounded),
+              title: Text(c.name,
+                  style: const TextStyle(fontFamily: 'Amiri')),
+              subtitle: Text(
+                c.photographerLicense,
+                style: const TextStyle(fontFamily: 'Amiri', fontSize: 12),
+              ),
+              trailing: const Icon(Icons.open_in_new, size: 14),
+              onTap: () => launchUrl(
+                Uri.parse(c.url),
+                mode: LaunchMode.externalApplication,
+              ),
+            );
+          }
           final e = _entries[i];
           return Container(
             padding: const EdgeInsets.all(14),
