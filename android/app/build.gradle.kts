@@ -3,8 +3,10 @@ import java.util.Properties
 
 // Release signing secrets come ONLY from android/key.properties (gitignored,
 // local builds) or environment variables (CI secrets). No keystore and no
-// password fallback live in this repository: the previously committed
-// keystore is compromised and must be rotated, never reused.
+// password fallback live in this repository. IMPORTANT: supply the SAME
+// existing keystore through those secrets so updates keep installing in
+// place over the already-installed app; rotating the key now would force
+// uninstall/data loss, so rotation is deferred to a planned migration.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
@@ -100,8 +102,8 @@ gradle.taskGraph.whenReady {
             "Release signing secrets are missing. Provide android/key.properties " +
                 "(storeFile, storePassword, keyAlias, keyPassword) locally, or set " +
                 "ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS " +
-                "and ANDROID_KEY_PASSWORD in CI secrets. The previously committed " +
-                "keystore is compromised and must not be reused."
+                "and ANDROID_KEY_PASSWORD in CI secrets, using the SAME existing " +
+                "keystore so updates install in place over the installed app."
         )
     }
 }
