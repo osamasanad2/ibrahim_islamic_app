@@ -3,20 +3,21 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  firebase_core
   cloud_firestore
   firebase_auth
-  firebase_core
   flutter_tts
   geolocator_windows
   permission_handler_windows
   record_windows
-  share_plus
   url_launcher_windows
+  share_plus
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
   flutter_local_notifications_windows
   jni
+  sherpa_onnx_windows
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

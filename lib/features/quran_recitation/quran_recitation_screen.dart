@@ -1,14 +1,14 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mushaf_text/mushaf_text.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../../core/ai/ai_config_providers.dart';
+import '../../core/asr/offline_asr_model.dart';
+import '../../core/asr/offline_asr_session.dart';
 import '../../core/providers/mushaf_style_provider.dart';
 import '../../core/storage/local_storage.dart';
+import 'alignment/recitation_alignment_engine.dart';
 import 'recitation_ai_service.dart';
 import 'recitation_diff_service.dart';
 
@@ -79,9 +79,24 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
 
   bool _isRecording = false;
   bool _isAnalyzing = false;
+  bool _isPaused = false;
   Duration _recordingDuration = Duration.zero;
   Timer? _timer;
-  String? _activeRecordingPath;
+
+  // ── Offline Tarteel-like recitation (on-device ASR) ────────
+  final _asrModel = OfflineAsrModel();
+  OfflineAsrSession? _liveSession;
+  StreamSubscription<String>? _partialsSub;
+  RecitationAlignmentEngine? _engine;
+  int _enginePage = 0;
+  bool? _modelReady;
+  double? _downloadProgress;
+  bool _alertVibration = true;
+  bool _alertSound = false;
+  bool _strictMode = false;
+  DateTime? _lastPartialAt;
+  DateTime? _lastAlertAt;
+  int _longPauses = 0;
 
   String? _tajweedFeedback;
   String? _transcriptText;
@@ -100,12 +115,23 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
       _currentPage = savedPage.clamp(1, 604);
     }
     _pageController = PageController(initialPage: _currentPage - 1);
+    _alertVibration =
+        _storage.getString('tarteel_alert_vibration', defaultValue: '1') == '1';
+    _alertSound =
+        _storage.getString('tarteel_alert_sound', defaultValue: '0') == '1';
+    _strictMode =
+        _storage.getString('tarteel_strict', defaultValue: '0') == '1';
+    _asrModel.isDownloaded().then((ready) {
+      if (mounted) setState(() => _modelReady = ready);
+    });
     _loadPage(_currentPage);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _partialsSub?.cancel();
+    _liveSession?.stop();
     _recorder.dispose();
     _pageController.dispose();
     _textController.dispose();
@@ -330,13 +356,16 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
   Future<void> _toggleRecording() async {
     if (_isAnalyzing) return;
     if (_isRecording) {
-      await _stopAndEvaluateRecording();
+      await _stopOfflineRecitation();
     } else {
-      await _startRecording();
+      await _startOfflineRecitation();
     }
   }
 
-  Future<void> _startRecording() async {
+  /// بدء تسميع لحظي دون إنترنت: ميكروفون PCM ← نموذج ترتيل على
+  /// الجهاز ← محاذاة محلية. النص المتوقع لا يصل إلى النموذج أبدًا
+  /// (لا initialPrompt ولا سياق) حتى يكون القياس صادقًا.
+  Future<void> _startOfflineRecitation() async {
     try {
       final hasPermission = await _recorder.hasPermission();
       if (!hasPermission) {
@@ -345,31 +374,81 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
         });
         return;
       }
+      if (!await _asrModel.isDownloaded()) {
+        if (mounted) await _showModelDownloadDialog();
+        return;
+      }
 
-      final tempDir = await getTemporaryDirectory();
-      final path =
-          '${tempDir.path}/tarteel_p${_currentPage}_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final page = _currentPage;
+      final ayahs = await _loadPage(page);
+      final words = _buildPageWords(ayahs);
+      final engine = RecitationAlignmentEngine(
+        words.map((w) => w.text).toList(),
+        tolerant: !_strictMode,
+      );
+      // استئناف من حالات الصفحة الحالية إن وجدت.
+      final states = _wordStatesFor(page);
+      final wrongMap = _wrongRecitedFor(page);
+      var firstPending = words.length;
+      for (final w in words) {
+        final st = states[w.index];
+        if (st == _WordRevealState.correct) {
+          engine.states[w.index] = AlignmentWordState.correct;
+        } else if (st == _WordRevealState.wrong) {
+          engine.states[w.index] = AlignmentWordState.wrong;
+          engine.wrongRecited[w.index] = wrongMap[w.index] ?? '';
+        } else if (st == _WordRevealState.missing) {
+          engine.states[w.index] = AlignmentWordState.missing;
+        } else if (st == _WordRevealState.hint) {
+          engine.states[w.index] = AlignmentWordState.hint;
+        } else if (firstPending == words.length) {
+          firstPending = w.index;
+        }
+      }
+      engine.cursor = firstPending;
+      _engine = engine;
+      _enginePage = page;
 
-      await _recorder.start(
+      final pcmStream = await _recorder.startStream(
         const RecordConfig(
-          encoder: AudioEncoder.aacLc,
-          bitRate: 64000,
+          encoder: AudioEncoder.pcm16bits,
           sampleRate: 16000,
           numChannels: 1,
         ),
-        path: path,
       );
+      final session = OfflineAsrSession(_asrModel);
+      await session.start(pcmStream);
+      _liveSession = session;
+      _lastPartialAt = DateTime.now();
+      _longPauses = 0;
+      _partialsSub = session.partials.listen((text) {
+        if (!mounted || _engine == null) return;
+        final now = DateTime.now();
+        if (!_isPaused &&
+            _lastPartialAt != null &&
+            now.difference(_lastPartialAt!) > const Duration(seconds: 4)) {
+          _longPauses++;
+        }
+        _lastPartialAt = now;
+        final spoken = text
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((w) => w.isNotEmpty)
+            .toList();
+        final events = _engine!.feedPartialTranscript(spoken);
+        _applyAlignmentEvents(page, events);
+        setState(() => _transcriptText = text.trim());
+      });
 
       _timer?.cancel();
       setState(() {
         _isRecording = true;
-        _activeRecordingPath = path;
+        _isPaused = false;
         _recordingDuration = Duration.zero;
-        _statusMessage = null;
+        _statusMessage = 'سمّع الآن… المتابعة على جهازك دون إنترنت';
       });
-
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (!mounted) return;
+        if (!mounted || _isPaused) return;
         setState(() {
           _recordingDuration += const Duration(seconds: 1);
         });
@@ -377,85 +456,270 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     } catch (e) {
       setState(() {
         _isRecording = false;
-        _statusMessage = 'تعذر بدء التسجيل: $e';
+        _statusMessage = 'تعذر بدء التسميع دون إنترنت: $e';
       });
     }
   }
 
-  Future<void> _stopAndEvaluateRecording() async {
-    _timer?.cancel();
-    final page = _currentPage;
-
-    String? path;
-    try {
-      path = await _recorder.stop();
-    } catch (_) {
-      path = _activeRecordingPath;
+  void _applyAlignmentEvents(int page, List<AlignmentEvent> events) {
+    if (events.isEmpty) return;
+    final states = _wordStatesFor(page);
+    final wrongMap = _wrongRecitedFor(page);
+    var mistake = false;
+    for (final ev in events) {
+      switch (ev.type) {
+        case AlignmentEventType.correct:
+          states[ev.index!] = _WordRevealState.correct;
+          wrongMap.remove(ev.index);
+          _pageLastRevealed[page] = ev.index;
+          break;
+        case AlignmentEventType.wrong:
+          states[ev.index!] = _WordRevealState.wrong;
+          wrongMap[ev.index!] = ev.recited;
+          _pageLastRevealed[page] = ev.index;
+          mistake = true;
+          break;
+        case AlignmentEventType.missing:
+          states[ev.index!] = _WordRevealState.missing;
+          mistake = true;
+          break;
+        case AlignmentEventType.extra:
+          mistake = true;
+          break;
+        case AlignmentEventType.repeated:
+          break;
+      }
     }
+    if (mistake) _gentleMistakeAlert();
+  }
 
+  /// تنبيه لطيف مرة واحدة للخطأ، لا إزعاجًا متكررًا.
+  void _gentleMistakeAlert() {
+    final now = DateTime.now();
+    if (_lastAlertAt != null &&
+        now.difference(_lastAlertAt!) < const Duration(milliseconds: 900)) {
+      return;
+    }
+    _lastAlertAt = now;
+    if (_alertVibration) HapticFeedback.lightImpact();
+    if (_alertSound) SystemSound.play(SystemSoundType.click);
+  }
+
+  Future<void> _togglePause() async {
+    if (!_isRecording) return;
+    try {
+      if (_isPaused) {
+        await _recorder.resume();
+      } else {
+        await _recorder.pause();
+      }
+      setState(() => _isPaused = !_isPaused);
+    } catch (_) {}
+  }
+
+  /// إعادة الآية الحالية من أولها دون مسح ما قبلها.
+  Future<void> _restartCurrentAyah() async {
+    final engine = _engine;
+    if (engine == null) return;
+    final ayahs = await _loadPage(_enginePage);
+    final words = _buildPageWords(ayahs);
+    if (words.isEmpty) return;
+    final cursor = engine.cursor.clamp(0, words.length - 1);
+    final ayah = words[cursor];
+    var start = cursor;
+    while (start > 0 &&
+        words[start - 1].surahNumber == ayah.surahNumber &&
+        words[start - 1].ayahNumber == ayah.ayahNumber) {
+      start--;
+    }
+    engine.resetTo(start);
+    setState(() {
+      final states = _wordStatesFor(_enginePage);
+      final wrongMap = _wrongRecitedFor(_enginePage);
+      for (var i = start; i < words.length; i++) {
+        states.remove(i);
+        wrongMap.remove(i);
+      }
+      _pageLastRevealed[_enginePage] = start > 0 ? start - 1 : null;
+    });
+  }
+
+  Future<void> _stopOfflineRecitation() async {
+    _timer?.cancel();
+    final page = _enginePage == 0 ? _currentPage : _enginePage;
     setState(() {
       _isRecording = false;
+      _isPaused = false;
       _isAnalyzing = true;
-      _statusMessage = 'جاري تحليل التلاوة...';
+      _statusMessage = 'جاري إنهاء التسميع…';
     });
-
     try {
-      if (path == null || !File(path).existsSync()) {
-        throw Exception('لم يتم العثور على ملف التسجيل الصوتي.');
+      await _recorder.stop();
+      final session = _liveSession;
+      _liveSession = null;
+      String finalText = _transcriptText ?? '';
+      if (session != null) {
+        finalText = await session.stop().timeout(
+              const Duration(seconds: 20),
+              onTimeout: () => finalText,
+            );
       }
+      await _partialsSub?.cancel();
+      _partialsSub = null;
 
-      final audioBytes = await File(path).readAsBytes();
-      if (audioBytes.length < 256) {
-        throw Exception('التسجيل الصوتي قصير جداً.');
-      }
-
-      final geminiKey = RecitationAiService.resolveGeminiApiKey();
-      if (geminiKey.isEmpty) {
-        throw Exception(
-          'مفتاح Gemini غير مهيأ. يمكنك استخدام التسميع النصي من نافذة الأخطاء.',
+      final engine = _engine;
+      if (engine != null && finalText.trim().isNotEmpty) {
+        final spoken = finalText
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((w) => w.isNotEmpty)
+            .toList();
+        _applyAlignmentEvents(
+          page,
+          engine.feedPartialTranscript(spoken, isFinal: true),
         );
       }
 
-      final ayahs = await _loadPage(page);
-      final expectedText = ayahs.map((a) => a.text.trim()).join(' ');
-      final surahName = _surahNameForPage(page);
-
-      final aiService = ref.read(recitationAiServiceProvider);
-      final evaluation = await aiService.evaluateAudio(
-        audioBytes: audioBytes,
-        mimeType: 'audio/mp4',
-        expectedText: expectedText,
-        surahName: surahName,
-        geminiApiKey: geminiKey,
-      );
-
-      final diff = RecitationDiffService.compare(
-        expectedText,
-        evaluation.transcript,
-      );
-
+      if (!mounted) return;
+      final accuracy = engine?.accuracy ?? 0;
+      final feedback =
+          await ref.read(recitationAiServiceProvider).getTextTajweedFeedback(
+                providerId: 'local',
+                model: '',
+                apiKey: '',
+                expectedText: '',
+                recitedText: finalText,
+                surahName: _surahNameForPage(page),
+                accuracy: accuracy,
+              );
       if (!mounted) return;
       setState(() {
-        _applyDiffCumulatively(page, diff);
-        _transcriptText = evaluation.transcript;
-        _tajweedFeedback = evaluation.tajweedFeedback;
+        _transcriptText = finalText.trim();
+        _tajweedFeedback = feedback;
         _isAnalyzing = false;
-        _statusMessage = null;
+        _statusMessage = engine == null
+            ? null
+            : 'انتهى التسميع: دقة ${accuracy.toStringAsFixed(0)}% • '
+                'صحيح ${engine.correctCount} • خاطئ ${engine.wrongCount} • '
+                'ناقص ${engine.missingCount} • زائد ${engine.extraCount}';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isAnalyzing = false;
-        _statusMessage = e.toString().replaceFirst('Exception: ', '');
+        _statusMessage = 'تعذر إنهاء التسميع: $e';
       });
-    } finally {
-      if (path != null) {
-        try {
-          final f = File(path);
-          if (f.existsSync()) f.deleteSync();
-        } catch (_) {}
-      }
     }
+  }
+
+  /// تنزيل النموذج مرة واحدة (~153MB) ثم تسميع دون إنترنت نهائيًا.
+  Future<void> _showModelDownloadDialog() async {
+    final theme = Theme.of(context);
+    final onSurface = theme.colorScheme.onSurface;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final ready = _modelReady ?? false;
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: AlertDialog(
+              title: const Text(
+                'التسميع دون إنترنت',
+                style:
+                    TextStyle(fontFamily: 'Amiri', fontWeight: FontWeight.bold),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ready
+                        ? 'النموذج جاهز على جهازك. التسميع يعمل دون إنترنت، وصوتك لا يغادر الجهاز.'
+                        : 'نزّل نموذج التسميع مرة واحدة (نحو 153 ميجا) ثم يعمل التسميع دون إنترنت نهائيًا، وصوتك لا يغادر الجهاز أبدًا.',
+                    style: TextStyle(fontFamily: 'Amiri', color: onSurface),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    OfflineAsrModel.attribution,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: onSurface.withValues(alpha: 0.65),
+                    ),
+                  ),
+                  if (_downloadProgress != null) ...[
+                    const SizedBox(height: 14),
+                    LinearProgressIndicator(
+                      value: _downloadProgress,
+                      color: _tarteelGreen,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'جاري التنزيل ${((_downloadProgress ?? 0) * 100).toStringAsFixed(0)}%',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('لاحقًا'),
+                ),
+                if (ready)
+                  TextButton(
+                    onPressed: () async {
+                      await _asrModel.delete();
+                      if (!mounted) return;
+                      setState(() => _modelReady = false);
+                      setDialogState(() {});
+                    },
+                    child: const Text('حذف النموذج'),
+                  )
+                else
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _tarteelGreen,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: _downloadProgress != null
+                        ? null
+                        : () async {
+                            setDialogState(() => _downloadProgress = 0);
+                            try {
+                              await _asrModel.download(
+                                onProgress: (p) {
+                                  if (mounted) {
+                                    setState(() => _downloadProgress = p);
+                                    setDialogState(() {});
+                                  }
+                                },
+                              );
+                              if (!mounted) return;
+                              setState(() {
+                                _modelReady = true;
+                                _downloadProgress = null;
+                                _statusMessage =
+                                    'النموذج جاهز، اضغط الميكروفون وسمّع دون إنترنت';
+                              });
+                              if (ctx.mounted) Navigator.pop(ctx);
+                            } catch (e) {
+                              if (!mounted) return;
+                              setState(() => _downloadProgress = null);
+                              setDialogState(() {});
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('تعذر التنزيل: $e')),
+                              );
+                            }
+                          },
+                    child: const Text('تنزيل مرة واحدة'),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _evaluateTextRecitation(String recitedText) async {
@@ -473,15 +737,12 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
       final expectedText = ayahs.map((a) => a.text.trim()).join(' ');
       final diff = RecitationDiffService.compare(expectedText, trimmed);
 
-      final providerId = ref.read(selectedAiProviderId);
-      final model = ref.read(selectedAiModel);
-      final apiKey = ref.read(effectiveApiKeyProvider);
-
+      // ملاحظات محلية دون إنترنت؛ القياس نفسه محلي دائمًا.
       final feedback =
           await ref.read(recitationAiServiceProvider).getTextTajweedFeedback(
-                providerId: providerId,
-                model: model,
-                apiKey: apiKey,
+                providerId: 'local',
+                model: '',
+                apiKey: '',
                 expectedText: expectedText,
                 recitedText: trimmed,
                 surahName: _surahNameForPage(page),
@@ -844,6 +1105,85 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                         );
                       }).toList(),
                     ),
+                  if (_engine != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'نتيجة التسميع دون إنترنت',
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'الدقة ${_engine!.accuracy.toStringAsFixed(0)}% • '
+                      'صحيح ${_engine!.correctCount} • '
+                      'خاطئ ${_engine!.wrongCount} • '
+                      'ناقص ${_engine!.missingCount} • '
+                      'زائد ${_engine!.extraCount} • '
+                      'مكرر ${_engine!.repeatedCount} • '
+                      'تلميحات ${_engine!.hintsUsed}',
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 15,
+                        height: 1.7,
+                        color: onSurface.withValues(alpha: 0.85),
+                      ),
+                    ),
+                    Text(
+                      'الطلاقة: ${_recordingDuration.inSeconds > 0 ? (_engine!.correctCount * 60 / _recordingDuration.inSeconds).toStringAsFixed(0) : '—'} كلمة صحيحة/دقيقة • '
+                      'توقفات طويلة $_longPauses • '
+                      'الزمن ${_formatDuration(_recordingDuration)}',
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 15,
+                        height: 1.7,
+                        color: onSurface.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilterChip(
+                        label: const Text('اهتزاز عند الخطأ'),
+                        selected: _alertVibration,
+                        onSelected: (v) {
+                          setState(() => _alertVibration = v);
+                          _storage.saveString(
+                            'tarteel_alert_vibration',
+                            v ? '1' : '0',
+                          );
+                          Navigator.pop(ctx);
+                        },
+                      ),
+                      FilterChip(
+                        label: const Text('صوت عند الخطأ'),
+                        selected: _alertSound,
+                        onSelected: (v) {
+                          setState(() => _alertSound = v);
+                          _storage.saveString(
+                            'tarteel_alert_sound',
+                            v ? '1' : '0',
+                          );
+                          Navigator.pop(ctx);
+                        },
+                      ),
+                      FilterChip(
+                        label: const Text('وضع صارم'),
+                        selected: _strictMode,
+                        onSelected: (v) {
+                          setState(() => _strictMode = v);
+                          _storage.saveString('tarteel_strict', v ? '1' : '0');
+                          Navigator.pop(ctx);
+                        },
+                      ),
+                    ],
+                  ),
                   if (_tajweedFeedback != null &&
                       _tajweedFeedback!.isNotEmpty) ...[
                     const SizedBox(height: 16),
@@ -981,9 +1321,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
-                    onTap: _statusMessage!.contains('Gemini')
-                        ? _showFreeGeminiKeyDialog
-                        : null,
+                    onTap: null,
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
@@ -993,11 +1331,9 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                       decoration: BoxDecoration(
                         color: onSurface.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(12),
-                        border: _statusMessage!.contains('Gemini')
-                            ? Border.all(
-                                color: _tarteelGreen.withValues(alpha: 0.45),
-                              )
-                            : null,
+                        border: Border.all(
+                          color: _tarteelGreen.withValues(alpha: 0.45),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -1013,28 +1349,6 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                               ),
                             ),
                           ),
-                          if (_statusMessage!.contains('Gemini')) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _tarteelGreen,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text(
-                                'تفعيل مجاني',
-                                style: TextStyle(
-                                  fontFamily: 'Amiri',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ),
@@ -1060,111 +1374,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     );
   }
 
-  Future<void> _showFreeGeminiKeyDialog() async {
-    final ctrl = TextEditingController(
-      text: RecitationAiService.resolveGeminiApiKey(),
-    );
-    final theme = Theme.of(context);
-    final onSurface = theme.colorScheme.onSurface;
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          backgroundColor: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Text(
-            'تفعيل Gemini المجاني للتسميع الصوتي',
-            style: TextStyle(
-              fontFamily: 'Amiri',
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: onSurface,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'يمكنك استخدام Gemini مجاناً 100% بدون بطاقة بنكية:\n'
-                '1. افتح Google AI Studio وسجل بحسابك.\n'
-                '2. اضغط "Create API key" وانسخ المفتاح.\n'
-                '3. الصقه هنا لتفعيل التسميع الصوتي فوراً.',
-                style: TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 15,
-                  height: 1.5,
-                  color: onSurface.withValues(alpha: 0.85),
-                ),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final uri = Uri.parse('https://aistudio.google.com/apikey');
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                },
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                label: const Text(
-                  'الحصول على مفتاح مجاني من Google AI Studio',
-                  style: TextStyle(fontFamily: 'Amiri', fontSize: 14),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: ctrl,
-                obscureText: true,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  hintText: 'AIzaSy...',
-                  labelText: 'مفتاح Gemini API',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: _tarteelGreen,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () async {
-                final key = ctrl.text.trim();
-                if (key.isEmpty) return;
-                await _storage.saveString('ai_key_gemini', key);
-                if (!ctx.mounted) return;
-                Navigator.pop(ctx);
-                setState(() {
-                  _statusMessage = 'تم حفظ مفتاح Gemini بنجاح! اضغط الميكروفون للبدء.';
-                });
-              },
-              child: const Text('حفظ وتفعيل'),
-            ),
-          ],
-        ),
-      ),
-    );
-    ctrl.dispose();
-  }
-
-  String _toArabicIndic(int number) {
-    const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return number
-        .toString()
-        .split('')
-        .map((c) => digits[int.tryParse(c) ?? 0])
-        .join();
-  }
+  String _toArabicIndic(int number) => _toArabicDigits(number);
 
   Widget _buildTopHeader(Color onSurface) {
     final surahName = _surahNameForPage(_currentPage);
@@ -1268,7 +1478,8 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     final frameColor = cs.primary.withValues(alpha: 0.42);
 
     // Group consecutive ayahs into sections split whenever ayah.number == 1.
-    final sections = <({int surahNumber, bool startsSurah, List<Ayah> ayahs})>[];
+    final sections =
+        <({int surahNumber, bool startsSurah, List<Ayah> ayahs})>[];
     for (final ayah in ayahs) {
       if (sections.isEmpty || ayah.number == 1) {
         sections.add((
@@ -1335,6 +1546,9 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                               text: word,
                               state: st,
                               isLastRevealed: lastRevealedIdx == idx,
+                              isCurrent: _isRecording &&
+                                  _enginePage == pageNumber &&
+                                  _engine?.cursor == idx,
                               onSurface: onSurface,
                             ),
                           );
@@ -1463,6 +1677,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     required String text,
     required _WordRevealState state,
     required bool isLastRevealed,
+    bool isCurrent = false,
     required Color onSurface,
   }) {
     final mushafEdition = ref.watch(mushafStyleProvider);
@@ -1476,10 +1691,12 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     if (isHidden) {
       textColor = Colors.transparent;
       decoration = BoxDecoration(
+        color: isCurrent ? _tarteelCyan.withValues(alpha: 0.16) : null,
+        borderRadius: isCurrent ? BorderRadius.circular(6) : null,
         border: Border(
           bottom: BorderSide(
-            color: onSurface.withValues(alpha: 0.14),
-            width: 1,
+            color: isCurrent ? _tarteelCyan : onSurface.withValues(alpha: 0.14),
+            width: isCurrent ? 2.4 : 1,
           ),
         ),
       );
@@ -1582,8 +1799,10 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                   const SizedBox(width: 6),
                   Text(
                     _isRecording
-                        ? _formatDuration(_recordingDuration)
-                        : 'جاري التحليل...',
+                        ? (_isPaused
+                            ? 'متوقف مؤقتًا ${_formatDuration(_recordingDuration)}'
+                            : _formatDuration(_recordingDuration))
+                        : 'جاري الإنهاء...',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -1596,9 +1815,42 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
             const SizedBox(height: 10),
           ],
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildDockPill(
+                onSurface: onSurface,
+                label: (_modelReady ?? false)
+                    ? 'دون إنترنت: جاهز'
+                    : 'نزّل نموذج التسميع',
+                icon: Icons.offline_bolt_rounded,
+                accent: (_modelReady ?? false) ? _tarteelGreen : _tarteelCyan,
+                onTap: _showModelDownloadDialog,
+              ),
+              if (_isRecording) ...[
+                const SizedBox(width: 8),
+                _buildDockPill(
+                  onSurface: onSurface,
+                  label: _isPaused ? 'استئناف' : 'إيقاف مؤقت',
+                  icon: _isPaused
+                      ? Icons.play_arrow_rounded
+                      : Icons.pause_rounded,
+                  onTap: _togglePause,
+                ),
+                const SizedBox(width: 8),
+                _buildDockPill(
+                  onSurface: onSurface,
+                  label: 'إعادة الآية',
+                  icon: Icons.replay_rounded,
+                  onTap: _restartCurrentAyah,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Mistakes & AI feedback pill
+              // Mistakes & feedback pill
               _buildDockPill(
                 onSurface: onSurface,
                 label: 'الأخطاء ($mistakes)',

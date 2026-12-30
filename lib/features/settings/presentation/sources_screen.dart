@@ -38,6 +38,12 @@ class SourcesScreen extends StatelessWidget {
       url: 'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg',
     ),
     (
+      title: 'نموذج التسميع دون إنترنت',
+      detail:
+          'tarteel-ai/whisper-base-ar-quran من Tarteel AI بترخيص Apache-2.0 (ضبط دقيق على تلاوة قرآنية)، مُصدَّر إلى sherpa-onnx int8 (Apache-2.0). يُنزَّل مرة واحدة (~153MB) بتحقق بصمة SHA-256 ثم يعمل دون إنترنت، وصوت المستخدم لا يغادر الجهاز.',
+      url: 'https://huggingface.co/tarteel-ai/whisper-base-ar-quran',
+    ),
+    (
       title: 'حساب مواقيت الصلاة',
       detail: 'حزمة adhan لحساب المواقيت فلكيًا على الجهاز دون خادم.',
       url: 'https://pub.dev/packages/adhan',
@@ -77,13 +83,11 @@ class SourcesScreen extends StatelessWidget {
             );
           }
           if (i > _entries.length) {
-            final c =
-                QuranAudio.reciterPhotoCredits[i - _entries.length - 1];
+            final c = QuranAudio.reciterPhotoCredits[i - _entries.length - 1];
             return ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.photo_camera_rounded),
-              title: Text(c.name,
-                  style: const TextStyle(fontFamily: 'Amiri')),
+              title: Text(c.name, style: const TextStyle(fontFamily: 'Amiri')),
               subtitle: Text(
                 c.photographerLicense,
                 style: const TextStyle(fontFamily: 'Amiri', fontSize: 12),
