@@ -10,6 +10,7 @@ import '../../../core/theme/font_size_provider.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/services/locale_provider.dart';
 import '../../../core/providers/mushaf_style_provider.dart';
+import '../../../core/widgets/printed_mushaf_page.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -112,7 +113,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppDimensions.md),
           SizedBox(
-            height: 175,
+            height: 235,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: MushafScriptEdition.values.length,
@@ -172,10 +173,10 @@ class ProfileScreen extends ConsumerWidget {
                               ),
                             ),
                             if (isSelected)
-                              Icon(
+                              const Icon(
                                 Icons.check_circle_rounded,
-                                color: cs.primary,
-                                size: 18,
+                                color: Color(0xFF2E9E5B),
+                                size: 20,
                               ),
                           ],
                         ),
@@ -193,18 +194,27 @@ class ProfileScreen extends ConsumerWidget {
                                 color: cs.primary.withValues(alpha: 0.25),
                               ),
                             ),
-                            child: Center(
-                              child: Text(
-                                'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿١﴾\nٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿٢﴾',
+                            child: edition.isPrinted
+                                ? Center(
+                                    child: PrintedMushafPage(
+                                      pageNumber: 312,
+                                      fixedWidth: 104,
+                                      tajweedColors: ref.watch(
+                                          mushafTajweedColorsProvider),
+                                    ),
+                                  )
+                                : Center(
+                                    child: Text(
+                                      'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿١﴾\nٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿٢﴾',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: edition.fontFamily,
-                                  fontSize: 15,
-                                  height: 1.65,
-                                  color: onSurface,
-                                ),
-                              ),
-                            ),
+                                      style: TextStyle(
+                                        fontFamily: edition.fontFamily,
+                                        fontSize: 15,
+                                        height: 1.65,
+                                        color: onSurface,
+                                      ),
+                                    ),
+                                  ),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -223,6 +233,39 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 );
               },
+            ),
+          ),
+          const SizedBox(height: AppDimensions.sm),
+          Row(
+            children: [
+              Icon(Icons.colorize_rounded, color: cs.primary, size: 20),
+              const SizedBox(width: AppDimensions.sm),
+              Expanded(
+                child: Text(
+                  'إظهار ألوان التجويد',
+                  style: TextStyle(
+                    color: onSurface,
+                    fontFamily: 'Amiri',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Switch(
+                value: ref.watch(mushafTajweedColorsProvider),
+                activeThumbColor: const Color(0xFF2E9E5B),
+                onChanged: (v) => ref
+                    .read(mushafTajweedColorsProvider.notifier)
+                    .setEnabled(v),
+              ),
+            ],
+          ),
+          Text(
+            'ألوان تعليمية لأحكام التجويد تظهر فورًا في الطبعة المطبوعة ومصحف التجويد',
+            style: TextStyle(
+              color: onSurface.withValues(alpha: 0.65),
+              fontFamily: 'Amiri',
+              fontSize: 12,
             ),
           ),
         ],

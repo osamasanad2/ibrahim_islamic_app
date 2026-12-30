@@ -7,6 +7,7 @@ import 'package:mushaf_text/mushaf_text.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/providers/mushaf_style_provider.dart';
+import '../../../core/widgets/printed_mushaf_page.dart';
 import '../../../core/services/recent_activity_service.dart';
 import '../../../data/quran/quran_providers.dart';
 import '../../../core/storage/local_storage.dart';
@@ -130,6 +131,7 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
     final fgColor = _isNightMode ? const Color(0xFFE8DFCE) : const Color(0xFF2C2218);
     final isBookmarked = _bookmarkedPage == _currentPage;
     final surahName = _getSurahName(_getSurahForPage(_currentPage));
+    final juzHizb = juzHizbForPage(_currentPage);
 
     return Scaffold(
       backgroundColor: mushafColors.paper,
@@ -148,7 +150,7 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
                     child: Text(
                       _currentPage == 605
                           ? 'دعاء ختم القرآن'
-                          : 'سورة $surahName • صفحة $_currentPage / 604',
+                          : 'سورة $surahName • صفحة $_currentPage • جزء ${juzHizb.juz} • حزب ${juzHizb.hizb}',
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -272,16 +274,29 @@ class _MushafPage extends ConsumerWidget {
               border: Border.all(color: innerBorderColor, width: 1.2),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: (!tajweedMode &&
-                    mushafEdition != MushafScriptEdition.madani1405)
-                ? _CustomScriptMushafPage(
+            child: mushafEdition.isPrinted
+                ? PrintedMushafPage(
                     pageNumber: pageNumber.clamp(1, 604),
-                    edition: mushafEdition,
                     isNightMode: isNightMode,
+                    tajweedColors:
+                        tajweedMode || ref.watch(mushafTajweedColorsProvider),
+                    onAyahLongPress: (surah, ayah) => AyahTafsirSheet.show(
+                      context,
+                      ayahId: globalAyahId(surah, ayah),
+                      isNightMode: isNightMode,
+                    ),
                   )
-                : MushafPage(
-                    page: pageNumber.clamp(1, 604),
-                    tajweed: tajweedMode,
+                : (!tajweedMode &&
+                        mushafEdition != MushafScriptEdition.madani1405)
+                    ? _CustomScriptMushafPage(
+                        pageNumber: pageNumber.clamp(1, 604),
+                        edition: mushafEdition,
+                        isNightMode: isNightMode,
+                      )
+                    : MushafPage(
+                        page: pageNumber.clamp(1, 604),
+                        tajweed: tajweedMode ||
+                            ref.watch(mushafTajweedColorsProvider),
                     colors: mushafColors,
                     maxFontSize: 34 + mushafEdition.fontSizeDelta,
                     onAyahTap: (ayahId) => AyahTafsirSheet.show(
@@ -289,11 +304,11 @@ class _MushafPage extends ConsumerWidget {
                       ayahId: ayahId,
                       isNightMode: isNightMode,
                     ),
-                    onTajweedTap: tajweedMode
-                        ? (hit) =>
-                            _showTajweedRuleSheet(context, hit, isNightMode)
-                        : null,
-                  ),
+                        onTajweedTap: tajweedMode
+                            ? (hit) => _showTajweedRuleSheet(
+                                context, hit, isNightMode)
+                            : null,
+                      ),
           ),
         ),
       ),
