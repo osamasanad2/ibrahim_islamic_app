@@ -89,7 +89,6 @@ class PrayerTimesScreen extends ConsumerWidget {
   }
 
   void _showCityPicker(BuildContext context, WidgetRef ref) {
-    final countries = citiesByCountry.keys.toList()..sort();
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.navyLight,
@@ -110,7 +109,7 @@ class PrayerTimesScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Row(
                     children: [
-                      const Text('اختر المدينة',
+                      Text('اختر المدينة',
                         style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700)),
                       const Spacer(),
                       IconButton(
@@ -126,7 +125,7 @@ class PrayerTimesScreen extends ConsumerWidget {
                     textDirection: TextDirection.rtl,
                     style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16),
                     decoration: InputDecoration(
-                      hintText: 'ابحث عن مدينة...',
+                      hintText: 'ابحث بالعربية أو الإنجليزية في آلاف المدن...',
                       hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 14),
                       prefixIcon: Icon(Icons.search, color: AppColors.gold, size: 20),
                       filled: true,
@@ -139,47 +138,84 @@ class PrayerTimesScreen extends ConsumerWidget {
                     onChanged: (v) => setState(() => search = v),
                   ),
                 ),
+                ListTile(
+                  leading: Icon(Icons.my_location_rounded, color: AppColors.gold),
+                  title: const Text('استخدام موقعي الدقيق (GPS)',
+                      style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16)),
+                  subtitle: const Text('يبقى على جهازك ولا يُرسل لخادم',
+                      style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 12)),
+                  onTap: () async {
+                    final service = ref.read(locationServiceProvider);
+                    final result =
+                        await service.requestLocationPermission(ctx);
+                    if (result == 'granted') {
+                      await service.setAutoGpsEnabled(true);
+                      await service.clearSelectedCity();
+                      ref.invalidate(prayerScheduleProvider);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    }
+                  },
+                ),
                 const SizedBox(height: 8),
                 Expanded(
-                  child: ListView(
-                    controller: scrollCtrl,
-                    padding: const EdgeInsets.all(8),
-                    children: countries.where((c) =>
-                      search.isEmpty || c.contains(search)
-                    ).map((country) {
-                      final cityList = citiesByCountry[country]!;
-                      final filtered = search.isEmpty
-                          ? cityList
-                          : cityList.where((c) =>
-                              c.name.contains(search)
-                          ).toList();
-                      if (filtered.isEmpty) return const SizedBox.shrink();
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                            child: Text(country,
-                              style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600)),
-                          ),
-                          ...filtered.map((city) => ListTile(
+                  child: FutureBuilder<List<CityInfo>>(
+                    future: searchCities(search),
+                    builder: (ctx, snap) {
+                      if (!snap.hasData) {
+                        return Center(
+                            child: CircularProgressIndicator(
+                                color: AppColors.gold));
+                      }
+                      final results = snap.data!;
+                      if (results.isEmpty) {
+                        return const Center(
+                          child: Text('لا مدينة بهذا الاسم',
+                              style: TextStyle(
+                                  color: AppColors.textOnDarkMuted,
+                                  fontFamily: 'Amiri')),
+                        );
+                      }
+                      return ListView.builder(
+                        controller: scrollCtrl,
+                        padding: const EdgeInsets.all(8),
+                        itemCount: results.length,
+                        itemBuilder: (ctx, i) {
+                          final city = results[i];
+                          return ListTile(
                             dense: true,
-                            title: Text(city.name,
+                            title: Text(
+                              city.displayName,
                               textDirection: TextDirection.rtl,
-                              style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 18)),
-                            subtitle: Text(city.country,
+                              style: const TextStyle(
+                                  color: AppColors.textOnDark,
+                                  fontFamily: 'Amiri',
+                                  fontSize: 18),
+                            ),
+                            subtitle: Text(
+                              '${city.nameEn} • ${city.countryCode}${city.timezone.isNotEmpty ? ' • ${city.timezone}' : ''}',
                               textDirection: TextDirection.rtl,
-                              style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)),
-                            trailing: Icon(Icons.chevron_left, color: AppColors.goldMuted),
+                              style: const TextStyle(
+                                  color: AppColors.textOnDarkMuted,
+                                  fontSize: 12),
+                            ),
+                            trailing: Icon(Icons.chevron_left,
+                                color: AppColors.goldMuted),
                             onTap: () async {
-                              await ref.read(locationServiceProvider).setSelectedCity(city);
+                              final service =
+                                  ref.read(locationServiceProvider);
+                              await service.setSelectedCity(city);
+                              await service.setAutoGpsEnabled(false);
+                              await LocalStorage().saveString(
+                                'prayer_calc_method',
+                                defaultCalcMethodForCountry(city.countryCode),
+                              );
                               ref.invalidate(prayerScheduleProvider);
-                              if (context.mounted) Navigator.pop(ctx);
+                              if (ctx.mounted) Navigator.pop(ctx);
                             },
-                          )),
-                        ],
+                          );
+                        },
                       );
-                    }).toList(),
+                    },
                   ),
                 ),
               ],

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
+
 class CityInfo {
   final String name;
   final String country;
@@ -6,6 +9,12 @@ class CityInfo {
   final double fajrAngle;
   final double ishaAngle;
 
+  /// الاسم الإنجليزي والمحافظة/الولاية والمنطقة الزمنية IANA ورمز الدولة.
+  final String nameEn;
+  final String admin;
+  final String timezone;
+  final String countryCode;
+
   const CityInfo({
     required this.name,
     required this.country,
@@ -13,7 +22,113 @@ class CityInfo {
     required this.longitude,
     this.fajrAngle = 18.0,
     this.ishaAngle = 17.0,
+    this.nameEn = '',
+    this.admin = '',
+    this.timezone = '',
+    this.countryCode = '',
   });
+
+  String get displayName => name.isNotEmpty ? name : nameEn;
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'country': country,
+        'lat': latitude,
+        'lng': longitude,
+        'fajr': fajrAngle,
+        'isha': ishaAngle,
+        'nameEn': nameEn,
+        'admin': admin,
+        'tz': timezone,
+        'cc': countryCode,
+      };
+
+  factory CityInfo.fromJson(Map<String, dynamic> j) => CityInfo(
+        name: j['name'] as String? ?? '',
+        country: j['country'] as String? ?? '',
+        latitude: (j['lat'] as num).toDouble(),
+        longitude: (j['lng'] as num).toDouble(),
+        fajrAngle: (j['fajr'] as num?)?.toDouble() ?? 18.0,
+        ishaAngle: (j['isha'] as num?)?.toDouble() ?? 17.0,
+        nameEn: j['nameEn'] as String? ?? '',
+        admin: j['admin'] as String? ?? '',
+        timezone: j['tz'] as String? ?? '',
+        countryCode: j['cc'] as String? ?? '',
+      );
+}
+
+/// طريقة الحساب المناسبة افتراضيًا لبلد المدينة (قابلة للتغيير من الإعدادات).
+String defaultCalcMethodForCountry(String countryCode) {
+  switch (countryCode.toUpperCase()) {
+    case 'EG':
+      return 'egyptian';
+    case 'SA':
+      return 'ummAlQura';
+    case 'KW':
+      return 'kuwait';
+    case 'QA':
+      return 'qatar';
+    case 'AE':
+      return 'dubai';
+    case 'TR':
+      return 'turkey';
+    case 'US':
+    case 'CA':
+      return 'northAmerica';
+    case 'SG':
+      return 'singapore';
+    case 'PK':
+    case 'IN':
+    case 'BD':
+      return 'karachi';
+    default:
+      return 'muslimWorldLeague';
+  }
+}
+
+List<CityInfo>? _allCitiesCache;
+
+/// قاعدة مدن واسعة دون اتصال: 28,513 مدينة من GeoNames (CC BY 4.0)
+/// في assets/cities/cities.json، بأسماء عربية/إنجليزية ومنطقة زمنية لكل مدينة.
+Future<List<CityInfo>> loadAllCities() async {
+  if (_allCitiesCache != null) return _allCitiesCache!;
+  try {
+    final raw = await rootBundle.loadString('assets/cities/cities.json');
+    final data = json.decode(raw) as List;
+    _allCitiesCache = data.map((row) {
+      final r = row as List;
+      return CityInfo(
+        name: r[1] as String,
+        nameEn: r[0] as String,
+        country: r[2] as String,
+        countryCode: r[2] as String,
+        admin: r[3] as String,
+        latitude: (r[4] as num).toDouble(),
+        longitude: (r[5] as num).toDouble(),
+        timezone: r[6] as String,
+      );
+    }).toList();
+  } catch (_) {
+    _allCitiesCache = cities;
+  }
+  return _allCitiesCache!;
+}
+
+/// بحث عربي/إنجليزي في قاعدة المدن، مرتبة بالسكان.
+Future<List<CityInfo>> searchCities(String query, {int limit = 60}) async {
+  final all = await loadAllCities();
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return all.take(limit).toList();
+  final results = <CityInfo>[];
+  for (final c in all) {
+    if (c.name.contains(query.trim()) ||
+        c.nameEn.toLowerCase().contains(q) ||
+        c.countryCode.toLowerCase() == q) {
+      results.add(c);
+      if (results.length >= limit) break;
+    }
+  }
+  return results;
 }
 
 final List<CityInfo> cities = [

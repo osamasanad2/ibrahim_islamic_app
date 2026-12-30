@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import '../storage/local_storage.dart';
 import 'prayer_calculator.dart';
+import 'cities_data.dart';
 import 'location_service.dart';
 
 class NotificationService {
@@ -38,6 +39,54 @@ class NotificationService {
     );
   }
 
+  /// طلب إذن الإشعارات (أندرويد 13+) وإذن المنبه الدقيق،
+  /// ويعيد هل المنبه الدقيق متاح؛ بدونه تُجدول الإشعارات تقريبيًا.
+  Future<bool> requestPermissions() async {
+    final android = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    await android?.requestNotificationsPermission();
+    final exact = await android?.requestExactAlarmsPermission();
+    return exact ?? false;
+  }
+
+  Future<bool> canScheduleExact() async {
+    final android = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    return await android?.canScheduleExactNotifications() ?? false;
+  }
+
+  /// إشعار تجريبي بصوت الأذان ليتأكد المستخدم أن الصوت يعمل.
+  Future<void> showTestAdhanNotification() async {
+    final storage = LocalStorage();
+    final adhan = storage.getBool('notif_adhan_sound', defaultValue: true);
+    await _notificationsPlugin.show(
+      id: 999,
+      title: 'الله أكبر، الله أكبر',
+      body: 'إشعار تجريبي — هكذا سيصلك تنبيه وقت الصلاة',
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          adhan ? 'prayer_adhan' : 'prayer_times',
+          adhan ? 'أذان الصلاة' : 'أوقات الصلاة',
+          channelDescription: 'تنبيه دخول وقت الصلاة بصوت التكبير',
+          importance: Importance.max,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.alarm,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          sound: adhan
+              ? const RawResourceAndroidNotificationSound('adhan_takbir')
+              : null,
+          playSound: true,
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentSound: true,
+          interruptionLevel: InterruptionLevel.timeSensitive,
+        ),
+      ),
+    );
+  }
+
   Future<void> showNotification({
     required int id,
     required String title,
@@ -63,65 +112,123 @@ class NotificationService {
     );
   }
 
-  Future<void> schedulePrayerNotification({
-    required int id,
-    required String title,
-    required String body,
-    required DateTime scheduledTime,
-  }) async {
-    if (scheduledTime.isBefore(DateTime.now())) return;
+  static const List<String> prayerKeys = [
+    'fajr',
+    'dhuhr',
+    'asr',
+    'maghrib',
+    'isha',
+  ];
+  static const List<String> prayerNamesAr = [
+    'الفجر',
+    'الظهر',
+    'العصر',
+    'المغرب',
+    'العشاء',
+  ];
 
-    await _notificationsPlugin.zonedSchedule(
-      id: id,
-      title: title,
-      body: body,
-      scheduledDate: tz.TZDateTime.from(scheduledTime, tz.local),
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'prayer_times',
-          'أوقات الصلاة',
-          importance: Importance.max,
-          priority: Priority.high,
-        ),
-        iOS: DarwinNotificationDetails(),
-      ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
-  }
-
+  /// جدولة كل صلاة على حدة لسبعة أيام قادمة بمواقيتها الفعلية المتغيرة،
+  /// دون تكرار ثابت. تُعاد الجدولة عند فتح التطبيق وتغير المدينة/الموقع/
+  /// الإعدادات، فتُحترم تغيرات التوقيت الصيفي والسفر.
   Future<void> scheduleAllPrayerNotifications() async {
     try {
-      final location = await LocationService().getCurrentLocation();
-      final date = DateTime.now();
-      final schedule = PrayerCalculator.calculate(
-        latitude: location.latitude,
-        longitude: location.longitude,
-        date: date,
-      );
+      final storage = LocalStorage();
+      if (!storage.isPrayerNotificationEnabled()) {
+        await cancelPrayerNotifications();
+        return;
+      }
+      final adhan = storage.getBool('notif_adhan_sound', defaultValue: true);
+      final exact = await canScheduleExact();
+      final locationService = LocationService();
+      final location = await locationService.getCurrentLocation();
+      final selected = await locationService.getSelectedCity();
+      final methodId = storage.getString('prayer_calc_method',
+          defaultValue: selected != null
+              ? defaultCalcMethodForCountry(selected.countryCode)
+              : 'egyptian');
+      final hanafi = storage.getBool('prayer_asr_hanafi');
 
-      final prayers = [
-        (name: 'الفجر', time: schedule.fajr),
-        (name: 'الظهر', time: schedule.dhuhr),
-        (name: 'العصر', time: schedule.asr),
-        (name: 'المغرب', time: schedule.maghrib),
-        (name: 'العشاء', time: schedule.isha),
-      ];
-
-      for (var i = 0; i < prayers.length; i++) {
-        await schedulePrayerNotification(
-          id: 10 + i,
-          title: 'حان وقت الصلاة',
-          body: 'حان وقت صلاة ${prayers[i].name}',
-          scheduledTime: prayers[i].time,
+      await cancelPrayerNotifications();
+      final now = DateTime.now();
+      for (var day = 0; day < 7; day++) {
+        final date = DateTime(now.year, now.month, now.day + day);
+        final schedule = PrayerCalculator.calculate(
+          latitude: location.latitude,
+          longitude: location.longitude,
+          date: date,
+          fajrAngle: selected?.fajrAngle ?? 18.0,
+          ishaAngle: selected?.ishaAngle ?? 17.0,
+          methodId: methodId,
+          hanafiAsr: hanafi,
         );
+        final times = [
+          schedule.fajr,
+          schedule.dhuhr,
+          schedule.asr,
+          schedule.maghrib,
+          schedule.isha,
+        ];
+        for (var i = 0; i < 5; i++) {
+          if (!storage.getBool('notif_prayer_${prayerKeys[i]}',
+              defaultValue: true)) {
+            continue;
+          }
+          final wall = times[i];
+          // إن اختار المستخدم مدينة بمنطقة زمنية مختلفة عن جهازه،
+          // تُفسَّر ساعة الصلاة بتوقيت تلك المدينة لا بتوقيت الجهاز.
+          tz.TZDateTime when;
+          if (selected != null && selected.timezone.isNotEmpty) {
+            try {
+              final loc = tz.getLocation(selected.timezone);
+              when = tz.TZDateTime(
+                  loc, wall.year, wall.month, wall.day, wall.hour, wall.minute);
+            } catch (_) {
+              when = tz.TZDateTime.from(wall, tz.UTC);
+            }
+          } else {
+            when = tz.TZDateTime.from(wall, tz.UTC);
+          }
+          if (when.isBefore(tz.TZDateTime.now(tz.UTC))) continue;
+          await _notificationsPlugin.zonedSchedule(
+            id: 100 + day * 5 + i,
+            title: 'الله أكبر، الله أكبر',
+            body: 'حان وقت صلاة ${prayerNamesAr[i]}',
+            scheduledDate: when,
+            notificationDetails: NotificationDetails(
+              android: AndroidNotificationDetails(
+                adhan ? 'prayer_adhan' : 'prayer_times',
+                adhan ? 'أذان الصلاة' : 'أوقات الصلاة',
+                channelDescription: 'تنبيه دخول وقت الصلاة بصوت التكبير',
+                importance: Importance.max,
+                priority: Priority.high,
+                category: AndroidNotificationCategory.alarm,
+                audioAttributesUsage: AudioAttributesUsage.alarm,
+                sound: adhan
+                    ? const RawResourceAndroidNotificationSound(
+                        'adhan_takbir')
+                    : null,
+                playSound: true,
+              ),
+              iOS: const DarwinNotificationDetails(
+                presentSound: true,
+                interruptionLevel: InterruptionLevel.timeSensitive,
+              ),
+            ),
+            androidScheduleMode: exact
+                ? AndroidScheduleMode.exactAllowWhileIdle
+                : AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        }
       }
     } catch (_) {}
   }
 
   Future<void> cancelPrayerNotifications() async {
-    for (var i = 0; i < 5; i++) {
-      await _notificationsPlugin.cancel(id: 10 + i);
+    for (var id = 10; id < 15; id++) {
+      await _notificationsPlugin.cancel(id: id);
+    }
+    for (var id = 100; id < 135; id++) {
+      await _notificationsPlugin.cancel(id: id);
     }
   }
 
