@@ -11,7 +11,6 @@ import '../../../core/storage/local_storage.dart';
 import '../../../core/services/locale_provider.dart';
 import '../../../core/providers/mushaf_style_provider.dart';
 import '../../../core/widgets/printed_mushaf_page.dart';
-import '../../../generated/app_localizations.dart';
 
 /// رقم واتساب المطور لمراسلته من التطبيق (يُستبدل عند إرسال Dam رقمًا جديدًا).
 const String kDeveloperWhatsApp = '00967774561368';
@@ -36,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.profilePersonal),
+        title: const Text('الملف الشخصي'),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -308,8 +307,8 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppDimensions.md),
-          Text(AppLocalizations.of(context)!.profileUser, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.w700)),
-          Text(AppLocalizations.of(context)!.profileLocalAccount, style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)),
+          Text('المستخدم', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.w700)),
+          Text('حساب محلي', style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)),
         ],
       ),
     );
@@ -318,11 +317,11 @@ class ProfileScreen extends ConsumerWidget {
   Widget _buildStatsRow(BuildContext context, int quranPage, int bookmarkCount, int spiritualLevel) {
     return Row(
       children: [
-        _buildStatCard(context, AppLocalizations.of(context)!.quranPagesLabel, '$quranPage/604', Icons.menu_book),
+        _buildStatCard(context, 'صفحات القرآن', '$quranPage/604', Icons.menu_book),
         const SizedBox(width: AppDimensions.md),
-        _buildStatCard(context, AppLocalizations.of(context)!.profileBookmarks, '$bookmarkCount', Icons.bookmark),
+        _buildStatCard(context, 'الإشارات', '$bookmarkCount', Icons.bookmark),
         const SizedBox(width: AppDimensions.md),
-        _buildStatCard(context, AppLocalizations.of(context)!.levelLabel, '$spiritualLevel', Icons.track_changes),
+        _buildStatCard(context, 'المستوى', '$spiritualLevel', Icons.track_changes),
       ],
     );
   }
@@ -354,6 +353,8 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  /// صف مضغوط للثيمات: أيقونة صغيرة واسم الثيم الحالي فقط،
+  /// حتى لا تزدحم شاشة الملف؛ والنقر يفتح ورقة اختيار الثيمات العشرة.
   Widget _buildPortfolioThemesCard(
     BuildContext context,
     WidgetRef ref,
@@ -364,28 +365,32 @@ class ProfileScreen extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
     final activeAccent =
         isDark ? activePalette.darkPrimary : activePalette.lightPrimary;
-    final cardBg = theme.cardColor;
     final onSurface = theme.colorScheme.onSurface;
-    final mutedText = onSurface.withValues(alpha: 0.65);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppDimensions.lg),
-      decoration: BoxDecoration(
-        color: cardBg,
+    return Material(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+      child: InkWell(
+        key: const ValueKey('themes_icon_button'),
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-        border: Border.all(color: activeAccent.withValues(alpha: 0.45)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        onTap: () => _showThemesSheet(context),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.lg,
+            vertical: AppDimensions.md,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+            border: Border.all(color: activeAccent.withValues(alpha: 0.45)),
+          ),
+          child: Row(
             children: [
               Icon(Icons.palette_outlined, color: activeAccent, size: 22),
               const SizedBox(width: AppDimensions.sm),
               Expanded(
                 child: Text(
-                  'ثيمات التطبيق (10 ثيمات)',
+                  'ثيمات التطبيق',
                   style: TextStyle(
                     color: onSurface,
                     fontFamily: 'Amiri',
@@ -403,160 +408,89 @@ class ProfileScreen extends ConsumerWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              const SizedBox(width: AppDimensions.xs),
+              Icon(
+                Icons.chevron_left_rounded,
+                color: onSurface.withValues(alpha: 0.55),
+                size: 20,
+              ),
             ],
           ),
-          const SizedBox(height: AppDimensions.md),
-          Wrap(
-            spacing: AppDimensions.sm,
-            runSpacing: AppDimensions.md,
-            children: kPortfolioThemes.map((palette) {
-              final isSelected = palette.id == activePaletteId;
-              final swatchColor =
-                  isDark ? palette.darkPrimary : palette.lightPrimary;
-
-              return InkWell(
-                onTap: () {
-                  ref
-                      .read(portfolioPaletteProvider.notifier)
-                      .setPalette(palette.id);
-                },
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                child: Container(
-                  width: 96,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? swatchColor.withValues(alpha: 0.16)
-                        : theme.scaffoldBackgroundColor.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                    border: Border.all(
-                      color: isSelected
-                          ? swatchColor
-                          : activeAccent.withValues(alpha: 0.25),
-                      width: isSelected ? 1.5 : 0.8,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [
-                              palette.lightPrimary,
-                              palette.darkPrimary,
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          border: Border.all(
-                            color: isSelected
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.25),
-                            width: isSelected ? 2 : 1,
-                          ),
-                        ),
-                        child: isSelected
-                            ? const Icon(
-                                Icons.check,
-                                color: Colors.white,
-                                size: 18,
-                              )
-                            : null,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        palette.nameAr,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isSelected ? swatchColor : mutedText,
-                          fontFamily: 'Amiri',
-                          fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
+        ),
       ),
     );
   }
 
+  void _showThemesSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => const ThemesSheet(),
+    );
+  }
+
   Widget _buildMenuSection(BuildContext context, WidgetRef ref, ThemeMode themeMode, double fontScale, Locale locale) {
-    final l = AppLocalizations.of(context)!;
     return Column(
       children: [
         _buildMenuItem(
           context: context,
           icon: Icons.settings_rounded,
-          title: l.navSettings,
-          subtitle: l.settingsSubtitle,
+          title: 'الإعدادات',
+          subtitle: 'الإشعارات والمواقيت والتخزين والخصوصية',
           onTap: () => context.push('/settings'),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.notifications,
-          title: l.profileNotifications,
+          title: 'الإشعارات',
           onTap: () => context.push('/notification-settings'),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.dark_mode,
-          title: l.profileAppearance,
-          subtitle: _themeModeLabel(context, themeMode),
+          title: 'المظهر',
+          subtitle: _themeModeLabel(themeMode),
           onTap: () => ref.read(themeModeNotifierProvider.notifier).toggleTheme(),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.language,
-          title: l.languageTitle,
+          title: 'اللغة',
           subtitle: _localeLabel(locale),
           onTap: () => _showLocaleSheet(context, ref),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.text_fields,
-          title: l.profileFontSize,
-          subtitle: _fontSizeLabel(context, fontScale),
+          title: 'حجم الخط',
+          subtitle: _fontSizeLabel(fontScale),
           onTap: () => _showFontSizeSheet(context, ref, fontScale),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.bookmark,
-          title: l.profileBookmarks,
-          subtitle: l.bookmarksCount(LocalStorage().getBookmarks().length),
+          title: 'الإشارات',
+          subtitle: '${LocalStorage().getBookmarks().length} إشارة',
           onTap: () => _showBookmarks(context),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.share,
-          title: l.profileShareApp,
+          title: 'مشاركة التطبيق',
           onTap: () => _shareApp(),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.info_outline,
-          title: l.profileAboutApp,
+          title: 'عن التطبيق',
           onTap: () => _showAbout(context),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.chat,
-          title: l.profileContactDeveloper,
-          subtitle: l.profileWhatsApp,
+          title: 'مراسلة المطور',
+          subtitle: 'واتساب',
           onTap: () => _openWhatsApp(),
         ),
       ],
@@ -584,32 +518,35 @@ class ProfileScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(color: primary.withValues(alpha: 0.3)),
       ),
-      child: ListTile(
-        leading: Icon(icon, color: primary),
+      child: Material(
+        color: Colors.transparent,
+        child: ListTile(
+          leading: Icon(icon, color: primary),
         title: Text(title, style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16)),
         subtitle: subtitle != null ? Text(subtitle, style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)) : null,
         trailing: trailing ?? Icon(Icons.arrow_forward_ios, color: primary, size: 16),
-        onTap: onTap,
+          onTap: onTap,
+        ),
       ),
     );
   }
 
-  String _themeModeLabel(BuildContext context, ThemeMode mode) { final l = AppLocalizations.of(context)!;
+  String _themeModeLabel(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.light:
-        return l.profileThemeLight;
+        return 'نهاري';
       case ThemeMode.system:
-        return l.profileThemeAuto;
+        return 'تلقائي';
       case ThemeMode.dark:
-        return l.profileThemeDark;
+        return 'ليلي';
     }
   }
 
-  String _fontSizeLabel(BuildContext context, double scale) { final l = AppLocalizations.of(context)!;
-    if (scale <= 0.9) return l.profileFontSmall;
-    if (scale <= 1.05) return l.profileFontMedium;
-    if (scale <= 1.25) return l.profileFontLarge;
-    return l.profileFontXLarge;
+  String _fontSizeLabel(double scale) {
+    if (scale <= 0.9) return 'صغير';
+    if (scale <= 1.05) return 'متوسط';
+    if (scale <= 1.25) return 'كبير';
+    return 'كبير جداً';
   }
 
   String _localeLabel(Locale locale) {
@@ -656,7 +593,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
-              Text(AppLocalizations.of(ctx)!.languageTitle, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Text('اللغة', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
               Divider(color: primary.withValues(alpha: 0.25)),
               ...List.generate(locales.length, (i) {
                 final isSelected = current.languageCode == locales[i].languageCode;
@@ -712,7 +649,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
-              Text(AppLocalizations.of(ctx)!.profileFontSize, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Text('حجم الخط', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
               Divider(color: primary.withValues(alpha: 0.25)),
               ...options.map((opt) {
                 final scale = opt['scale'] as double;
@@ -820,12 +757,12 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Container(width: 40, height: 4, decoration: BoxDecoration(color: primary.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: AppDimensions.lg),
-              Text(AppLocalizations.of(ctx)!.profileBookmarks, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Text('الإشارات', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
               Divider(color: primary.withValues(alpha: 0.25)),
               if (bookmarks.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppDimensions.xxl),
-                  child: Text(AppLocalizations.of(ctx)!.profileNoBookmarks, style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 16)),
+                  child: Text('لا توجد إشارات بعد', style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 16)),
                 )
               else
                 ...bookmarks.map((b) => ListTile(
@@ -932,6 +869,154 @@ class ProfileScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+
+/// ورقة اختيار الثيمات العشرة (نفس الأسماء والألوان وعلامة الاختيار)،
+/// تُطبَّق فورًا على التطبيق كله وتُحفظ بالآلية الحالية.
+class ThemesSheet extends ConsumerWidget {
+  const ThemesSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final activePaletteId = ref.watch(portfolioPaletteProvider);
+    final activePalette = portfolioPaletteById(activePaletteId);
+    final isDark = theme.brightness == Brightness.dark;
+    final activeAccent =
+        isDark ? activePalette.darkPrimary : activePalette.lightPrimary;
+    final onSurface = theme.colorScheme.onSurface;
+    final mutedText = onSurface.withValues(alpha: 0.65);
+
+    return SafeArea(
+      key: const ValueKey('themes_sheet'),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppDimensions.lg,
+          0,
+          AppDimensions.lg,
+          AppDimensions.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.palette_outlined, color: activeAccent, size: 22),
+                const SizedBox(width: AppDimensions.sm),
+                Expanded(
+                  child: Text(
+                    'ثيمات التطبيق (10 ثيمات)',
+                    style: TextStyle(
+                      color: onSurface,
+                      fontFamily: 'Amiri',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  activePalette.nameAr,
+                  style: TextStyle(
+                    color: activeAccent,
+                    fontFamily: 'Amiri',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppDimensions.md),
+        Wrap(
+          spacing: AppDimensions.sm,
+          runSpacing: AppDimensions.md,
+          children: kPortfolioThemes.map((palette) {
+            final isSelected = palette.id == activePaletteId;
+            final swatchColor =
+                isDark ? palette.darkPrimary : palette.lightPrimary;
+
+            return InkWell(
+              onTap: () {
+                ref
+                    .read(portfolioPaletteProvider.notifier)
+                    .setPalette(palette.id);
+              },
+              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+              child: Container(
+                width: 96,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? swatchColor.withValues(alpha: 0.16)
+                      : theme.scaffoldBackgroundColor.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                  border: Border.all(
+                    color: isSelected
+                        ? swatchColor
+                        : activeAccent.withValues(alpha: 0.25),
+                    width: isSelected ? 1.5 : 0.8,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: [
+                            palette.lightPrimary,
+                            palette.darkPrimary,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        border: Border.all(
+                          color: isSelected
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.25),
+                          width: isSelected ? 2 : 1,
+                        ),
+                      ),
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 18,
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      palette.nameAr,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isSelected ? swatchColor : mutedText,
+                        fontFamily: 'Amiri',
+                        fontSize: 12,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+          ],
+        ),
+      ),
     );
   }
 }
