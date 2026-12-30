@@ -34,7 +34,7 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
         elevation: 0,
       ),
       body: ayahsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+        loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
         error: (e, _) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -44,7 +44,7 @@ class _SurahReaderScreenState extends ConsumerState<SurahReaderScreen> {
               ElevatedButton(
                 onPressed: () => ref.invalidate(surahContentProvider(widget.surah.number)),
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
-                child: const Text('إعادة المحاولة', style: TextStyle(color: AppColors.navy)),
+                child: Text('إعادة المحاولة', style: TextStyle(color: AppColors.navy)),
               ),
             ],
           ),
@@ -141,10 +141,10 @@ class _AyahCardState extends State<_AyahCard> {
             children: [
               Container(
                 width: 32, height: 32,
-                decoration: const BoxDecoration(color: AppColors.goldMuted, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.goldMuted, shape: BoxShape.circle),
                 child: Center(
                   child: Text('${widget.ayah.numberInSurah}',
-                    style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ),
               Row(
@@ -155,7 +155,7 @@ class _AyahCardState extends State<_AyahCard> {
                   ),
                   IconButton(
                     onPressed: () => _showTafsir(context),
-                    icon: const Icon(Icons.menu_book, color: AppColors.goldMuted, size: 20),
+                    icon: Icon(Icons.menu_book, color: AppColors.goldMuted, size: 20),
                     tooltip: 'التفسير',
                   ),
                   AyahAudioPlayer(
@@ -175,7 +175,7 @@ class _AyahCardState extends State<_AyahCard> {
           ),
           if (widget.ayah.translation != null) ...[
             const SizedBox(height: AppDimensions.md),
-            const Divider(color: AppColors.goldMuted),
+            Divider(color: AppColors.goldMuted),
             const SizedBox(height: AppDimensions.sm),
             Text(
               widget.ayah.translation!,
@@ -229,7 +229,7 @@ class _TafsirSheetState extends ConsumerState<_TafsirSheet> with SingleTickerPro
           const SizedBox(height: AppDimensions.sm),
           Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.gold.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
           const SizedBox(height: AppDimensions.md),
-          Text('سورة رقم ${widget.surah} • آية رقم ${widget.ayah}', style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
+          Text('سورة رقم ${widget.surah} • آية رقم ${widget.ayah}', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
           const SizedBox(height: AppDimensions.sm),
           Text(widget.ayahText, textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white, fontFamily: 'Amiri', fontSize: 18, fontWeight: FontWeight.bold)),
@@ -243,7 +243,7 @@ class _TafsirSheetState extends ConsumerState<_TafsirSheet> with SingleTickerPro
             tabs: tabLabels.map((l) => Tab(text: l)).toList(),
             isScrollable: true,
           ),
-          const Divider(color: AppColors.goldMuted, height: 1),
+          Divider(color: AppColors.goldMuted, height: 1),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -315,7 +315,7 @@ class _MultiTafsirTabState extends ConsumerState<_MultiTafsirTab> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppDimensions.lg),
             child: async.when(
-              loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator(color: AppColors.gold))),
+              loading: () => Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator(color: AppColors.gold))),
               error: (_, __) => const Text('تعذر تحميل التفسير', style: TextStyle(color: Colors.red, fontFamily: 'Amiri')),
               data: (data) => data.isEmpty
                   ? const Text('غير متصل — التفسير غير متاح حالياً', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri'))
@@ -342,7 +342,7 @@ class _AsbabTab extends ConsumerWidget {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppDimensions.lg),
       child: ayahAsync.when(
-        loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator(color: AppColors.gold))),
+        loading: () => Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator(color: AppColors.gold))),
         error: (_, __) => const Text('تعذر تحميل سبب النزول', style: TextStyle(color: Colors.red, fontFamily: 'Amiri')),
         data: (text) {
           if (text.isNotEmpty) {
@@ -359,7 +359,7 @@ class _AsbabTab extends ConsumerWidget {
           }
 
           return surahAsync.when(
-            loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator(color: AppColors.gold))),
+            loading: () => Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator(color: AppColors.gold))),
             error: (_, __) => const Text('لا يوجد سبب نزول مسجّل لهذه الآية', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri')),
             data: (surahEntry) => surahEntry == null
                 ? const Text('لا يوجد سبب نزول مسجّل لهذه الآية', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri'))
@@ -379,7 +379,7 @@ class _AsbabTab extends ConsumerWidget {
                             color: AppColors.gold.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                           ),
-                          child: const Text('سبب نزول السورة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
+                          child: Text('سبب نزول السورة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
                         ),
                         const SizedBox(height: AppDimensions.sm),
                         Text(surahEntry.text, textAlign: TextAlign.justify, textDirection: TextDirection.rtl,

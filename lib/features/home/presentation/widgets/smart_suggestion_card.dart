@@ -57,7 +57,7 @@ class SmartSuggestionCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 16),
+          Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 16),
         ],
       ),
     );

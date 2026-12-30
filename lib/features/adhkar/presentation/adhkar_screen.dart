@@ -138,7 +138,7 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
     );
   }
 
-  Widget _buildLoading() => const Center(child: CircularProgressIndicator(color: AppColors.gold));
+  Widget _buildLoading() => Center(child: CircularProgressIndicator(color: AppColors.gold));
 
   Widget _buildError() {
     return Center(
@@ -154,7 +154,7 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
             ElevatedButton(
               onPressed: () { setState(() { _error = null; _loading = true; }); _loadAll(); },
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
-              child: const Text('إعادة المحاولة', style: TextStyle(color: AppColors.navy, fontFamily: 'Amiri')),
+              child: Text('إعادة المحاولة', style: TextStyle(color: AppColors.navy, fontFamily: 'Amiri')),
             ),
           ],
         ),
@@ -255,7 +255,7 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.navyLight, const Color(0xFF1A2744)],
+          colors: [AppColors.navyLight, Color(0xFF1A2744)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -270,7 +270,7 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
               color: AppColors.gold.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.headphones_rounded, color: AppColors.gold, size: 20),
+            child: Icon(Icons.headphones_rounded, color: AppColors.gold, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -279,7 +279,7 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('استمع إلى $label',
-                  style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.bold)),
                 const Text('بصوت مشاري بن راشد العفاسي',
                   style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 12)),
               ],
@@ -392,11 +392,11 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
           child: Row(
             children: [
               Text('${_filteredOccasions.length} ذكر',
-                style: const TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 12)),
+                style: TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 12)),
               if (_selectedOccasionCategory != 'الكل')
                 TextButton(
                   onPressed: () => setState(() => _selectedOccasionCategory = 'الكل'),
-                  child: const Text('الكل', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 13)),
+                  child: Text('الكل', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 13)),
                 ),
             ],
           ),
@@ -486,7 +486,7 @@ class _MiniPlayer extends ConsumerWidget {
         ),
         decoration: BoxDecoration(
           color: AppColors.navyLight,
-          border: const Border(top: BorderSide(color: AppColors.goldMuted)),
+          border: Border(top: BorderSide(color: AppColors.goldMuted)),
         ),
         child: Row(
           children: [
@@ -497,7 +497,7 @@ class _MiniPlayer extends ConsumerWidget {
                 children: [
                   Text(
                     zikr != null ? 'بصوت مشاري بن راشد' : '',
-                    style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11),
+                    style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11),
                   ),
                   if (zikr != null)
                     Text(
@@ -513,7 +513,7 @@ class _MiniPlayer extends ConsumerWidget {
             const SizedBox(width: AppDimensions.sm),
             if (miscPlayer.canPrevious)
               IconButton(
-                icon: const Icon(Icons.skip_previous_rounded, color: AppColors.gold, size: 24),
+                icon: Icon(Icons.skip_previous_rounded, color: AppColors.gold, size: 24),
                 onPressed: miscPlayer.playPrevious!,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -529,7 +529,7 @@ class _MiniPlayer extends ConsumerWidget {
             ),
             if (miscPlayer.canNext)
               IconButton(
-                icon: const Icon(Icons.skip_next_rounded, color: AppColors.gold, size: 24),
+                icon: Icon(Icons.skip_next_rounded, color: AppColors.gold, size: 24),
                 onPressed: miscPlayer.playNext!,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -709,7 +709,7 @@ class _ZikrCardState extends ConsumerState<_ZikrCard> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(categoryLabel,
-                      style: const TextStyle(color: AppColors.goldLight, fontFamily: 'Amiri', fontSize: 11)),
+                      style: TextStyle(color: AppColors.goldLight, fontFamily: 'Amiri', fontSize: 11)),
                   ),
                 const SizedBox(width: AppDimensions.sm),
                 Container(

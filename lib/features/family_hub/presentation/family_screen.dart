@@ -176,7 +176,7 @@ class FamilyHubScreen extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.gold, width: 1),
                     ),
-                    child: const Icon(Icons.person, size: 14, color: AppColors.gold),
+                    child: Icon(Icons.person, size: 14, color: AppColors.gold),
                   ),
                 ),
               ),
@@ -197,7 +197,7 @@ class FamilyHubScreen extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               backgroundColor: AppColors.gold.withValues(alpha: 0.1),
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold),
               minHeight: 8,
             ),
           ),
@@ -223,7 +223,7 @@ class FamilyHubScreen extends StatelessWidget {
         children: [
           CircleAvatar(
             backgroundColor: AppColors.gold.withValues(alpha: 0.2),
-            child: Text(name[0], style: const TextStyle(color: AppColors.gold)),
+            child: Text(name[0], style: TextStyle(color: AppColors.gold)),
           ),
           const SizedBox(width: AppDimensions.md),
           Expanded(
@@ -250,7 +250,7 @@ class FamilyHubScreen extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.star, color: AppColors.gold, size: 20),
+          Icon(Icons.star, color: AppColors.gold, size: 20),
         ],
       ),
     );
@@ -260,7 +260,7 @@ class FamilyHubScreen extends StatelessWidget {
     return Center(
       child: TextButton.icon(
         onPressed: () {},
-        icon: const Icon(Icons.add, color: AppColors.gold),
+        icon: Icon(Icons.add, color: AppColors.gold),
         label: const Text(
           'إضافة فرد جديد للعائلة',
           style: TextStyle(

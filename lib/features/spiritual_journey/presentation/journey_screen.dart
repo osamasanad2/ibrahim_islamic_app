@@ -89,7 +89,7 @@ class _SpiritualJourneyScreenState extends State<SpiritualJourneyScreen> {
                   child: LinearProgressIndicator(
                     value: (_currentLevel + 1) / levels.length,
                     backgroundColor: AppColors.navyLight,
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold),
                     minHeight: 8,
                   ),
                 ),

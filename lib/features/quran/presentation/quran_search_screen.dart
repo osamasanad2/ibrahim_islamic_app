@@ -48,7 +48,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
               decoration: InputDecoration(
                 hintText: 'ابحث عن كلمة أو آية...',
                 hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16),
-                prefixIcon: const Icon(Icons.search, color: AppColors.gold),
+                prefixIcon: Icon(Icons.search, color: AppColors.gold),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.close, color: AppColors.textOnDarkMuted),
@@ -66,11 +66,11 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                  borderSide: const BorderSide(color: AppColors.goldMuted),
+                  borderSide: BorderSide(color: AppColors.goldMuted),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                  borderSide: const BorderSide(color: AppColors.gold),
+                  borderSide: BorderSide(color: AppColors.gold),
                 ),
               ),
               onChanged: (v) => setState(() => _query = v.trim()),
@@ -83,7 +83,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.search, color: AppColors.goldMuted, size: 64),
+                        Icon(Icons.search, color: AppColors.goldMuted, size: 64),
                         const SizedBox(height: AppDimensions.lg),
                         const Text(
                           'ابحث في القرآن الكريم',
@@ -98,7 +98,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
                     ),
                   )
                 : resultsAsync.when(
-                    loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                    loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
                     error: (e, _) => Center(
                       child: Text('حدث خطأ: $e', style: const TextStyle(color: Colors.red, fontFamily: 'Amiri')),
                     ),
@@ -130,7 +130,7 @@ class _QuranSearchScreenState extends ConsumerState<QuranSearchScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: AppDimensions.lg),
                             child: Text(
                               '${results.length} نتيجة للبحث عن "$_query"',
-                              style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 13),
+                              style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 13),
                             ),
                           ),
                           const SizedBox(height: AppDimensions.sm),
@@ -205,15 +205,15 @@ class _SearchResultCard extends StatelessWidget {
               children: [
                 Container(
                   width: 28, height: 28,
-                  decoration: const BoxDecoration(color: AppColors.goldMuted, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: AppColors.goldMuted, shape: BoxShape.circle),
                   child: Center(
                     child: Text('$ayahNumber',
-                      style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(width: AppDimensions.sm),
                 Text(surahName,
-                  style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700)),
+                  style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700)),
                 const Spacer(),
                 if (matchIn == 'translation')
                   Container(
@@ -223,10 +223,10 @@ class _SearchResultCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: AppColors.goldMuted.withValues(alpha: 0.3)),
                     ),
-                    child: const Text('ترجمة', style: TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 9)),
+                    child: Text('ترجمة', style: TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 9)),
                   ),
                 const SizedBox(width: 4),
-                const Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 12),
+                Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 12),
               ],
             ),
             const SizedBox(height: AppDimensions.sm),

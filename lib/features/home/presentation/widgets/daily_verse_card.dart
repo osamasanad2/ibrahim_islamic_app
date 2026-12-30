@@ -51,7 +51,7 @@ class DailyVerseCard extends StatelessWidget {
           const SizedBox(height: AppDimensions.sm),
           Container(
             height: 1,
-            decoration: const BoxDecoration(color: AppColors.goldMuted),
+            decoration: BoxDecoration(color: AppColors.goldMuted),
           ),
           const SizedBox(height: AppDimensions.sm),
           Text(

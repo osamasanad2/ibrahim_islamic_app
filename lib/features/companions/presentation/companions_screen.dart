@@ -91,7 +91,7 @@ class _CompanionsScreenState extends State<CompanionsScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : Column(
               children: [
                 _buildCategoryBar(),
@@ -177,7 +177,7 @@ class _FigureCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(figure.name,
-                style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
+                style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -188,7 +188,7 @@ class _FigureCard extends StatelessWidget {
               style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 13)),
             Row(
               children: [
-                const Icon(Icons.date_range, color: AppColors.goldMuted, size: 12),
+                Icon(Icons.date_range, color: AppColors.goldMuted, size: 12),
                 const SizedBox(width: 4),
                 Text(figure.era,
                   style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 11)),
@@ -197,7 +197,7 @@ class _FigureCard extends StatelessWidget {
           ],
         ),
         children: [
-          const Divider(color: AppColors.goldMuted),
+          Divider(color: AppColors.goldMuted),
           const SizedBox(height: 4),
           if (figure.deathPlace != null)
             _infoRow(Icons.location_on, 'مكان الوفاة', figure.deathPlace!),
@@ -211,7 +211,7 @@ class _FigureCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('• ', style: TextStyle(color: AppColors.gold, fontSize: 14)),
+                Text('• ', style: TextStyle(color: AppColors.gold, fontSize: 14)),
                 Expanded(
                   child: Text(a,
                     style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 13, height: 1.4)),
@@ -241,7 +241,7 @@ class _FigureCard extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.goldMuted, size: 14),
           const SizedBox(width: 6),
-          Text('$label: ', style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+          Text('$label: ', style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
           Expanded(
             child: Text(value,
               style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 12)),

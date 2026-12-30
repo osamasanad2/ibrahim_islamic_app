@@ -81,7 +81,7 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
         ),
-        body: const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+        body: Center(child: CircularProgressIndicator(color: AppColors.gold)),
       );
     }
 
@@ -106,7 +106,7 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                     decoration: InputDecoration(
                       hintText: 'ابحث عن كتاب...',
                       hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16),
-                      prefixIcon: const Icon(Icons.search, color: AppColors.gold),
+                      prefixIcon: Icon(Icons.search, color: AppColors.gold),
                       filled: true,
                       fillColor: Theme.of(context).cardColor,
                       border: OutlineInputBorder(
@@ -207,7 +207,7 @@ class _IslamicBooksScreenState extends State<IslamicBooksScreen> {
                     children: [
                       Text(
                         '${_filteredBooks.length} كتاب',
-                        style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 13),
+                        style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 13),
                       ),
                     ],
                   ),
@@ -394,7 +394,7 @@ class _BookCardState extends State<_BookCard> {
                   const SizedBox(height: 2),
                   Text(
                     widget.book['author'] as String,
-                    style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12),
+                    style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12),
                   ),
                   const SizedBox(height: AppDimensions.xs),
                   Text(
@@ -409,7 +409,7 @@ class _BookCardState extends State<_BookCard> {
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Row(
                         children: [
-                          const Icon(Icons.bookmark_rounded, size: 13, color: AppColors.gold),
+                          Icon(Icons.bookmark_rounded, size: 13, color: AppColors.gold),
                           const SizedBox(width: 4),
                           Text(
                             'توقفت عند ص $_savedPage',
@@ -461,7 +461,7 @@ class _BookCardState extends State<_BookCard> {
                                     const SizedBox(width: 6),
                                     Text(
                                       '${(_downloadProgress * 100).round()}%',
-                                      style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 )
@@ -672,7 +672,7 @@ class _TafsirLibrarySheetState extends State<_TafsirLibrarySheet> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 24),
+                          Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 24),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(

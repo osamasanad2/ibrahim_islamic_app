@@ -31,7 +31,7 @@ class PrayerTimesList extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.access_time, color: AppColors.gold, size: 16),
+                Icon(Icons.access_time, color: AppColors.gold, size: 16),
                 const SizedBox(width: AppDimensions.xs),
                 const Text(
                   'مواقيت الصلاة',
@@ -63,7 +63,7 @@ class PrayerTimesList extends StatelessWidget {
                 ),
               ],
             ),
-            const Divider(color: AppColors.goldMuted, height: AppDimensions.md),
+            Divider(color: AppColors.goldMuted, height: AppDimensions.md),
             ...prayers.map((p) => _buildRow(p.$1, p.$2, p.$3)),
           ],
         ),

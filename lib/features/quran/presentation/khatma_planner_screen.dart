@@ -139,7 +139,7 @@ class _ArcPainter extends CustomPainter {
       final gradient = SweepGradient(
         startAngle: -math.pi / 2,
         endAngle: -math.pi / 2 + 2 * math.pi * progress,
-        colors: const [AppColors.goldLight, AppColors.gold],
+        colors: [AppColors.goldLight, AppColors.gold],
       );
       final progressPaint = Paint()
         ..shader = gradient.createShader(Offset.zero & size)
@@ -346,12 +346,12 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
         actions: [
           if (_plan != null) ...[
             IconButton(
-              icon: const Icon(Icons.share, color: AppColors.gold),
+              icon: Icon(Icons.share, color: AppColors.gold),
               tooltip: 'مشاركة التقدم',
               onPressed: _shareProgress,
             ),
             IconButton(
-              icon: const Icon(Icons.refresh, color: AppColors.gold),
+              icon: Icon(Icons.refresh, color: AppColors.gold),
               tooltip: 'ختمة جديدة',
               onPressed: _resetPlan,
             ),
@@ -675,7 +675,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
           height: 52,
           child: ElevatedButton.icon(
             onPressed: () => context.push('/mushaf'),
-            icon: const Icon(Icons.menu_book, color: AppColors.navy),
+            icon: Icon(Icons.menu_book, color: AppColors.navy),
             label: Text(
               'قراءة اليوم: ${_pageRangeText(reading.pageStart, reading.pageEnd)}',
               style: const TextStyle(
@@ -828,7 +828,7 @@ class _KhatmaPlannerScreenState extends ConsumerState<KhatmaPlannerScreen> {
                       ),
                     ),
                     child: isComplete
-                        ? const Icon(Icons.check, color: AppColors.navy, size: 18)
+                        ? Icon(Icons.check, color: AppColors.navy, size: 18)
                         : null,
                   ),
                 ),

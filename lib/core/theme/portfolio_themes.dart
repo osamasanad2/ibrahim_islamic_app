@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../storage/local_storage.dart';
 import 'app_theme.dart';
+import '../constants/app_colors.dart';
 
 class PortfolioThemePalette {
   final String id;
@@ -162,6 +163,12 @@ ThemeData buildPortfolioTheme(
 }) {
   final base = isDark ? AppTheme.darkTheme : AppTheme.lightTheme;
   final accent = isDark ? palette.darkPrimary : palette.lightPrimary;
+  AppColors.applyPalette(
+    accent: accent,
+    darkBg: palette.darkBg,
+    darkCard: palette.darkCard,
+    lightBg: palette.lightBg,
+  );
   final onAccent = isDark ? Colors.black : Colors.white;
   final bgColor = isDark ? palette.darkBg : palette.lightBg;
   final cardColor = isDark ? palette.darkCard : Colors.white;
@@ -183,7 +190,17 @@ ThemeData buildPortfolioTheme(
       onSurface: onSurface,
       primaryContainer: accent.withValues(alpha: isDark ? 0.18 : 0.12),
       onPrimaryContainer: accent,
+      tertiary: accent,
+      onTertiary: onAccent,
+      tertiaryContainer: accent.withValues(alpha: isDark ? 0.18 : 0.12),
+      onTertiaryContainer: accent,
+      surfaceContainerLowest: bgColor,
+      surfaceContainerLow: cardColor,
+      surfaceContainer: cardColor,
+      surfaceContainerHigh: cardColor,
+      surfaceContainerHighest: cardColor,
       outline: borderColor,
+      outlineVariant: borderColor,
     ),
     appBarTheme: base.appBarTheme.copyWith(
       backgroundColor: bgColor,
@@ -357,5 +374,64 @@ ThemeData buildPortfolioTheme(
       thumbColor: accent,
       overlayColor: accent.withValues(alpha: 0.12),
     ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: accent,
+      unselectedLabelColor: mutedColor,
+      indicatorColor: accent,
+      dividerColor: borderColor,
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: accent,
+      textColor: onSurface,
+      tileColor: Colors.transparent,
+      selectedTileColor: accent.withValues(alpha: 0.12),
+      selectedColor: accent,
+    ),
+    dividerTheme: DividerThemeData(color: borderColor, thickness: 0.7),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: cardColor,
+      contentTextStyle: TextStyle(
+        color: onSurface,
+        fontFamily: 'Amiri',
+        fontSize: 14,
+      ),
+      actionTextColor: accent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor),
+      ),
+      behavior: SnackBarBehavior.floating,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: cardColor,
+      hintStyle: TextStyle(color: mutedColor, fontFamily: 'Amiri'),
+      prefixIconColor: accent,
+      suffixIconColor: accent,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: borderColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: accent, width: 1.4),
+      ),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? accent : null),
+      checkColor: WidgetStateProperty.all(onAccent),
+      side: BorderSide(color: borderColor),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? accent : mutedColor),
+    ),
+    iconTheme: IconThemeData(color: accent),
+    drawerTheme: DrawerThemeData(backgroundColor: cardColor),
   );
 }

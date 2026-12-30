@@ -323,7 +323,7 @@ class _MushafPage extends ConsumerWidget {
     final rule = hit.rule;
     showModalBottomSheet(
       context: context,
-      backgroundColor: nightMode ? AppColors.navy : const Color(0xFFFDF7E7),
+      backgroundColor: nightMode ? AppColors.navy : Color(0xFFFDF7E7),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -405,7 +405,7 @@ class _MushafPage extends ConsumerWidget {
                     fontFamily: 'Amiri',
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: nightMode ? AppColors.gold : const Color(0xFF2E7D5B),
+                    color: nightMode ? AppColors.gold : Color(0xFF2E7D5B),
                   ),
                 ),
               ],
@@ -437,7 +437,7 @@ class _DuaKhatmPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bgColor = isNightMode ? const Color(0xFF121212) : const Color(0xFFFDF7E7);
     final textColor = isNightMode ? Colors.white70 : const Color(0xFF3A2E1C);
-    final accentColor = isNightMode ? AppColors.gold : const Color(0xFF8B7355);
+    final accentColor = isNightMode ? AppColors.gold : Color(0xFF8B7355);
     final dividerColor = isNightMode ? Colors.white12 : const Color(0xFFD4C5A9);
     final cardBg = isNightMode ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF5F0E6);
 
@@ -584,11 +584,11 @@ class _IndexSheet extends ConsumerWidget {
           const SizedBox(height: 12),
           Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
           const SizedBox(height: 16),
-          const Text('فهرس السور', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold)),
-          const Divider(color: AppColors.goldMuted, height: 32),
+          Text('فهرس السور', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold)),
+          Divider(color: AppColors.goldMuted, height: 32),
           Expanded(
             child: surahsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+              loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
               error: (_, __) => const Center(child: Text('خطأ في تحميل الفهرس', style: TextStyle(color: Colors.red))),
               data: (surahs) => ListView.builder(
                 itemCount: surahs.length,
@@ -599,12 +599,12 @@ class _IndexSheet extends ConsumerWidget {
                       width: 36, height: 36,
                       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.goldMuted)),
                       alignment: Alignment.center,
-                      child: Text('${surah.number}', style: const TextStyle(color: AppColors.gold, fontSize: 12)),
+                      child: Text('${surah.number}', style: TextStyle(color: AppColors.gold, fontSize: 12)),
                     ),
                     title: Text(surah.nameArabic, style: const TextStyle(color: Colors.white, fontFamily: 'Amiri', fontSize: 18)),
                     subtitle: Text('${surah.revelationType == 'Meccan' ? 'مكية' : 'مدنية'} • آياتها ${surah.ayahs}',
                         style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                    trailing: Text('صفحة ${surah.startPage}', style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
+                    trailing: Text('صفحة ${surah.startPage}', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
                     onTap: () => onPageSelected(surah.startPage),
                   );
                 },

@@ -253,7 +253,7 @@ class _DhikrRemindersScreenState extends ConsumerState<DhikrRemindersScreen>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
-            icon: const Icon(Icons.chevron_left, color: AppColors.gold, size: 32),
+            icon: Icon(Icons.chevron_left, color: AppColors.gold, size: 32),
             onPressed: _prevPhrase,
           ),
           const SizedBox(width: AppDimensions.md),
@@ -263,14 +263,14 @@ class _DhikrRemindersScreenState extends ConsumerState<DhikrRemindersScreen>
           ),
           const SizedBox(width: AppDimensions.md),
           IconButton(
-            icon: const Icon(Icons.chevron_right, color: AppColors.gold, size: 32),
+            icon: Icon(Icons.chevron_right, color: AppColors.gold, size: 32),
             onPressed: _nextPhrase,
           ),
           const SizedBox(width: AppDimensions.lg),
           TextButton.icon(
             onPressed: _resetCounter,
-            icon: const Icon(Icons.refresh, color: AppColors.goldMuted, size: 18),
-            label: const Text('تصفير', style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 13)),
+            icon: Icon(Icons.refresh, color: AppColors.goldMuted, size: 18),
+            label: Text('تصفير', style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 13)),
           ),
         ],
       ),
@@ -290,9 +290,9 @@ class _DhikrRemindersScreenState extends ConsumerState<DhikrRemindersScreen>
         children: [
           Row(
             children: [
-              const Icon(Icons.notifications_outlined, color: AppColors.gold, size: 20),
+              Icon(Icons.notifications_outlined, color: AppColors.gold, size: 20),
               const SizedBox(width: AppDimensions.sm),
-              const Text('التذكير الدوري', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 15)),
+              Text('التذكير الدوري', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 15)),
               const Spacer(),
               Switch(
                 value: _notificationsEnabled,
@@ -313,14 +313,14 @@ class _DhikrRemindersScreenState extends ConsumerState<DhikrRemindersScreen>
             const SizedBox(height: AppDimensions.xs),
             Row(
               children: [
-                const Icon(Icons.timer_outlined, color: AppColors.goldMuted, size: 16),
+                Icon(Icons.timer_outlined, color: AppColors.goldMuted, size: 16),
                 const SizedBox(width: AppDimensions.sm),
                 const Text('كل', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 13)),
                 const SizedBox(width: AppDimensions.sm),
                 DropdownButton<int>(
                   value: _intervalMinutes,
                   dropdownColor: AppColors.navyLight,
-                  style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 14),
+                  style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 14),
                   underline: Container(height: 1, color: AppColors.goldMuted),
                   items: const [
                     DropdownMenuItem(value: 5, child: Text('5 دقائق')),

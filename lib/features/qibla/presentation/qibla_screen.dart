@@ -104,13 +104,13 @@ class _QiblaScreenState extends State<QiblaScreen> with SingleTickerProviderStat
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(color: AppColors.gold),
+          CircularProgressIndicator(color: AppColors.gold),
           const SizedBox(height: AppDimensions.lg),
           const Text('حرك الهاتف بشكل دائري للمعايرة',
             style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 18)),
           const SizedBox(height: AppDimensions.md),
           Text('${_qiblaAngle.toStringAsFixed(1)}°',
-            style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 14)),
+            style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 14)),
           const SizedBox(height: AppDimensions.sm),
           ElevatedButton.icon(
             onPressed: _initQibla,

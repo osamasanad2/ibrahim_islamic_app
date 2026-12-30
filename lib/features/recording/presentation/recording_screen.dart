@@ -127,7 +127,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
               child: Text('جاري التسجيل...', style: TextStyle(color: Colors.redAccent, fontFamily: 'Amiri', fontSize: 14)),
             ),
           const SizedBox(height: AppDimensions.xl),
-          const Divider(color: AppColors.goldMuted, thickness: 0.5),
+          Divider(color: AppColors.goldMuted, thickness: 0.5),
           const Padding(
             padding: EdgeInsets.all(AppDimensions.md),
             child: Align(

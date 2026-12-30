@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -118,6 +120,11 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: AppDimensions.sm),
+                  scheduleAsync.maybeWhen(
+                    data: (schedule) => _TodayPrayerStrip(schedule: schedule),
+                    orElse: () => const SizedBox.shrink(),
                   ),
                   const SizedBox(height: AppDimensions.sm),
 
@@ -482,6 +489,10 @@ class _CompactVerseCard extends StatelessWidget {
             '— سورة ${verse.surah}، الآية ${verse.ayah}',
             style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.65), fontFamily: 'Amiri', fontSize: 10),
           ),
+          _CardActions(
+            text: '﴿ ${verse.arabic} ﴾\nسورة ${verse.surah}، الآية ${verse.ayah}',
+            bookmarkKey: '${verse.surah}:${verse.ayah}',
+          ),
         ],
       ),
     );
@@ -548,7 +559,158 @@ class _CompactHadithCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 11, height: 1.4),
           ),
+          _CardActions(
+            text: '«${hadith.arabic}»\nعن ${hadith.narrator} رضي الله عنه — ${hadith.source}',
+            bookmarkKey: 'hadith:${hadith.number}',
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// أزرار نسخ ومشاركة وحفظ لبطاقتي آية اليوم وحديث اليوم.
+class _CardActions extends StatelessWidget {
+  final String text;
+  final String bookmarkKey;
+  const _CardActions({required this.text, required this.bookmarkKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          tooltip: 'نسخ',
+          icon: Icon(Icons.copy_rounded, color: primary, size: 18),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: text));
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('تم النسخ',
+                      style: TextStyle(fontFamily: 'Amiri')),
+                  duration: Duration(seconds: 2),
+                ),
+              );
+            }
+          },
+        ),
+        IconButton(
+          tooltip: 'مشاركة',
+          icon: Icon(Icons.share_rounded, color: primary, size: 18),
+          onPressed: () => Share.share(text),
+        ),
+        IconButton(
+          tooltip: 'حفظ في الإشارات',
+          icon: Icon(Icons.bookmark_add_outlined, color: primary, size: 18),
+          onPressed: () async {
+            await LocalStorage().addBookmark(bookmarkKey);
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('حُفظ في الإشارات',
+                      style: TextStyle(fontFamily: 'Amiri')),
+                  duration: Duration(seconds: 2),
+                ),
+              );
+            }
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// مواقيت اليوم كلها مع المدينة وطريقة الحساب، تحت بطاقة الصلاة القادمة.
+class _TodayPrayerStrip extends ConsumerWidget {
+  final PrayerScheduleModel schedule;
+  const _TodayPrayerStrip({required this.schedule});
+
+  String _fmt(DateTime t) {
+    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final times = <(String, DateTime)>[
+      ('الفجر', schedule.fajr),
+      ('الشروق', schedule.sunrise),
+      ('الظهر', schedule.dhuhr),
+      ('العصر', schedule.asr),
+      ('المغرب', schedule.maghrib),
+      ('العشاء', schedule.isha),
+    ];
+    final methodId = LocalStorage()
+        .getString('prayer_calc_method', defaultValue: 'egyptian');
+    final methodName = kPrayerCalcMethods
+        .firstWhere((m) => m.id == methodId,
+            orElse: () => kPrayerCalcMethods.first)
+        .nameAr;
+    return GestureDetector(
+      onTap: () => context.push('/prayer-times'),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+          border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                for (final (name, time) in times)
+                  Column(
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          color: name == schedule.nextPrayerName
+                              ? cs.primary
+                              : cs.onSurface.withValues(alpha: 0.65),
+                          fontFamily: 'Amiri',
+                          fontSize: 11,
+                          fontWeight: name == schedule.nextPrayerName
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        _fmt(time),
+                        style: TextStyle(
+                          color: name == schedule.nextPrayerName
+                              ? cs.primary
+                              : cs.onSurface,
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            FutureBuilder(
+              future: ref.read(locationServiceProvider).getSelectedCity(),
+              builder: (context, snap) => Text(
+                '${snap.data?.name ?? 'الموقع الحالي'} • $methodName',
+                style: TextStyle(
+                  color: cs.onSurface.withValues(alpha: 0.55),
+                  fontFamily: 'Amiri',
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -724,19 +886,19 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
-                                          item.color.withValues(alpha: 0.22),
-                                          item.color.withValues(alpha: 0.08),
+                                          primary.withValues(alpha: 0.22),
+                                          primary.withValues(alpha: 0.08),
                                         ],
                                         begin: Alignment.topRight,
                                         end: Alignment.bottomLeft,
                                       ),
                                       borderRadius: BorderRadius.circular(11),
                                       border: Border.all(
-                                        color: item.color.withValues(alpha: 0.45),
+                                        color: primary.withValues(alpha: 0.45),
                                         width: 1.1,
                                       ),
                                     ),
-                                    child: Icon(item.icon, color: item.color, size: 20),
+                                    child: Icon(item.icon, color: primary, size: 20),
                                   ),
                                   title: Text(
                                     item.name,
@@ -950,19 +1112,19 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
-                                          item.color.withValues(alpha: 0.22),
-                                          item.color.withValues(alpha: 0.08),
+                                          primary.withValues(alpha: 0.22),
+                                          primary.withValues(alpha: 0.08),
                                         ],
                                         begin: Alignment.topRight,
                                         end: Alignment.bottomLeft,
                                       ),
                                       borderRadius: BorderRadius.circular(11),
                                       border: Border.all(
-                                        color: item.color.withValues(alpha: 0.45),
+                                        color: primary.withValues(alpha: 0.45),
                                         width: 1.1,
                                       ),
                                     ),
-                                    child: Icon(item.icon, color: item.color, size: 20),
+                                    child: Icon(item.icon, color: primary, size: 20),
                                   ),
                                   title: Text(
                                     item.name,
@@ -1105,19 +1267,19 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              item.color.withValues(alpha: 0.22),
-                              item.color.withValues(alpha: 0.08),
+                              primary.withValues(alpha: 0.22),
+                              primary.withValues(alpha: 0.08),
                             ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
                           borderRadius: BorderRadius.circular(11),
                           border: Border.all(
-                            color: item.color.withValues(alpha: 0.45),
+                            color: primary.withValues(alpha: 0.45),
                             width: 1.1,
                           ),
                         ),
-                        child: Icon(item.icon, color: item.color, size: 20),
+                        child: Icon(item.icon, color: primary, size: 20),
                       ),
                       const SizedBox(height: 6),
                       Text(

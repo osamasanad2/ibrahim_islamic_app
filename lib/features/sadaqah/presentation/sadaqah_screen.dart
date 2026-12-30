@@ -63,7 +63,7 @@ class _SadaqahScreenState extends ConsumerState<SadaqahScreen> {
             Container(
               padding: const EdgeInsets.all(AppDimensions.xl),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.navyLight, Color(0xFF1E3A6E)]),
+                gradient: LinearGradient(colors: [AppColors.navyLight, Color(0xFF1E3A6E)]),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
                 border: Border.all(color: AppColors.goldMuted),
               ),
@@ -71,13 +71,13 @@ class _SadaqahScreenState extends ConsumerState<SadaqahScreen> {
                 children: [
                   const Text('إجمالي الصدقات', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16)),
                   const SizedBox(height: AppDimensions.sm),
-                  Text('\$${notifier.total.toStringAsFixed(2)}', style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 36, fontWeight: FontWeight.w900)),
+                  Text('\$${notifier.total.toStringAsFixed(2)}', style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 36, fontWeight: FontWeight.w900)),
                   Text('${notifier.count} مرة', style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 14)),
                 ],
               ),
             ),
             const SizedBox(height: AppDimensions.xl),
-            const Text('إضافة جديدة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700)),
+            Text('إضافة جديدة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: AppDimensions.md),
             Row(
               children: _types.map((t) => Expanded(
@@ -139,7 +139,7 @@ class _SadaqahScreenState extends ConsumerState<SadaqahScreen> {
             ),
             if (log.isNotEmpty) ...[
               const SizedBox(height: AppDimensions.xl),
-              const Divider(color: AppColors.goldMuted),
+              Divider(color: AppColors.goldMuted),
               const SizedBox(height: AppDimensions.md),
               ...log.reversed.map((e) => Container(
                 margin: const EdgeInsets.only(bottom: AppDimensions.sm),
@@ -152,7 +152,7 @@ class _SadaqahScreenState extends ConsumerState<SadaqahScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(e.type, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
+                    Text(e.type, style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
                     Text('\$${e.amount.toStringAsFixed(2)}', style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w700)),
                   ],
                 ),

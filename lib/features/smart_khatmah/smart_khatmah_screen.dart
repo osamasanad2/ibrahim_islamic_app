@@ -285,7 +285,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
           backgroundColor: AppColors.navy,
           elevation: 0,
           centerTitle: true,
-          iconTheme: const IconThemeData(color: AppColors.goldLight),
+          iconTheme: IconThemeData(color: AppColors.goldLight),
           title: const Text(
             'مُتتبع الختمة الذكي',
             style: TextStyle(
@@ -558,7 +558,7 @@ class _SmartKhatmahScreenState extends State<SmartKhatmahScreen> {
                   onPressed: () => context.push('/mushaf'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.goldLight,
-                    side: const BorderSide(color: AppColors.gold),
+                    side: BorderSide(color: AppColors.gold),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

@@ -12,6 +12,9 @@ import '../../../core/services/locale_provider.dart';
 import '../../../core/providers/mushaf_style_provider.dart';
 import '../../../core/widgets/printed_mushaf_page.dart';
 
+/// رقم واتساب المطور لمراسلته من التطبيق (يُستبدل عند إرسال Dam رقمًا جديدًا).
+const String kDeveloperWhatsApp = '00967774561368';
+
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -496,6 +499,13 @@ class ProfileScreen extends ConsumerWidget {
       children: [
         _buildMenuItem(
           context: context,
+          icon: Icons.settings_rounded,
+          title: 'الإعدادات',
+          subtitle: 'الإشعارات والمواقيت والتخزين والخصوصية',
+          onTap: () => context.push('/settings'),
+        ),
+        _buildMenuItem(
+          context: context,
           icon: Icons.notifications,
           title: 'الإشعارات',
           onTap: () => context.push('/notification-settings'),
@@ -835,8 +845,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _openWhatsApp() async {
-    const phone = '00967774561368';
-    final url = Uri.parse('https://wa.me/$phone');
+    final url = Uri.parse('https://wa.me/$kDeveloperWhatsApp');
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }

@@ -138,7 +138,7 @@ class _DuaScreenState extends State<DuaScreen> with TickerProviderStateMixin {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : Directionality(
               textDirection: TextDirection.rtl,
               child: Column(

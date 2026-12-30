@@ -77,7 +77,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.work_outline, color: AppColors.gold),
+            icon: Icon(Icons.work_outline, color: AppColors.gold),
             tooltip: 'حقيبة الحاج',
             onPressed: () => _showPilgrimBagSheet(context),
           ),
@@ -145,7 +145,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
             child: LinearProgressIndicator(
               value: progress / 100,
               backgroundColor: AppColors.navyLight,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold),
               minHeight: 6,
             ),
           ),
@@ -257,7 +257,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
             ),
           ),
           trailing: isComplete
-              ? const Icon(Icons.check_circle, color: AppColors.gold, size: 22)
+              ? Icon(Icons.check_circle, color: AppColors.gold, size: 22)
               : const Icon(Icons.expand_more, color: AppColors.textOnDarkMuted),
           children: [
             _buildDescription(step.description),
@@ -476,7 +476,7 @@ class _HajjScreenState extends ConsumerState<HajjScreen>
                       value: bagTotal > 0 ? bagDone / bagTotal : 0,
                       backgroundColor: AppColors.navy,
                       valueColor:
-                          const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                          AlwaysStoppedAnimation<Color>(AppColors.gold),
                       minHeight: 6,
                     ),
                   ),

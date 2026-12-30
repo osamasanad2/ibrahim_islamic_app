@@ -260,7 +260,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('مزود الخدمة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
+                  Text('مزود الخدمة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: tempProvider,
@@ -281,7 +281,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text('النموذج', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
+                  Text('النموذج', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: models.contains(tempModel) ? tempModel : currentProv.defaultModel,
@@ -297,7 +297,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  Text(currentProv.apiKeyLabel, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
+                  Text(currentProv.apiKeyLabel, style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: apiCtrl,
@@ -360,7 +360,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: _testing
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.navy))
+                          ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.navy))
                           : const Icon(Icons.wifi_find, size: 20),
                       label: Text(_testing ? 'جاري الاختبار...' : '🔍 اختبار الاتصال'),
                     ),
@@ -459,7 +459,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   Navigator.pop(ctx);
                   _updateApiInfo();
                 },
-                child: const Text('حفظ', style: TextStyle(color: AppColors.gold)),
+                child: Text('حفظ', style: TextStyle(color: AppColors.gold)),
               ),
             ],
           );
@@ -473,12 +473,12 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          const Icon(Icons.open_in_new, color: AppColors.goldMuted, size: 14),
+          Icon(Icons.open_in_new, color: AppColors.goldMuted, size: 14),
           const SizedBox(width: 6),
           Text('$label — ', style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 11)),
           GestureDetector(
             onTap: () => context.push('/ai-assistant'),
-            child: Text(url, style: const TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 11, decoration: TextDecoration.underline)),
+            child: Text(url, style: TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 11, decoration: TextDecoration.underline)),
           ),
         ],
       ),
@@ -503,7 +503,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            const Icon(Icons.mosque, color: AppColors.gold, size: 20),
+            Icon(Icons.mosque, color: AppColors.gold, size: 20),
             const SizedBox(width: 8),
             const Text('إبراهيم AI'),
             if (_apiInfo.isNotEmpty) ...[
@@ -514,7 +514,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   color: AppColors.goldMuted,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(_apiInfo, style: const TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 9)),
+                child: Text(_apiInfo, style: TextStyle(color: AppColors.goldLight, fontFamily: 'Inter', fontSize: 9)),
               ),
             ],
           ],
@@ -523,12 +523,12 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add, color: AppColors.gold),
+            icon: Icon(Icons.add, color: AppColors.gold),
             tooltip: 'محادثة جديدة',
             onPressed: _newSession,
           ),
           IconButton(
-            icon: const Icon(Icons.settings, color: AppColors.gold),
+            icon: Icon(Icons.settings, color: AppColors.gold),
             onPressed: _showApiSetup,
           ),
         ],
@@ -555,7 +555,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  const Icon(Icons.history, color: AppColors.gold, size: 24),
+                  Icon(Icons.history, color: AppColors.gold, size: 24),
                   const SizedBox(width: 10),
                   const Text('المحادثات السابقة',
                     style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700)),
@@ -578,7 +578,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 ],
               ),
             ),
-            const Divider(color: AppColors.goldMuted, height: 1),
+            Divider(color: AppColors.goldMuted, height: 1),
             Expanded(
               child: _sessions.isEmpty
                   ? const Center(
@@ -656,7 +656,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
             ),
             child: Center(
               child: Text(_suggestions[i],
-                style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 13)),
+                style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 13)),
             ),
           ),
         ),

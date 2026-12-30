@@ -49,7 +49,7 @@ class _HijriDateCardState extends State<HijriDateCard> {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
               ),
-              child: const Icon(Icons.calendar_month, color: AppColors.gold, size: 22),
+              child: Icon(Icons.calendar_month, color: AppColors.gold, size: 22),
             ),
             const SizedBox(width: AppDimensions.md),
             Expanded(
@@ -76,7 +76,7 @@ class _HijriDateCardState extends State<HijriDateCard> {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 12),
+            Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 12),
           ],
         ),
       ),

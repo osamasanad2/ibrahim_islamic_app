@@ -23,7 +23,7 @@ class AsbabBookScreen extends ConsumerWidget {
         elevation: 0,
       ),
       body: surahsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+        loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
         error: (_, __) => const Center(
           child: Text(
             'تعذر تحميل البيانات',
@@ -31,7 +31,7 @@ class AsbabBookScreen extends ConsumerWidget {
           ),
         ),
         data: (surahs) => async.when(
-          loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+          loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
           error: (_, __) => const Center(
             child: Text(
               'تعذر تحميل الكتاب',
@@ -76,7 +76,7 @@ class _BookContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppDimensions.sm),
-                const Divider(color: AppColors.goldMuted),
+                Divider(color: AppColors.goldMuted),
                 const SizedBox(height: AppDimensions.sm),
               ],
             ),
@@ -127,7 +127,7 @@ class _BookHeader extends StatelessWidget {
               color: AppColors.gold.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
             ),
-            child: const Icon(Icons.menu_book, color: AppColors.gold, size: 36),
+            child: Icon(Icons.menu_book, color: AppColors.gold, size: 36),
           ),
           const SizedBox(height: AppDimensions.md),
           const Text(
@@ -176,7 +176,7 @@ class _BookHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppDimensions.md),
-          const Divider(color: AppColors.goldMuted),
+          Divider(color: AppColors.goldMuted),
           const SizedBox(height: AppDimensions.sm),
           Row(
             children: [
@@ -290,7 +290,7 @@ class _SurahCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_left, color: AppColors.goldMuted, size: 20),
+                Icon(Icons.chevron_left, color: AppColors.goldMuted, size: 20),
               ],
             ),
           ),

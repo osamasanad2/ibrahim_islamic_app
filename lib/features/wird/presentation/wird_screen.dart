@@ -58,7 +58,7 @@ class WirdScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(AppDimensions.xl),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.navyLight, Color(0xFF1E3A6E)]),
+                gradient: LinearGradient(colors: [AppColors.navyLight, Color(0xFF1E3A6E)]),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
                 border: Border.all(color: AppColors.goldMuted),
               ),
@@ -66,14 +66,14 @@ class WirdScreen extends ConsumerWidget {
                 children: [
                   const Text('تقدمك اليوم', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16)),
                   const SizedBox(height: AppDimensions.sm),
-                  Text('${notifier.completedCount}/${wird.length}', style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 36, fontWeight: FontWeight.w900)),
+                  Text('${notifier.completedCount}/${wird.length}', style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 36, fontWeight: FontWeight.w900)),
                   const SizedBox(height: AppDimensions.md),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                     child: LinearProgressIndicator(
                       value: notifier.progress,
                       backgroundColor: AppColors.goldMuted,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold),
                       minHeight: 8,
                     ),
                   ),

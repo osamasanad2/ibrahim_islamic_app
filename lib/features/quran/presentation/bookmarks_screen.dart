@@ -55,7 +55,7 @@ class BookmarksScreen extends ConsumerWidget {
         elevation: 0,
       ),
       body: bookmarksAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+        loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
         error: (e, _) => Center(
           child: Text('خطأ: $e', style: const TextStyle(color: Colors.red, fontFamily: 'Amiri')),
         ),
@@ -72,7 +72,7 @@ class BookmarksScreen extends ConsumerWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.goldMuted),
                     ),
-                    child: const Icon(Icons.bookmark_border, color: AppColors.gold, size: 40),
+                    child: Icon(Icons.bookmark_border, color: AppColors.gold, size: 40),
                   ),
                   const SizedBox(height: AppDimensions.lg),
                   const Text(
@@ -171,19 +171,19 @@ class _BookmarkCardState extends State<_BookmarkCard> {
               children: [
                 Container(
                   width: 28, height: 28,
-                  decoration: const BoxDecoration(color: AppColors.goldMuted, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: AppColors.goldMuted, shape: BoxShape.circle),
                   child: Center(
                     child: Text('${widget.ayahNumber}',
-                      style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(width: AppDimensions.sm),
                 Text(widget.surahName,
-                  style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700)),
+                  style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700)),
                 const Spacer(),
                 GestureDetector(
                   onTap: _remove,
-                  child: const Icon(Icons.bookmark_remove, color: AppColors.goldMuted, size: 20),
+                  child: Icon(Icons.bookmark_remove, color: AppColors.goldMuted, size: 20),
                 ),
               ],
             ),

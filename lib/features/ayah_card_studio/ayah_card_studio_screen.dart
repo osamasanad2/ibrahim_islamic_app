@@ -265,7 +265,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
             IconButton(
               tooltip: 'آية عشوائية',
               onPressed: _isLoadingAyahs ? null : _pickRandomAyah,
-              icon: const Icon(Icons.shuffle_rounded, color: AppColors.gold),
+              icon: Icon(Icons.shuffle_rounded, color: AppColors.gold),
             ),
           ],
         ),
@@ -471,7 +471,7 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 18),
+              Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 18),
               const SizedBox(width: 8),
               const Text(
                 'اختيار الآية',
@@ -598,11 +598,11 @@ class _AyahCardStudioScreenState extends State<AyahCardStudioScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.goldMuted),
+        borderSide: BorderSide(color: AppColors.goldMuted),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.gold),
+        borderSide: BorderSide(color: AppColors.gold),
       ),
     );
   }

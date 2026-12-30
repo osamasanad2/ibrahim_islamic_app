@@ -41,7 +41,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : ListView.builder(
               padding: const EdgeInsets.all(AppDimensions.lg),
               itemCount: _chapters.length,
@@ -94,7 +94,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                                 ),
                               ),
                               Badge(
-                                label: Text('${sections.length}', style: const TextStyle(fontSize: 11, color: AppColors.navy)),
+                                label: Text('${sections.length}', style: TextStyle(fontSize: 11, color: AppColors.navy)),
                                 backgroundColor: AppColors.gold,
                                 textColor: AppColors.navy,
                               ),

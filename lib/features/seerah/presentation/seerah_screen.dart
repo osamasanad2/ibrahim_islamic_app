@@ -77,7 +77,7 @@ class _SeerahScreenState extends State<SeerahScreen> {
     return Scaffold(
       backgroundColor: AppColors.navy,
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(child: _buildHeader()),
@@ -202,7 +202,7 @@ class _SeerahScreenState extends State<SeerahScreen> {
                 const Icon(Icons.check_circle, color: AppColors.success, size: 14),
                 const SizedBox(width: 6),
                 Text('$readCount من $totalChapters فصول',
-                  style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 12)),
+                  style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Amiri', fontSize: 12)),
               ],
             ),
             const SizedBox(height: AppDimensions.sm),
@@ -242,7 +242,7 @@ class _SeerahScreenState extends State<SeerahScreen> {
                 onTap: () => setState(() => _showAllBooks = !_showAllBooks),
                 child: Text(
                   _showAllBooks ? 'إخفاء' : 'عرض الكل',
-                  style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12),
+                  style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12),
                 ),
               ),
             ],
@@ -315,7 +315,7 @@ class _ChapterCard extends StatelessWidget {
                       child: read
                           ? const Icon(Icons.check, color: AppColors.success, size: 18)
                           : Text('$index',
-                              style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700)),
+                              style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700)),
                     ),
                   ),
                   const SizedBox(width: AppDimensions.md),
@@ -333,7 +333,7 @@ class _ChapterCard extends StatelessWidget {
             ),
           ),
           if (expanded) ...[
-            const Divider(color: AppColors.goldMuted, height: 1),
+            Divider(color: AppColors.goldMuted, height: 1),
             Padding(
               padding: const EdgeInsets.all(AppDimensions.md),
               child: Column(
@@ -348,7 +348,7 @@ class _ChapterCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(bottom: AppDimensions.sm),
                             child: Text(section.title!,
-                              style: const TextStyle(color: AppColors.goldLight, fontFamily: 'Amiri', fontSize: 15, fontWeight: FontWeight.w700)),
+                              style: TextStyle(color: AppColors.goldLight, fontFamily: 'Amiri', fontSize: 15, fontWeight: FontWeight.w700)),
                           ),
                         Text(section.text,
                           textDirection: TextDirection.rtl,
@@ -419,7 +419,7 @@ class _MiniBookCard extends StatelessWidget {
               maxLines: 2, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 2),
             Text(book['author'] as String? ?? '',
-              style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 10)),
+              style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 10)),
           ],
         ),
       ),
@@ -464,11 +464,11 @@ class _SeerahBookCard extends StatelessWidget {
                     style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(book['author'] as String? ?? '',
-                    style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12)),
+                    style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12)),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 14),
+            Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 14),
           ],
         ),
       ),

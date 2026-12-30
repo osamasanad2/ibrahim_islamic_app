@@ -31,10 +31,14 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
 final prayerScheduleProvider = FutureProvider<PrayerScheduleModel>((ref) async {
   final location = await ref.read(locationServiceProvider).getCurrentLocation();
   final selected = await ref.read(locationServiceProvider).getSelectedCity();
+  final storage = LocalStorage();
   return PrayerCalculator.calculate(
     latitude: location.latitude,
     longitude: location.longitude,
     fajrAngle: selected?.fajrAngle ?? 18.0,
     ishaAngle: selected?.ishaAngle ?? 17.0,
+    methodId: storage.getString('prayer_calc_method',
+        defaultValue: 'egyptian'),
+    hanafiAsr: storage.getBool('prayer_asr_hanafi'),
   );
 });

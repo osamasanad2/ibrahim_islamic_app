@@ -639,7 +639,7 @@ class _WomensSectionScreenState extends ConsumerState<WomensSectionScreen> {
           fontWeight: FontWeight.w700,
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.gold),
+          icon: Icon(Icons.arrow_back_rounded, color: AppColors.gold),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
