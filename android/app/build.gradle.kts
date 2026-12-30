@@ -35,7 +35,8 @@ plugins {
 android {
     namespace = "com.ibrahim.islamic.ibrahim"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Match whisper_ggml's pinned NDK so CI builds one native toolchain.
+    ndkVersion = "29.0.13113456"
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
