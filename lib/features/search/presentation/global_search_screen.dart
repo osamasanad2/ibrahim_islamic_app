@@ -62,7 +62,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               decoration: InputDecoration(
                 hintText: 'ابحث في القرآن، الحديث، الأدعية، الأذكار، الكتب...',
                 hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 14),
-                prefixIcon: const Icon(Icons.search, color: AppColors.gold),
+                prefixIcon: Icon(Icons.search, color: AppColors.gold),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.close, color: AppColors.textOnDarkMuted),
@@ -216,7 +216,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           decoration: BoxDecoration(color: AppColors.gold.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
           child: Center(
             child: Text('$surahNum:$ayahNum',
-              style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700)),
+              style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700)),
           ),
         ),
         title: Text(r['arabic'] as String? ?? '',

@@ -52,7 +52,7 @@ class _CollectionCard extends StatelessWidget {
                 color: AppColors.goldMuted.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
               ),
-              child: const Icon(Icons.auto_stories, color: AppColors.gold, size: 28),
+              child: Icon(Icons.auto_stories, color: AppColors.gold, size: 28),
             ),
             const SizedBox(width: AppDimensions.lg),
             Expanded(
@@ -88,7 +88,7 @@ class _CollectionCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 16),
+            Icon(Icons.arrow_forward_ios, color: AppColors.goldMuted, size: 16),
           ],
         ),
       ),

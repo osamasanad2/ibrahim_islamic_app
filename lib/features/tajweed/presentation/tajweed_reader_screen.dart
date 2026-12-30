@@ -43,8 +43,8 @@ class _TajweedReaderScreenState extends ConsumerState<TajweedReaderScreen> {
             const SizedBox(height: 8),
             Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.gold.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 16),
-            const Text('اختر سورة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
-            const Divider(color: AppColors.goldMuted),
+            Text('اختر سورة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+            Divider(color: AppColors.goldMuted),
             Expanded(
               child: ListView.builder(
                 itemCount: surahs.length,
@@ -62,7 +62,7 @@ class _TajweedReaderScreenState extends ConsumerState<TajweedReaderScreen> {
                     ),
                     title: Text(s.nameArabic, style: TextStyle(color: isCurrent ? AppColors.gold : AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16)),
                     subtitle: Text(s.revelationType == 'Meccan' ? 'مكية' : 'مدنية', style: const TextStyle(color: AppColors.textOnDarkMuted, fontSize: 11)),
-                    trailing: isCurrent ? const Icon(Icons.check, color: AppColors.gold) : null,
+                    trailing: isCurrent ? Icon(Icons.check, color: AppColors.gold) : null,
                     onTap: () {
                       Navigator.pop(ctx);
                       context.go('/tajweed-reader', extra: {'surah': s.number, 'surahName': s.nameArabic});
@@ -331,7 +331,7 @@ class _TajweedReaderScreenState extends ConsumerState<TajweedReaderScreen> {
         actions: [
           IconButton(
             onPressed: _showSurahPicker,
-            icon: const Icon(Icons.list, color: AppColors.goldMuted),
+            icon: Icon(Icons.list, color: AppColors.goldMuted),
             tooltip: 'قائمة السور',
           ),
           IconButton(
@@ -591,7 +591,7 @@ class _TajweedAyahCardState extends State<_TajweedAyahCard> {
                 ),
           if (widget.ayah.translation != null) ...[
             const SizedBox(height: AppDimensions.md),
-            const Divider(color: AppColors.goldMuted),
+            Divider(color: AppColors.goldMuted),
             const SizedBox(height: AppDimensions.sm),
             Text(
               widget.ayah.translation!,
@@ -694,7 +694,7 @@ class _TajweedTafsirSheetState extends ConsumerState<_TajweedTafsirSheet>
             tabs: tabLabels.map((l) => Tab(text: l)).toList(),
             isScrollable: true,
           ),
-          const Divider(color: AppColors.goldMuted, height: 1),
+          Divider(color: AppColors.goldMuted, height: 1),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -897,7 +897,7 @@ class _TajweedAsbabTab extends ConsumerWidget {
                             color: AppColors.gold.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                           ),
-                          child: const Text('سبب نزول السورة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
+                          child: Text('سبب نزول السورة', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
                         ),
                         const SizedBox(height: AppDimensions.sm),
                         Text(surahEntry.text,

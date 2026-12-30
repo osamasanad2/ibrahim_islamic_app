@@ -30,7 +30,7 @@ class AsbabSurahDetailScreen extends ConsumerWidget {
         elevation: 0,
       ),
       body: generalAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+        loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
         error: (_, __) => const Center(
           child: Text(
             'تعذر تحميل البيانات',
@@ -50,7 +50,7 @@ class AsbabSurahDetailScreen extends ConsumerWidget {
           final entry = generalEntry ?? initialEntry;
 
           return allAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+            loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
             error: (_, __) => _DetailContent(entry: entry!, specificEntries: []),
             data: (allEntries) {
               final specific = allEntries
@@ -128,7 +128,7 @@ class _DetailContent extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppDimensions.md),
-                const Divider(color: AppColors.goldMuted),
+                Divider(color: AppColors.goldMuted),
                 const SizedBox(height: AppDimensions.md),
                 Text(
                   entry.text,

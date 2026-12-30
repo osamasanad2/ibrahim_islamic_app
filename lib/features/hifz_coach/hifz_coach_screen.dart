@@ -543,7 +543,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
           actions: [
             IconButton(
               tooltip: 'اختبار التسميع',
-              icon: const Icon(Icons.mic_rounded, color: AppColors.gold),
+              icon: Icon(Icons.mic_rounded, color: AppColors.gold),
               onPressed: () => context.push('/quran-recitation'),
             ),
           ],
@@ -826,7 +826,7 @@ class _HifzCoachScreenState extends State<HifzCoachScreen> {
               value: entry.masteryLevel / 100,
               minHeight: 6,
               backgroundColor: AppColors.navy,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold),
             ),
           ),
           const SizedBox(height: 14),
@@ -1152,7 +1152,7 @@ class _AyahNumberField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.gold),
+          borderSide: BorderSide(color: AppColors.gold),
         ),
       ),
     );

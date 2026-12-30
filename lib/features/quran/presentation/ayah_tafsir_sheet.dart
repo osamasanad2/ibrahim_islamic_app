@@ -866,7 +866,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     final cardBg = night ? const Color(0xFF1D2638) : Colors.white;
     final textColor = night ? Colors.white : const Color(0xFF1F1B16);
     final mutedColor = night ? Colors.white60 : Colors.black54;
-    final gold = night ? AppColors.gold : const Color(0xFFB5892A);
+    final gold = night ? AppColors.gold : Color(0xFFB5892A);
 
     final picked = await showModalBottomSheet<String>(
       context: context,
@@ -1020,7 +1020,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     final dialogBg = night ? const Color(0xFF1D2638) : const Color(0xFFFBF8F1);
     final textColor = night ? Colors.white : const Color(0xFF1F1B16);
     final mutedColor = night ? Colors.white60 : Colors.black54;
-    final gold = night ? AppColors.gold : const Color(0xFFB5892A);
+    final gold = night ? AppColors.gold : Color(0xFFB5892A);
 
     final result = await showDialog<({int from, int to, int maxRepeats})>(
       context: context,

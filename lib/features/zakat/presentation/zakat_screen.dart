@@ -122,7 +122,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
       style: const TextStyle(color: AppColors.textOnDark),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri'),
+        labelStyle: TextStyle(color: AppColors.gold, fontFamily: 'Amiri'),
         hintText: hint,
         hintStyle: const TextStyle(color: AppColors.textOnDarkMuted),
         prefixIcon: Icon(icon, color: AppColors.goldMuted),
@@ -134,7 +134,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-          borderSide: const BorderSide(color: AppColors.goldMuted),
+          borderSide: BorderSide(color: AppColors.goldMuted),
         ),
       ),
     );
@@ -163,7 +163,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           const SizedBox(height: 8),
           Text(
             '\$${_totalZakat.toStringAsFixed(2)}',
-            style: const TextStyle(color: AppColors.navy, fontSize: 36, fontWeight: FontWeight.w900, fontFamily: 'Inter'),
+            style: TextStyle(color: AppColors.navy, fontSize: 36, fontWeight: FontWeight.w900, fontFamily: 'Inter'),
           ),
           if (_totalZakat == 0)
             const Text(

@@ -462,7 +462,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
               child: LinearProgressIndicator(
                 value: progress,
                 backgroundColor: AppColors.navy,
-                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold),
                 minHeight: 6,
               ),
             ),
@@ -591,7 +591,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
             ),
             const SizedBox(height: AppDimensions.xs),
             if (unlocked)
-              const Icon(Icons.check_circle, color: AppColors.gold, size: 16)
+              Icon(Icons.check_circle, color: AppColors.gold, size: 16)
             else
               Column(
                 children: [
@@ -675,7 +675,7 @@ class _SocialScreenState extends ConsumerState<SocialScreen>
             ],
           ),
           const SizedBox(height: AppDimensions.lg),
-          const Divider(color: AppColors.goldMuted),
+          Divider(color: AppColors.goldMuted),
           const SizedBox(height: AppDimensions.sm),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

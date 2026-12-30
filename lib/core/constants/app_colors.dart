@@ -2,13 +2,33 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // ──────────────────────────────────────────────
-  // Dark Theme Palette (ليلي - Eye-friendly)
+  // ألوان الثيم النشط: تُضبط من buildPortfolioTheme عند كل بناء،
+  // فتصل الثيمات العشرة إلى كل قسم يستخدم AppColors.
   // ──────────────────────────────────────────────
-  static const navy        = Color(0xFF0F1C3A);
-  static const navyLight   = Color(0xFF1A2C4E);
-  static const gold        = Color(0xFFC9A84C);
-  static const goldLight   = Color(0xFFE8C97A);
-  static const goldMuted   = Color(0x26C9A84C);
+  static Color _accent = const Color(0xFFC9A84C);
+  static Color _darkBg = const Color(0xFF0F1C3A);
+  static Color _darkCard = const Color(0xFF1A2C4E);
+  static Color _lightBg = const Color(0xFFF7F5F0);
+
+  static void applyPalette({
+    required Color accent,
+    required Color darkBg,
+    required Color darkCard,
+    required Color lightBg,
+  }) {
+    _accent = accent;
+    _darkBg = darkBg;
+    _darkCard = darkCard;
+    _lightBg = lightBg;
+  }
+
+  static Color get accent => _accent;
+  static Color get navy => _darkBg;
+  static Color get navyLight => _darkCard;
+  static Color get gold => _accent;
+  static Color get goldLight =>
+      Color.lerp(_accent, Colors.white, 0.35) ?? _accent;
+  static Color get goldMuted => _accent.withValues(alpha: 0.15);
 
   // Neutrals
   static const white       = Color(0xFFFFFFFF);
@@ -37,27 +57,27 @@ class _DarkPalette {
   const _DarkPalette();
 
   // Backgrounds — warm dark blue-grays (no pure black)
-  Color get background     => const Color(0xFF0D1117);
+  Color get background     => AppColors._darkBg;
   Color get backgroundAlt  => const Color(0xFF131822);
-  Color get surface        => const Color(0xFF1C2536);
+  Color get surface        => AppColors._darkCard;
   Color get surfaceHover   => const Color(0xFF263041);
   Color get surfaceNav     => const Color(0xFF101828);
-  Color get surfaceCard    => const Color(0xFF1E293B);
+  Color get surfaceCard    => AppColors._darkCard;
 
   // Primary — warm Islamic gold
-  Color get primary        => const Color(0xFFD4AF37);
-  Color get primaryLight   => const Color(0xFFE8C97A);
-  Color get primaryMuted   => const Color(0x33D4AF37);
+  Color get primary        => AppColors._accent;
+  Color get primaryLight   => AppColors.goldLight;
+  Color get primaryMuted   => AppColors._accent.withValues(alpha: 0.2);
   Color get primaryDark    => const Color(0xFFB8952E);
 
   // Secondary — calming emerald
-  Color get secondary      => const Color(0xFF2D8A5E);
+  Color get secondary      => AppColors._accent;
   Color get secondaryLight => const Color(0xFF3DAA78);
   Color get secondaryMuted => const Color(0x332D8A5E);
 
   // Accents
-  Color get accentTeal     => const Color(0xFF3A9D8C);
-  Color get accentAmber    => const Color(0xFFC9A84C);
+  Color get accentTeal     => AppColors._accent;
+  Color get accentAmber    => AppColors._accent;
   Color get accentRose     => const Color(0xFFC47272);
 
   // Text
@@ -85,7 +105,7 @@ class _LightPalette {
   const _LightPalette();
 
   // Backgrounds — warm cream / parchment
-  Color get background     => const Color(0xFFF7F5F0);
+  Color get background     => AppColors._lightBg;
   Color get backgroundAlt  => const Color(0xFFF0EDE5);
   Color get surface        => const Color(0xFFFFFDF7);
   Color get surfaceHover   => const Color(0xFFEDE9DF);
@@ -93,19 +113,19 @@ class _LightPalette {
   Color get surfaceCard    => const Color(0xFFFFFDF5);
 
   // Primary — deep navy with warmth
-  Color get primary        => const Color(0xFF1B2A4A);
+  Color get primary        => AppColors._accent;
   Color get primaryLight   => const Color(0xFF2C4068);
   Color get primaryMuted   => const Color(0x331B2A4A);
   Color get primaryDark    => const Color(0xFF0F1C3A);
 
   // Secondary — warm gold
-  Color get secondary      => const Color(0xFFB8953A);
+  Color get secondary      => AppColors._accent;
   Color get secondaryLight => const Color(0xFFD4B85C);
   Color get secondaryMuted => const Color(0x33B8953A);
 
   // Accents
-  Color get accentTeal     => const Color(0xFF2B7A6B);
-  Color get accentAmber    => const Color(0xFFC9A84C);
+  Color get accentTeal     => AppColors._accent;
+  Color get accentAmber    => AppColors._accent;
   Color get accentRose     => const Color(0xFFB86565);
 
   // Text

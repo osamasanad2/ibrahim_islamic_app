@@ -42,7 +42,7 @@ class ContinueReadingCard extends StatelessWidget {
                 color: AppColors.gold.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.menu_book, color: AppColors.gold, size: 20),
+              child: Icon(Icons.menu_book, color: AppColors.gold, size: 20),
             ),
             const SizedBox(width: AppDimensions.md),
             const Expanded(

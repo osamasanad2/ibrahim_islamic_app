@@ -123,7 +123,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen>
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : Stack(
               children: [
                 TabBarView(
@@ -172,7 +172,7 @@ class _MiniPlayer extends ConsumerWidget {
         ),
         decoration: BoxDecoration(
           color: AppColors.navyLight,
-          border: const Border(top: BorderSide(color: AppColors.goldMuted)),
+          border: Border(top: BorderSide(color: AppColors.goldMuted)),
         ),
         child: Row(
           children: [
@@ -183,7 +183,7 @@ class _MiniPlayer extends ConsumerWidget {
                 children: [
                   Text(
                     'بصوت مشاري بن راشد',
-                    style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11),
+                    style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 11),
                   ),
                   Text(
                     '${currentList.length} ذكر',

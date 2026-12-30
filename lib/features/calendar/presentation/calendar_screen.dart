@@ -187,7 +187,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           if (!_isCurrentMonth)
             TextButton.icon(
               onPressed: _goToToday,
-              icon: const Icon(Icons.today, color: AppColors.gold, size: 20),
+              icon: Icon(Icons.today, color: AppColors.gold, size: 20),
               label: const Text(
                 'اليوم',
                 style: TextStyle(
@@ -240,7 +240,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         children: [
           IconButton(
             onPressed: () => _goToMonth(_currentPage - 1),
-            icon: const Icon(Icons.chevron_right, color: AppColors.gold, size: 28),
+            icon: Icon(Icons.chevron_right, color: AppColors.gold, size: 28),
             tooltip: 'الشهر السابق',
           ),
           Expanded(
@@ -271,7 +271,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
           IconButton(
             onPressed: () => _goToMonth(_currentPage + 1),
-            icon: const Icon(Icons.chevron_left, color: AppColors.gold, size: 28),
+            icon: Icon(Icons.chevron_left, color: AppColors.gold, size: 28),
             tooltip: 'الشهر التالي',
           ),
         ],
@@ -474,7 +474,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.event, color: AppColors.gold, size: 20),
+            Icon(Icons.event, color: AppColors.gold, size: 20),
             const SizedBox(width: AppDimensions.sm),
             Text(
               _selectedDay != null

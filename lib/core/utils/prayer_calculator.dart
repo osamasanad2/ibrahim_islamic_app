@@ -38,6 +38,50 @@ class PrayerScheduleModel {
   }
 }
 
+/// طرق حساب المواقيت المتاحة في الإعدادات (معرّف، اسم عربي).
+const List<({String id, String nameAr})> kPrayerCalcMethods = [
+  (id: 'egyptian', nameAr: 'الهيئة المصرية العامة للمساحة'),
+  (id: 'ummAlQura', nameAr: 'أم القرى (مكة المكرمة)'),
+  (id: 'muslimWorldLeague', nameAr: 'رابطة العالم الإسلامي'),
+  (id: 'karachi', nameAr: 'جامعة العلوم الإسلامية (كراتشي)'),
+  (id: 'kuwait', nameAr: 'الكويت'),
+  (id: 'qatar', nameAr: 'قطر'),
+  (id: 'dubai', nameAr: 'دبي'),
+  (id: 'turkey', nameAr: 'تركيا (ديانت)'),
+  (id: 'northAmerica', nameAr: 'أمريكا الشمالية (ISNA)'),
+  (id: 'singapore', nameAr: 'سنغافورة'),
+  (id: 'moonSightingCommittee', nameAr: 'لجنة رؤية الهلال'),
+  (id: 'custom', nameAr: 'زوايا المدينة المختارة'),
+];
+
+CalculationMethod prayerMethodById(String id) {
+  switch (id) {
+    case 'ummAlQura':
+      return CalculationMethod.umm_al_qura;
+    case 'muslimWorldLeague':
+      return CalculationMethod.muslim_world_league;
+    case 'karachi':
+      return CalculationMethod.karachi;
+    case 'kuwait':
+      return CalculationMethod.kuwait;
+    case 'qatar':
+      return CalculationMethod.qatar;
+    case 'dubai':
+      return CalculationMethod.dubai;
+    case 'turkey':
+      return CalculationMethod.turkey;
+    case 'northAmerica':
+      return CalculationMethod.north_america;
+    case 'singapore':
+      return CalculationMethod.singapore;
+    case 'moonSightingCommittee':
+      return CalculationMethod.moon_sighting_committee;
+    case 'egyptian':
+    default:
+      return CalculationMethod.egyptian;
+  }
+}
+
 class PrayerCalculator {
   static PrayerScheduleModel calculate({
     required double latitude,
@@ -45,10 +89,14 @@ class PrayerCalculator {
     DateTime? date,
     double fajrAngle = 18.0,
     double ishaAngle = 17.0,
+    String methodId = 'egyptian',
+    bool hanafiAsr = false,
   }) {
     final coords = Coordinates(latitude, longitude);
-    final params = CalculationParameters(fajrAngle: fajrAngle, ishaAngle: ishaAngle);
-    params.madhab = Madhab.shafi;
+    final params = methodId == 'custom'
+        ? CalculationParameters(fajrAngle: fajrAngle, ishaAngle: ishaAngle)
+        : prayerMethodById(methodId).getParameters();
+    params.madhab = hanafiAsr ? Madhab.hanafi : Madhab.shafi;
     final dateComponents = DateComponents.from(date ?? DateTime.now());
     final prayerTimes = PrayerTimes(coords, dateComponents, params);
 

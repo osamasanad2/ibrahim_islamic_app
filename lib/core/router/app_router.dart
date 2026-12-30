@@ -26,6 +26,8 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/recording/presentation/recording_screen.dart';
 import '../../features/dhikr_reminders/presentation/dhikr_reminders_screen.dart';
 import '../../features/notification_settings/presentation/notification_settings_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/sources_screen.dart';
 import '../../features/search/presentation/global_search_screen.dart';
 import '../../features/mosque_map/presentation/mosque_map_screen.dart';
 import '../../features/sadaqah/presentation/sadaqah_screen.dart';
@@ -189,6 +191,8 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(path: '/global-search', builder: (context, state) => const GlobalSearchScreen()),
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: '/notification-settings', builder: (context, state) => const NotificationSettingsScreen()),
+      GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: '/sources', builder: (context, state) => const SourcesScreen()),
       GoRoute(path: '/recording', builder: (context, state) => const RecordingScreen()),
       GoRoute(path: '/quran-recitation', builder: (context, state) => const QuranRecitationScreen()),
       GoRoute(path: '/mushaf-tajweed', builder: (context, state) => const QuranMushafScreen(tajweedMode: true)),

@@ -93,7 +93,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
         decoration: InputDecoration(
           hintText: 'ابحث عن قصة...',
           hintStyle: TextStyle(color: AppColors.textOnDark.withValues(alpha: 0.5), fontFamily: 'Amiri'),
-          prefixIcon: const Icon(Icons.search, color: AppColors.gold),
+          prefixIcon: Icon(Icons.search, color: AppColors.gold),
           filled: true,
           fillColor: AppColors.navyLight,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMd), borderSide: BorderSide.none),
@@ -150,7 +150,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
 
   Widget _buildContent() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+      return Center(child: CircularProgressIndicator(color: AppColors.gold));
     }
 
     if (_filtered.isEmpty) {

@@ -59,7 +59,7 @@ class _TajweedIndexScreenState extends ConsumerState<TajweedIndexScreen> {
           _buildSearch(),
           Expanded(
             child: surahsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+              loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
               error: (e, _) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -71,7 +71,7 @@ class _TajweedIndexScreenState extends ConsumerState<TajweedIndexScreen> {
                     ElevatedButton(
                       onPressed: () => ref.invalidate(surahListProvider),
                       style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
-                      child: const Text('إعادة المحاولة', style: TextStyle(color: AppColors.navy)),
+                      child: Text('إعادة المحاولة', style: TextStyle(color: AppColors.navy)),
                     ),
                   ],
                 ),
@@ -107,7 +107,7 @@ class _TajweedIndexScreenState extends ConsumerState<TajweedIndexScreen> {
         decoration: InputDecoration(
           hintText: 'ابحث عن سورة...',
           hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16),
-          prefixIcon: const Icon(Icons.search, color: AppColors.gold),
+          prefixIcon: Icon(Icons.search, color: AppColors.gold),
           filled: true,
           fillColor: AppColors.navyLight,
           border: OutlineInputBorder(
@@ -116,11 +116,11 @@ class _TajweedIndexScreenState extends ConsumerState<TajweedIndexScreen> {
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-            borderSide: const BorderSide(color: AppColors.goldMuted),
+            borderSide: BorderSide(color: AppColors.goldMuted),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-            borderSide: const BorderSide(color: AppColors.gold),
+            borderSide: BorderSide(color: AppColors.gold),
           ),
         ),
       ),
@@ -160,7 +160,7 @@ class _TajweedSurahTile extends StatelessWidget {
               child: Center(
                 child: Text(
                   '${surah.number}',
-                  style: const TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
             ),

@@ -52,7 +52,7 @@ class _HadithScreenState extends State<HadithScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : _collection!.chapters.isEmpty
               ? _buildFlatList()
               : _buildChaptersList(),
@@ -161,7 +161,7 @@ class _HadithScreenState extends State<HadithScreen> {
                 ),
               ),
               if (isExpanded) ...[
-                const Divider(color: AppColors.goldMuted, height: 1),
+                Divider(color: AppColors.goldMuted, height: 1),
                 ...chapterHadiths.map((h) => _HadithCard(
                       hadith: h,
                       expanded: _expandedHadithId == h.id,
@@ -299,7 +299,7 @@ class _HadithCardState extends State<_HadithCard> {
           ),
           const SizedBox(height: AppDimensions.sm),
           if (widget.expanded && h.translation.isNotEmpty) ...[
-            const Divider(color: AppColors.goldMuted),
+            Divider(color: AppColors.goldMuted),
             const SizedBox(height: AppDimensions.sm),
             Text(
               h.translation,

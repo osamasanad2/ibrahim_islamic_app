@@ -53,7 +53,7 @@ class _AyahAudioPlayerState extends ConsumerState<AyahAudioPlayer> {
         ),
         child: Center(
           child: _isLoading
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.navy))
+              ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.navy))
               : Icon(
                   _isPlaying ? Icons.pause : Icons.play_arrow,
                   color: _isPlaying ? AppColors.navy : AppColors.gold,

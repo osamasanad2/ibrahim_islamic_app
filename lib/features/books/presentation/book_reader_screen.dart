@@ -270,7 +270,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final paperBg = _isNightMode ? const Color(0xFF141A26) : const Color(0xFFFBF5E6);
-    final appBarBg = _isNightMode ? AppColors.navy : const Color(0xFF2B2118);
+    final appBarBg = _isNightMode ? AppColors.navy : Color(0xFF2B2118);
     final bookTitle = _bookMeta?['title'] as String? ?? 'الكتاب';
 
     return Directionality(
@@ -302,7 +302,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
             if (_pages.isNotEmpty) ...[
               if (_bookmarkedPage > 0 && _currentPageIndex != _bookmarkedPage)
                 IconButton(
-                  icon: const Icon(Icons.bookmark_added_rounded, color: AppColors.gold),
+                  icon: Icon(Icons.bookmark_added_rounded, color: AppColors.gold),
                   tooltip: 'الانتقال للصفحة المحفوظة (ص $_bookmarkedPage)',
                   onPressed: () => _jumpToPage(_bookmarkedPage),
                 ),
@@ -343,7 +343,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
           ],
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+            ? Center(child: CircularProgressIndicator(color: AppColors.gold))
             : _bookMeta == null
                 ? const Center(
                     child: Text(
@@ -356,7 +356,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.menu_book, color: AppColors.goldMuted, size: 64),
+                            Icon(Icons.menu_book, color: AppColors.goldMuted, size: 64),
                             const SizedBox(height: AppDimensions.lg),
                             Text(
                               'محتوى هذا الكتاب قيد الإضافة',
@@ -397,7 +397,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     final currentChapterIdx = (_currentPageIndex >= 0 && _currentPageIndex < _pages.length)
         ? _pages[_currentPageIndex].chapterIndex
         : -1;
-    final drawerBg = _isNightMode ? AppColors.navy : const Color(0xFFF6EFE0);
+    final drawerBg = _isNightMode ? AppColors.navy : Color(0xFFF6EFE0);
     final textColor = _isNightMode ? Colors.white : const Color(0xFF2B2118);
     final mutedColor = _isNightMode ? Colors.white60 : Colors.black54;
 
@@ -418,7 +418,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
               decoration: BoxDecoration(
-                color: _isNightMode ? AppColors.navyLight : const Color(0xFF2B2118),
+                color: _isNightMode ? AppColors.navyLight : Color(0xFF2B2118),
                 border: Border(
                   bottom: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)),
                 ),
@@ -428,7 +428,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.format_list_bulleted_rounded, color: AppColors.gold, size: 22),
+                      Icon(Icons.format_list_bulleted_rounded, color: AppColors.gold, size: 22),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
@@ -464,7 +464,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                     child: LinearProgressIndicator(
                       value: _totalChapters > 0 ? _readChapters.length / _totalChapters : 0,
                       backgroundColor: Colors.white12,
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold),
                       minHeight: 5,
                     ),
                   ),
@@ -504,7 +504,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
             ),
             ListTile(
               dense: true,
-              leading: const Icon(Icons.auto_stories, color: AppColors.gold, size: 20),
+              leading: Icon(Icons.auto_stories, color: AppColors.gold, size: 20),
               title: Text(
                 'غلاف الكتاب',
                 style: TextStyle(
@@ -522,7 +522,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
             if (_bookmarkedPage > 0)
               ListTile(
                 dense: true,
-                leading: const Icon(Icons.bookmark_rounded, color: AppColors.gold, size: 20),
+                leading: Icon(Icons.bookmark_rounded, color: AppColors.gold, size: 20),
                 title: Text(
                   'العودة للصفحة المحفوظة (ص $_bookmarkedPage)',
                   style: const TextStyle(
@@ -625,7 +625,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: borderColor, width: 2),
-          color: _isNightMode ? AppColors.navyLight : const Color(0xFFFFFDF7),
+          color: _isNightMode ? AppColors.navyLight : Color(0xFFFFFDF7),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.12),
@@ -648,7 +648,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.gold, width: 1.5),
                 ),
-                child: const Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 36),
+                child: Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 36),
               ),
               const SizedBox(height: 20),
               Text(
@@ -658,7 +658,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                   fontFamily: 'Amiri',
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: _isNightMode ? AppColors.gold : const Color(0xFF2B2118),
+                  color: _isNightMode ? AppColors.gold : Color(0xFF2B2118),
                 ),
               ),
               if (author.isNotEmpty) ...[
@@ -687,7 +687,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                       fontFamily: 'Amiri',
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: _isNightMode ? AppColors.gold : const Color(0xFF7A5901),
+                      color: _isNightMode ? AppColors.gold : Color(0xFF7A5901),
                     ),
                   ),
                 ),
@@ -741,7 +741,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                       style: TextStyle(fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _isNightMode ? AppColors.gold : const Color(0xFF2B2118),
+                      foregroundColor: _isNightMode ? AppColors.gold : Color(0xFF2B2118),
                       side: BorderSide(color: borderColor),
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -763,7 +763,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     final borderColor = _isNightMode
         ? AppColors.gold.withValues(alpha: 0.25)
         : const Color(0xFFD8C7A2);
-    final accentColor = _isNightMode ? AppColors.gold : const Color(0xFF7A5901);
+    final accentColor = _isNightMode ? AppColors.gold : Color(0xFF7A5901);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -864,7 +864,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   }
 
   Widget _buildBottomBar() {
-    final barBg = _isNightMode ? AppColors.navy : const Color(0xFF2B2118);
+    final barBg = _isNightMode ? AppColors.navy : Color(0xFF2B2118);
     final totalContentPages = _pages.length - 1;
     final pageLabel = _currentPageIndex == 0
         ? 'الغلاف'
@@ -916,7 +916,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.format_list_bulleted_rounded, color: AppColors.gold, size: 16),
+                        Icon(Icons.format_list_bulleted_rounded, color: AppColors.gold, size: 16),
                         const SizedBox(width: 6),
                         Text(
                           pageLabel,

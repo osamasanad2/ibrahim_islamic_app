@@ -95,7 +95,7 @@ class _MosqueMapScreenState extends ConsumerState<MosqueMapScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : _currentPosition == null
               ? const Center(
                   child: Text('تعذر تحديد موقعك، يرجى تفعيل الـ GPS', style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 18)),

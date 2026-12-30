@@ -56,7 +56,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : _story == null
               ? const Center(
                   child: Text('القصة غير موجودة', style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri')),
@@ -107,7 +107,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.auto_stories, size: 48, color: AppColors.gold),
+          Icon(Icons.auto_stories, size: 48, color: AppColors.gold),
           const SizedBox(height: AppDimensions.sm),
           Text(
             _story!.title,

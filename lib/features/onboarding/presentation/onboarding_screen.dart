@@ -81,7 +81,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: AppDimensions.xxl),
                         Text(step.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.w700)),
+                          style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.w700)),
                         const SizedBox(height: AppDimensions.lg),
                         Text(step.description,
                           textAlign: TextAlign.center,

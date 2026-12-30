@@ -66,7 +66,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+          ? Center(child: CircularProgressIndicator(color: AppColors.gold))
           : CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
@@ -179,7 +179,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
           children: [
             Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.gold.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: AppDimensions.xl),
-            Text(name.arabic, style: const TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 36, fontWeight: FontWeight.bold)),
+            Text(name.arabic, style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 36, fontWeight: FontWeight.bold)),
             const SizedBox(height: AppDimensions.sm),
             Text(name.transliteration, style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 14)),
             const SizedBox(height: AppDimensions.lg),
@@ -187,7 +187,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
             const SizedBox(height: AppDimensions.sm),
             Text(name.meaningEn, style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 13, fontStyle: FontStyle.italic)),
             const SizedBox(height: AppDimensions.lg),
-            Text('${name.id} من 99', style: const TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12)),
+            Text('${name.id} من 99', style: TextStyle(color: AppColors.goldMuted, fontFamily: 'Inter', fontSize: 12)),
             const SizedBox(height: AppDimensions.xl),
           ],
         ),
