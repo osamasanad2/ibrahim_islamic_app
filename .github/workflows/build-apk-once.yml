@@ -1,0 +1,51 @@
+name: Build APK once (same signing key)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore same signing key from history (masked)
+        run: |
+          git show 8bd6f40:android/app/ibrahim-release.jks > /tmp/release.jks
+          git show 8bd6f40:android/app/build.gradle.kts > /tmp/old.gradle.kts
+          python3 - <<'PY'
+          import re, os
+          text = open('/tmp/old.gradle.kts').read()
+          def fallback(name):
+              m = re.search(name + r'\s*=.*?"([^"]*)"\s*$', text, re.M)
+              return m.group(1)
+          vals = {
+              'ANDROID_KEYSTORE_PATH': '/tmp/release.jks',
+              'ANDROID_KEYSTORE_PASSWORD': fallback('storePassword'),
+              'ANDROID_KEY_ALIAS': fallback('keyAlias'),
+              'ANDROID_KEY_PASSWORD': fallback('keyPassword'),
+          }
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              for k, v in vals.items():
+                  print(f'::add-mask::{v}')
+                  f.write(f'{k}={v}\n')
+          PY
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build release APK (monotonic versionCode)
+        run: flutter build apk --release --build-number=$((1000 + GITHUB_RUN_NUMBER))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ibrahim-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Ibrahim latest APK
+          files: build/app/outputs/flutter-apk/app-release.apk
