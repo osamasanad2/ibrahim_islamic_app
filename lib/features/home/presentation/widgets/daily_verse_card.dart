@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_dimensions.dart';
-import '../../../../../core/utils/date_utils.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_dimensions.dart';
+import '../../../../core/utils/date_utils.dart';
 
 class DailyVerseCard extends StatelessWidget {
   final DailyVerse verse;

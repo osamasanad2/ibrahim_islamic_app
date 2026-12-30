@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_dimensions.dart';
-import '../../../../core/storage/local_storage.dart';
-import '../../../../data/quran/quran_providers.dart';
-import '../../../../data/quran/ayah_model.dart';
-import '../../../../data/quran/tafsir_edition.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
+import '../../../core/storage/local_storage.dart';
+import '../../../data/quran/quran_providers.dart';
+import '../../../data/quran/ayah_model.dart';
+import '../../../data/quran/tafsir_edition.dart';
 import '../../../data/quran/surah_meta.dart';
 import 'widgets/ayah_audio_player.dart';
 

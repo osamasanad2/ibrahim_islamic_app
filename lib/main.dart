@@ -6,9 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:audio_service/audio_service.dart' as audio_svc;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'app.dart';
-import 'core/ai/remote_config_service.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/local_storage.dart';
 import 'core/utils/notification_service.dart';
@@ -19,12 +17,6 @@ import 'core/constants/app_colors.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  try {
-    await dotenv.load(fileName: '.env').timeout(const Duration(seconds: 3));
-  } catch (e) {
-    debugPrint('dotenv.load failed: $e');
-  }
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -122,11 +114,6 @@ Future<void> _initNetworkServices() async {
       ErrorReportingService.instance.init();
     } catch (e, stack) {
       ErrorReportingService.instance.recordError(e, stack, reason: 'Firebase.initializeApp failed');
-    }
-    try {
-      await RemoteConfigService.init();
-    } catch (e, stack) {
-      ErrorReportingService.instance.recordError(e, stack, reason: 'RemoteConfigService.init failed');
     }
   }
 

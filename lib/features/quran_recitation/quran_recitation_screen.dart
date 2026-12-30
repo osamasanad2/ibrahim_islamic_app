@@ -1116,6 +1116,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: ctrl,
+                obscureText: true,
                 textDirection: TextDirection.ltr,
                 decoration: InputDecoration(
                   hintText: 'AIzaSy...',

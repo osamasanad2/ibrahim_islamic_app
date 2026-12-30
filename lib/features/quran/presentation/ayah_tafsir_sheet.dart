@@ -5,11 +5,11 @@ import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/constants/api_keys.dart';
 import '../../../core/ai/ai_service.dart';
 import '../../../core/ai/chat_message.dart';
 import '../../../core/constants/app_colors.dart';
@@ -756,12 +756,17 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
     String ayahText,
   ) async {
     try {
-      final geminiKey = _storage.getString('ai_api_key_gemini').isNotEmpty
-          ? _storage.getString('ai_api_key_gemini')
-          : (dotenv.env['GEMINI_API_KEY'] ?? '');
-      final openRouterKey = _storage.getString('ai_api_key_openrouter').isNotEmpty
-          ? _storage.getString('ai_api_key_openrouter')
-          : (dotenv.env['OPENROUTER_API_KEY'] ?? '');
+      // BYOK only: the user's own saved keys, never an embedded/shared key.
+      final geminiKey = AppApiKeys.sanitize(
+        _storage.getString('ai_key_gemini').isNotEmpty
+            ? _storage.getString('ai_key_gemini')
+            : _storage.getString('ai_api_key_gemini'),
+      );
+      final openRouterKey = AppApiKeys.sanitize(
+        _storage.getString('ai_key_openrouter').isNotEmpty
+            ? _storage.getString('ai_key_openrouter')
+            : _storage.getString('ai_api_key_openrouter'),
+      );
 
       String providerId = '';
       String model = '';
@@ -770,7 +775,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
         providerId = 'gemini';
         model = 'gemini-2.5-flash';
         apiKey = geminiKey;
-      } else if (openRouterKey.isNotEmpty && !openRouterKey.contains('your-key')) {
+      } else if (openRouterKey.isNotEmpty) {
         providerId = 'openrouter';
         model = 'google/gemini-2.5-flash';
         apiKey = openRouterKey;

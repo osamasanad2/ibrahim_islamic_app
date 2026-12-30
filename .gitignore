@@ -49,3 +49,8 @@ app.*.map.json
 
 # Mushaf page images (downloaded at build/install time)
 /mushaf_cache/
+
+# Signing secrets — never commit (keystore was previously committed; rotate it)
+*.jks
+*.keystore
+key.properties
