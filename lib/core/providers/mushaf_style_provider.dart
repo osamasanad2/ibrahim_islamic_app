@@ -112,29 +112,47 @@ extension MushafScriptEditionX on MushafScriptEdition {
 
 class MushafStyleNotifier extends StateNotifier<MushafScriptEdition> {
   static const String _storageKey = 'mushaf_script_edition';
-  static const String _migrationKey = 'mushaf_printed_default_migrated_v1';
+
+  /// v2: أبلغ مستخدم على جهازه أن القارئ ما زال يعرض نصًا مُعاد
+  /// تدفقه لا الصفحة المطبوعة، رغم ترحيل v1 — فإما أن اختيارًا
+  /// سابقًا بقي محفوظًا أو أن الترحيل لم يصل لجهازه. نعيد فرض
+  /// الطبعة المطبوعة افتراضية مرة واحدة بهذا المفتاح الجديد، ثم
+  /// يتنقل المستخدم بحرية ويُحفظ اختياره ولا يُفرض عليه مجددًا.
+  static const String _migrationKey = 'mushaf_printed_default_migrated_v2';
 
   MushafStyleNotifier() : super(_loadInitial());
 
+  /// قرار الطبعة الابتدائية، معزول للاختبار: قبل الترحيل تُفرض
+  /// المطبوعة مهما كان المحفوظ، وبعده يُحترم اختيار المستخدم.
+  static MushafScriptEdition resolveInitialEdition({
+    required String? savedId,
+    required bool migrated,
+  }) {
+    if (!migrated) return MushafScriptEdition.madaniPrinted1421;
+    return MushafScriptEditionX.fromId(savedId);
+  }
+
   static MushafScriptEdition _loadInitial() {
     final storage = LocalStorage();
-    // ترحيل مرة واحدة: الطبعة المطبوعة الجديدة تصبح الافتراضية حتى
-    // لمن اختار طبعة سابقة، ثم يتنقل المستخدم بحرية ويُحفظ اختياره.
-    if (!storage.getBool(_migrationKey)) {
+    final migrated = storage.getBool(_migrationKey);
+    final edition = resolveInitialEdition(
+      savedId: storage.getString(_storageKey, defaultValue: ''),
+      migrated: migrated,
+    );
+    if (!migrated) {
       storage.saveBool(_migrationKey, true);
-      storage.saveString(
-        _storageKey,
-        MushafScriptEdition.madaniPrinted1421.id,
-      );
-      return MushafScriptEdition.madaniPrinted1421;
+      storage.saveString(_storageKey, edition.id);
     }
-    final saved = storage.getString(_storageKey, defaultValue: '');
-    return MushafScriptEditionX.fromId(saved);
+    return edition;
   }
 
   Future<void> setEdition(MushafScriptEdition edition) async {
     state = edition;
-    await LocalStorage().saveString(_storageKey, edition.id);
+    final storage = LocalStorage();
+    // اختيار صريح من المستخدم يُنهي أي ترحيل معلّق حتى لا يُفرض
+    // الافتراضي فوق اختياره في التشغيل التالي.
+    await storage.saveBool(_migrationKey, true);
+    await storage.saveString(_storageKey, edition.id);
   }
 }
 

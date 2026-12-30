@@ -36,6 +36,59 @@ class _PageWord {
   });
 }
 
+/// لافتة تفعيل التسميع كلمة بكلمة دون إنترنت، تظهر عند فتح شاشة
+/// التسميع قبل تنزيل النموذج مرة واحدة (~153 ميجا). هي المسار
+/// الافتراضي الوحيد للتسميع الصوتي؛ لا مفتاح ولا خدمة سحابية.
+class RecitationActivationBanner extends StatelessWidget {
+  final VoidCallback onActivate;
+
+  const RecitationActivationBanner({super.key, required this.onActivate});
+
+  @override
+  Widget build(BuildContext context) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: onSurface.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: const Color(0xFF22C55E).withValues(alpha: 0.55),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'فعّل التسميع كلمة بكلمة دون إنترنت: تنزيل النموذج '
+                'مرة واحدة (نحو 153 ميجا) ثم يعمل على جهازك نهائيًا، '
+                'وصوتك لا يغادر الجهاز.',
+                style: TextStyle(
+                  fontFamily: 'Amiri',
+                  fontSize: 14,
+                  color: onSurface.withValues(alpha: 0.92),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF22C55E),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: onActivate,
+              child: const Text('تنزيل وتفعيل'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class QuranRecitationScreen extends ConsumerStatefulWidget {
   final int initialSurahNumber;
 
@@ -367,15 +420,19 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
   /// (لا initialPrompt ولا سياق) حتى يكون القياس صادقًا.
   Future<void> _startOfflineRecitation() async {
     try {
+      // التفعيل أولًا: إن لم يُنزَّل النموذج بعد يظهر حوار التنزيل
+      // مرة واحدة، وبعد نجاحه يبدأ التسميع المحلي مباشرة دون أن
+      // يحتاج المستخدم ضغطة ثانية. لا مسار سحابي هنا إطلاقًا.
+      if (!await _asrModel.isDownloaded()) {
+        if (!mounted) return;
+        final downloaded = await _showModelDownloadDialog();
+        if (!downloaded || !mounted) return;
+      }
       final hasPermission = await _recorder.hasPermission();
       if (!hasPermission) {
         setState(() {
           _statusMessage = 'يرجى السماح بصلاحية الميكروفون للتسميع الصوتي.';
         });
-        return;
-      }
-      if (!await _asrModel.isDownloaded()) {
-        if (mounted) await _showModelDownloadDialog();
         return;
       }
 
@@ -613,9 +670,11 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
   }
 
   /// تنزيل النموذج مرة واحدة (~153MB) ثم تسميع دون إنترنت نهائيًا.
-  Future<void> _showModelDownloadDialog() async {
+  /// يعيد true إن أصبح النموذج جاهزًا على الجهاز.
+  Future<bool> _showModelDownloadDialog() async {
     final theme = Theme.of(context);
     final onSurface = theme.colorScheme.onSurface;
+    var downloaded = false;
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -696,11 +755,12 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                                 },
                               );
                               if (!mounted) return;
+                              downloaded = true;
                               setState(() {
                                 _modelReady = true;
                                 _downloadProgress = null;
                                 _statusMessage =
-                                    'النموذج جاهز، اضغط الميكروفون وسمّع دون إنترنت';
+                                    'النموذج جاهز، سمّع الآن دون إنترنت';
                               });
                               if (ctx.mounted) Navigator.pop(ctx);
                             } catch (e) {
@@ -720,6 +780,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
         },
       ),
     );
+    return downloaded || (_modelReady ?? false);
   }
 
   Future<void> _evaluateTextRecitation(String recitedText) async {
@@ -1313,6 +1374,18 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
           child: Column(
             children: [
               _buildTopHeader(onSurface),
+              // تفعيل التسميع دون إنترنت يظهر فور فتح الشاشة إن لم
+              // يُنزَّل النموذج بعد، فلا يبحث المستخدم عنه ولا يرى
+              // أي مطالبة بمفتاح سحابي.
+              if (_modelReady == false && !_isRecording)
+                RecitationActivationBanner(
+                  onActivate: () async {
+                    final downloaded = await _showModelDownloadDialog();
+                    if (downloaded && mounted && !_isRecording) {
+                      await _startOfflineRecitation();
+                    }
+                  },
+                ),
               if (_statusMessage != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(
