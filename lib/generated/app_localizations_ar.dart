@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1563,4 +1564,97 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dateMiladiFormat => '\$day \$month \$year م';
+
+  @override
+  String get navListen => 'الاستماع';
+
+  @override
+  String get languageTitle => 'اللغة';
+
+  @override
+  String get settingsSubtitle => 'الإشعارات والمواقيت والتخزين والخصوصية';
+
+  @override
+  String get profilePersonal => 'الملف الشخصي';
+
+  @override
+  String get quranPagesLabel => 'صفحات القرآن';
+
+  @override
+  String get levelLabel => 'المستوى';
+
+  @override
+  String bookmarksCount(int count) {
+    return '$count إشارة';
+  }
+
+  @override
+  String get howFeelNow => 'كيف تشعر الآن؟';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get savedToBookmarks => 'حُفظ في الإشارات';
+
+  @override
+  String get settingsAdhanSound => 'صوت الأذان (الله أكبر)';
+
+  @override
+  String get settingsAdhanSoundDesc =>
+      'تكبير الأذان عند دخول الوقت، يحترم صامت/عدم الإزعاج';
+
+  @override
+  String get settingsTestAdhan => 'تجربة إشعار الأذان';
+
+  @override
+  String get settingsTestAdhanDesc => 'اسمع صوت التنبيه الآن وتأكد من الأذونات';
+
+  @override
+  String get settingsAdvancedNotif => 'إعدادات الإشعارات المتقدمة';
+
+  @override
+  String get settingsAdvancedNotifDesc => 'أوقات التنبيه والتذكيرات';
+
+  @override
+  String get settingsAutoGps => 'تحديد الموقع الدقيق تلقائيًا';
+
+  @override
+  String get settingsAutoGpsDesc =>
+      'لأذان ومواقيت وقبلة أدق؛ يبقى على جهازك فقط';
+
+  @override
+  String get settingsCity => 'المدينة';
+
+  @override
+  String get settingsCalcMethod => 'طريقة الحساب';
+
+  @override
+  String get settingsAsrHanafi => 'العصر على المذهب الحنفي';
+
+  @override
+  String get settingsAsrHanafiDesc => 'إيقافه يعني الشافعي والمالكي والحنبلي';
+
+  @override
+  String get settingsClearCache => 'مسح ذاكرة الصور المؤقتة';
+
+  @override
+  String get settingsClearCacheDesc => 'لا يحذف إشاراتك أو تقدمك';
+
+  @override
+  String get settingsCacheCleared => 'تم مسح ذاكرة الصور المؤقتة';
+
+  @override
+  String get settingsAiKeyDesc => 'مفتاحك أنت، يُحفظ على جهازك فقط';
+
+  @override
+  String get settingsPrivacySources => 'الخصوصية والمصادر والحقوق';
+
+  @override
+  String get settingsPrivacyDesc => 'نسب الخطوط والصور والبيانات';
+
+  @override
+  String savedBookmarksCount(int count) {
+    return '$count إشارة محفوظة';
+  }
 }

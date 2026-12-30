@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1579,4 +1580,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateMiladiFormat => '\$day \$month \$year CE';
+
+  @override
+  String get navListen => 'Listen';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get settingsSubtitle => 'Notifications, times, storage and privacy';
+
+  @override
+  String get profilePersonal => 'Profile';
+
+  @override
+  String get quranPagesLabel => 'Quran pages';
+
+  @override
+  String get levelLabel => 'Level';
+
+  @override
+  String bookmarksCount(int count) {
+    return '$count bookmarks';
+  }
+
+  @override
+  String get howFeelNow => 'How do you feel now?';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get savedToBookmarks => 'Saved to bookmarks';
+
+  @override
+  String get settingsAdhanSound => 'Adhan sound (Allahu Akbar)';
+
+  @override
+  String get settingsAdhanSoundDesc =>
+      'Takbir at prayer time, respects silent/Do Not Disturb';
+
+  @override
+  String get settingsTestAdhan => 'Test adhan notification';
+
+  @override
+  String get settingsTestAdhanDesc =>
+      'Hear the alert now and check permissions';
+
+  @override
+  String get settingsAdvancedNotif => 'Advanced notification settings';
+
+  @override
+  String get settingsAdvancedNotifDesc => 'Alert times and reminders';
+
+  @override
+  String get settingsAutoGps => 'Automatic precise location';
+
+  @override
+  String get settingsAutoGpsDesc =>
+      'For more accurate adhan, times and qibla; stays on your device';
+
+  @override
+  String get settingsCity => 'City';
+
+  @override
+  String get settingsCalcMethod => 'Calculation method';
+
+  @override
+  String get settingsAsrHanafi => 'Asr according to Hanafi school';
+
+  @override
+  String get settingsAsrHanafiDesc => 'Off means Shafi‘i, Maliki and Hanbali';
+
+  @override
+  String get settingsClearCache => 'Clear image cache';
+
+  @override
+  String get settingsClearCacheDesc =>
+      'Does not delete your bookmarks or progress';
+
+  @override
+  String get settingsCacheCleared => 'Image cache cleared';
+
+  @override
+  String get settingsAiKeyDesc => 'Your own key, stored only on your device';
+
+  @override
+  String get settingsPrivacySources => 'Privacy, sources and rights';
+
+  @override
+  String get settingsPrivacyDesc => 'Attribution of fonts, images and data';
+
+  @override
+  String savedBookmarksCount(int count) {
+    return '$count saved bookmarks';
+  }
 }

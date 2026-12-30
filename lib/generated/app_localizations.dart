@@ -67,7 +67,7 @@ import 'app_localizations_tr.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -82,19 +82,16 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -103,7 +100,7 @@ abstract class AppLocalizations {
     Locale('es'),
     Locale('fr'),
     Locale('ru'),
-    Locale('tr')
+    Locale('tr'),
   ];
 
   /// No description provided for @appName.
@@ -3183,6 +3180,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'\$day \$month \$year CE'**
   String get dateMiladiFormat;
+
+  /// No description provided for @navListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get navListen;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, times, storage and privacy'**
+  String get settingsSubtitle;
+
+  /// No description provided for @profilePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profilePersonal;
+
+  /// No description provided for @quranPagesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran pages'**
+  String get quranPagesLabel;
+
+  /// No description provided for @levelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get levelLabel;
+
+  /// No description provided for @bookmarksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bookmarks'**
+  String bookmarksCount(int count);
+
+  /// No description provided for @howFeelNow.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you feel now?'**
+  String get howFeelNow;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @savedToBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to bookmarks'**
+  String get savedToBookmarks;
+
+  /// No description provided for @settingsAdhanSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan sound (Allahu Akbar)'**
+  String get settingsAdhanSound;
+
+  /// No description provided for @settingsAdhanSoundDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir at prayer time, respects silent/Do Not Disturb'**
+  String get settingsAdhanSoundDesc;
+
+  /// No description provided for @settingsTestAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Test adhan notification'**
+  String get settingsTestAdhan;
+
+  /// No description provided for @settingsTestAdhanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the alert now and check permissions'**
+  String get settingsTestAdhanDesc;
+
+  /// No description provided for @settingsAdvancedNotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced notification settings'**
+  String get settingsAdvancedNotif;
+
+  /// No description provided for @settingsAdvancedNotifDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert times and reminders'**
+  String get settingsAdvancedNotifDesc;
+
+  /// No description provided for @settingsAutoGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic precise location'**
+  String get settingsAutoGps;
+
+  /// No description provided for @settingsAutoGpsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'For more accurate adhan, times and qibla; stays on your device'**
+  String get settingsAutoGpsDesc;
+
+  /// No description provided for @settingsCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get settingsCity;
+
+  /// No description provided for @settingsCalcMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation method'**
+  String get settingsCalcMethod;
+
+  /// No description provided for @settingsAsrHanafi.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr according to Hanafi school'**
+  String get settingsAsrHanafi;
+
+  /// No description provided for @settingsAsrHanafiDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Off means Shafi‘i, Maliki and Hanbali'**
+  String get settingsAsrHanafiDesc;
+
+  /// No description provided for @settingsClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear image cache'**
+  String get settingsClearCache;
+
+  /// No description provided for @settingsClearCacheDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not delete your bookmarks or progress'**
+  String get settingsClearCacheDesc;
+
+  /// No description provided for @settingsCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Image cache cleared'**
+  String get settingsCacheCleared;
+
+  /// No description provided for @settingsAiKeyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own key, stored only on your device'**
+  String get settingsAiKeyDesc;
+
+  /// No description provided for @settingsPrivacySources.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy, sources and rights'**
+  String get settingsPrivacySources;
+
+  /// No description provided for @settingsPrivacyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribution of fonts, images and data'**
+  String get settingsPrivacyDesc;
+
+  /// No description provided for @savedBookmarksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} saved bookmarks'**
+  String savedBookmarksCount(int count);
 }
 
 class _AppLocalizationsDelegate
@@ -3196,13 +3367,13 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) => <String>[
-        'ar',
-        'en',
-        'es',
-        'fr',
-        'ru',
-        'tr'
-      ].contains(locale.languageCode);
+    'ar',
+    'en',
+    'es',
+    'fr',
+    'ru',
+    'tr',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3226,8 +3397,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

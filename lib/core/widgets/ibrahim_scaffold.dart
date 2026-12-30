@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../constants/app_strings.dart';
+import '../../generated/app_localizations.dart';
 
 final currentTabProvider = StateProvider<int>((ref) => 0);
 
@@ -18,38 +18,38 @@ class IbrahimScaffold extends ConsumerStatefulWidget {
 class _IbrahimScaffoldState extends ConsumerState<IbrahimScaffold> {
   DateTime? _lastBackPress;
 
-  static const List<_NavTabItem> _tabs = [
+  List<_NavTabItem> _tabs(BuildContext context) { final l = AppLocalizations.of(context)!; return [
     _NavTabItem(
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
-      label: AppStrings.home_ar,
+      label: l.navHome,
     ),
     _NavTabItem(
       icon: Icons.menu_book_outlined,
       activeIcon: Icons.menu_book_rounded,
-      label: AppStrings.quran_ar,
+      label: l.navQuran,
     ),
     _NavTabItem(
       icon: Icons.library_books_outlined,
       activeIcon: Icons.library_books_rounded,
-      label: AppStrings.books_ar,
+      label: l.navBooks,
     ),
     _NavTabItem(
       icon: Icons.headphones_outlined,
       activeIcon: Icons.headphones_rounded,
-      label: 'الاستماع',
+      label: l.navListen,
     ),
     _NavTabItem(
       icon: Icons.explore_outlined,
       activeIcon: Icons.explore_rounded,
-      label: AppStrings.explore_ar,
+      label: l.navExplore,
     ),
     _NavTabItem(
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
-      label: AppStrings.profile_ar,
+      label: l.navProfile,
     ),
-  ];
+  ]; }
 
   void _onTabTapped(int index) {
     ref.read(currentTabProvider.notifier).state = index;
@@ -118,7 +118,7 @@ class _IbrahimScaffoldState extends ConsumerState<IbrahimScaffold> {
         extendBody: false,
         body: widget.child,
         bottomNavigationBar: _GlassyWaveNavBar(
-          tabs: _tabs,
+          tabs: _tabs(context),
           currentIndex: currentIndex,
           onTap: _onTabTapped,
         ),

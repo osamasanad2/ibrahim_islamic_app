@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1583,4 +1584,101 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dateMiladiFormat => '\$day \$month \$year d.C.';
+
+  @override
+  String get navListen => 'Escuchar';
+
+  @override
+  String get languageTitle => 'Idioma';
+
+  @override
+  String get settingsSubtitle =>
+      'Notificaciones, horarios, almacenamiento y privacidad';
+
+  @override
+  String get profilePersonal => 'Perfil';
+
+  @override
+  String get quranPagesLabel => 'Páginas del Corán';
+
+  @override
+  String get levelLabel => 'Nivel';
+
+  @override
+  String bookmarksCount(int count) {
+    return '$count marcadores';
+  }
+
+  @override
+  String get howFeelNow => '¿Cómo te sientes ahora?';
+
+  @override
+  String get copied => 'Copiado';
+
+  @override
+  String get savedToBookmarks => 'Guardado en marcadores';
+
+  @override
+  String get settingsAdhanSound => 'Sonido del adhan (Allahu Akbar)';
+
+  @override
+  String get settingsAdhanSoundDesc =>
+      'Takbir a la hora de la oración, respeta silencio/No molestar';
+
+  @override
+  String get settingsTestAdhan => 'Probar notificación del adhan';
+
+  @override
+  String get settingsTestAdhanDesc =>
+      'Escucha la alerta ahora y comprueba los permisos';
+
+  @override
+  String get settingsAdvancedNotif => 'Ajustes avanzados de notificaciones';
+
+  @override
+  String get settingsAdvancedNotifDesc => 'Horarios de alerta y recordatorios';
+
+  @override
+  String get settingsAutoGps => 'Ubicación precisa automática';
+
+  @override
+  String get settingsAutoGpsDesc =>
+      'Para adhan, horarios y qibla más precisos; queda en tu dispositivo';
+
+  @override
+  String get settingsCity => 'Ciudad';
+
+  @override
+  String get settingsCalcMethod => 'Método de cálculo';
+
+  @override
+  String get settingsAsrHanafi => 'Asr según la escuela hanafí';
+
+  @override
+  String get settingsAsrHanafiDesc =>
+      'Desactivado significa shafií, malikí y hanbalí';
+
+  @override
+  String get settingsClearCache => 'Borrar caché de imágenes';
+
+  @override
+  String get settingsClearCacheDesc => 'No borra tus marcadores ni tu progreso';
+
+  @override
+  String get settingsCacheCleared => 'Caché de imágenes borrado';
+
+  @override
+  String get settingsAiKeyDesc =>
+      'Tu propia clave, guardada solo en tu dispositivo';
+
+  @override
+  String get settingsPrivacySources => 'Privacidad, fuentes y derechos';
+
+  @override
+  String get settingsPrivacyDesc => 'Atribución de fuentes, imágenes y datos';
+
+  @override
+  String savedBookmarksCount(int count) {
+    return '$count marcadores guardados';
+  }
 }

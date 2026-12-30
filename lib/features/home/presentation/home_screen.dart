@@ -21,6 +21,7 @@ import 'widgets/progress_tracker_row.dart';
 import 'widgets/quick_actions_grid.dart';
 import 'widgets/continue_reading_card.dart';
 import 'widgets/recent_activity_section.dart';
+import '../../../generated/app_localizations.dart';
 
 final dailyVerseProvider = FutureProvider<DailyVerse>((ref) async {
   return DailyVerseSelector.getDailyVerse();
@@ -240,7 +241,7 @@ class HomeScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('كيف تشعر الآن؟',
+        Text(AppLocalizations.of(context)!.howFeelNow,
           style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: AppDimensions.md),
         SizedBox(
@@ -334,7 +335,7 @@ class HomeScreen extends ConsumerWidget {
             children: [
               Text('إبراهيم',
                 style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.bold, height: 1.2)),
-              Text('رفيقك الديني',
+              Text(AppLocalizations.of(context)!.appTagline,
                 style: TextStyle(color: onSurface.withValues(alpha: 0.75), fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, height: 1.2)),
             ],
           ),
@@ -474,7 +475,7 @@ class _CompactVerseCard extends StatelessWidget {
             children: [
               Icon(Icons.menu_book, color: primary, size: 13),
               const SizedBox(width: 4),
-              Text('آية اليوم', style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(AppLocalizations.of(context)!.quranVerseOfDay, style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 6),
@@ -526,7 +527,7 @@ class _CompactHadithCard extends StatelessWidget {
             children: [
               Icon(Icons.chat, color: primary, size: 13),
               const SizedBox(width: 4),
-              Text('حديث اليوم — ${hadith.number}', style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('${AppLocalizations.of(context)!.hadithDailyHadith.split('—').first.trim()} — ${hadith.number}', style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 6),
@@ -588,8 +589,8 @@ class _CardActions extends StatelessWidget {
             await Clipboard.setData(ClipboardData(text: text));
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('تم النسخ',
+                SnackBar(
+                  content: Text(AppLocalizations.of(context)!.copied,
                       style: TextStyle(fontFamily: 'Amiri')),
                   duration: Duration(seconds: 2),
                 ),
@@ -609,8 +610,8 @@ class _CardActions extends StatelessWidget {
             await LocalStorage().addBookmark(bookmarkKey);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('حُفظ في الإشارات',
+                SnackBar(
+                  content: Text(AppLocalizations.of(context)!.savedToBookmarks,
                       style: TextStyle(fontFamily: 'Amiri')),
                   duration: Duration(seconds: 2),
                 ),

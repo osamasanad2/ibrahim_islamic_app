@@ -1,11 +1,9 @@
 {
   "@@locale": "ru",
   "@@info": "Русский перевод Исламского приложения Ибрагим",
-
   "appName": "Ибрахим",
   "appTagline": "Ваш ежедневный духовный спутник",
   "appShareText": "Ибрахим — ваш ежедневный духовный спутник\nВсё необходимое для полноценного пути веры: Коран, Азкары, Дуа, время намаза и многое другое!\nСкачайте сейчас",
-
   "navHome": "Главная",
   "navQuran": "Коран",
   "navExplore": "Исследовать",
@@ -17,7 +15,6 @@
   "navQibla": "Кибла",
   "navSeerah": "Сира",
   "navSettings": "Настройки",
-
   "quickAccessTitle": "Быстрый доступ",
   "quickMushaf": "Мусхаф",
   "quickHadith": "Хадисы",
@@ -43,7 +40,6 @@
   "quickNamesOfAllah": "Имена Аллаха",
   "quickAsbabNuzul": "Асбаб ан-нузуль",
   "quickStories": "Исламские истории",
-
   "prayerFajr": "Фаджр",
   "prayerSunrise": "Восход",
   "prayerDhuhr": "Зухр",
@@ -63,10 +59,8 @@
   "prayerAdhan": "Азан",
   "prayerNow": "Сейчас",
   "prayerLocationFailed": "Не удалось определить местоположение",
-
   "prayerDayTracker": "Намазы сегодня",
   "quranPages": "Страницы Корана",
-
   "quranTitle": "Священный Коран",
   "quranMushafMode": "Режим Мусхафа",
   "quranSearchHint": "Поиск суры...",
@@ -98,7 +92,6 @@
   "quranNoBookmarks": "Нет закладок",
   "quranNoBookmarksHint": "Нажмите на значок закладки рядом с аятом, чтобы сохранить его",
   "quranBookmarkRemoved": "Аят $ayah удалён из суры $surah",
-
   "hadithTitle": "Энциклопедия хадисов",
   "hadithCollections": "Сборники хадисов",
   "hadithHadiths": "Хадисы",
@@ -115,7 +108,6 @@
   "hadithNawawi": "Аль-Арбаун ан-Нававия",
   "hadithNawawiAuthor": "Имам ан-Навави",
   "hadithDailyHadith": "Хадис дня — $number",
-
   "azkarMorning": "Утренние азкары",
   "azkarEvening": "Вечерние азкары",
   "azkarVarious": "Разные азкары",
@@ -133,7 +125,6 @@
   "azkarOfEvening": "Вечерние азкары",
   "azkarOfMorning": "Утренние азкары",
   "azkarDhikrCount": "Зикр {index} из {total}",
-
   "duaTitle": "Дуа и мольбы",
   "duaCategoryAll": "Все",
   "duaCategoryAnxious": "Встревожен",
@@ -148,7 +139,6 @@
   "duaNoDuas": "Нет дуа в этой категории",
   "duaSubtitle": "Из Корана и Сунны",
   "duaTitle2": "Мольбы",
-
   "tasbeehTitle": "Тасбих",
   "tasbeehSubhanallah": "Субханаллах",
   "tasbeehAlhamdulillah": "Альхамдулиллях",
@@ -162,7 +152,6 @@
   "tasbeehSmartTasbeeh": "Умный тасбих",
   "tasbeehOf": "из $target",
   "tasbeehCycles": "Циклы: $count",
-
   "seerahTitle": "Жизнеописание Пророка",
   "seerahSubtitle": "Жизнеописание лучшего из людей, Мухаммада ﷺ",
   "seerahBook": "Книга",
@@ -173,7 +162,6 @@
   "seerahOtherSources": "Другие источники",
   "seerahRahiq": "Ар-Рахик аль-Махтум",
   "seerahRahiqAuthor": "Шейх Сафи ар-Рахман аль-Мубаракфури",
-
   "booksTitle": "Исламская библиотека",
   "booksSearch": "Поиск книги...",
   "booksCount": "$count книг(а)",
@@ -183,7 +171,6 @@
   "booksComingSoon": "Содержание этой книги добавляется",
   "booksTableOfContents": "Содержание",
   "booksCategory": "Книга",
-
   "categoryTafsir": "Тафсир",
   "categoryHadith": "Хадис",
   "categoryFiqh": "Фикх",
@@ -194,7 +181,6 @@
   "categoryTazkiyah": "Таския",
   "categoryAzkar": "Азкары",
   "categoryDua": "Дуа",
-
   "profileTitle": "Профиль",
   "profileUser": "Пользователь",
   "profileLocalAccount": "Локальная учётная запись",
@@ -220,7 +206,6 @@
   "profileDuaRequest2": "Не забывайте нас в своих праведных мольбах",
   "profileSendWhatsApp": "Связаться с разработчиком через WhatsApp",
   "profileClose": "Закрыть",
-
   "settingsNotifications": "Уведомления",
   "settingsPrayerNotifications": "Уведомления о времени намаза",
   "settingsPrayerDesc": "Оповещение при наступлении времени каждого намаза",
@@ -231,7 +216,6 @@
   "settingsReminders": "Разные напоминания",
   "settingsRemindDhikr": "Напоминание о поминании Аллаха и благословении Пророка",
   "settingsRandomReminders": "Случайные уведомления в течение дня",
-
   "onboardingWelcome": "Добро пожаловать в Ибрахим",
   "onboardingWelcomeDesc": "Ваш ежедневный духовный спутник — всё необходимое для полноценного пути веры в одном приложении.",
   "onboardingPrayerTimes": "Время намаза",
@@ -243,7 +227,6 @@
   "onboardingSkip": "Пропустить",
   "onboardingNext": "Далее",
   "onboardingStart": "Начать путь",
-
   "aiTitle": "Ибрахим AI",
   "aiNewChat": "Новый чат",
   "aiApiKeyEmpty": "Ключ API пуст",
@@ -269,7 +252,6 @@
   "aiNoPreviousChats": "Нет предыдущих чатов",
   "aiAskMe": "Спросите меня...",
   "aiSetupKeyFirst": "Нажмите ⚙️ чтобы настроить ключ API",
-
   "exploreTitle": "Исследовать",
   "exploreSearch": "Поиск в библиотеке...",
   "exploreCategoryAll": "Все",
@@ -280,7 +262,6 @@
   "exploreCategoryBooks": "Книги",
   "exploreCategoryTafsir": "Тафсир",
   "exploreCategorySeerah": "Сира",
-
   "searchGlobal": "Глобальный поиск",
   "searchHint": "Поиск в Коране, Хадисах, Дуа, Азкарах, Книгах...",
   "searchPlaceholder": "Поиск чего угодно...",
@@ -295,14 +276,12 @@
   "searchBooks": "Книги",
   "searchNamesOfAllah": "Имена Аллаха",
   "searchCompanions": "Исламские деятели",
-
   "moodQuestion": "Как вы себя чувствуете сейчас?",
   "moodAnxious": "Встревожен",
   "moodGrateful": "Благодарен",
   "moodSad": "Грустен",
   "moodHappy": "Счастлив",
   "moodTired": "Устал",
-
   "suggestionNow": "Предложение сейчас",
   "suggestionFajrPrayer": "Совершите сунну фаджра",
   "suggestionMorningAzkar": "Утренние азкары",
@@ -311,9 +290,7 @@
   "suggestionEveningAzkar": "Вечерние азкары",
   "suggestionNightPrayer": "Ночной намаз (Кыям)",
   "suggestionRememberAllah": "Всегда поминайте Аллаха",
-
   "recentActivity": "Недавно",
-
   "khatmaTitle": "Планировщик хатмы",
   "khatmaPart": "Часть $start",
   "khatmaParts": "Части $start - $end",
@@ -347,14 +324,12 @@
   "khatmaMilestoneHalf": "💪 Половина хатмы — продолжайте!",
   "khatmaMilestoneQuarter": "✨ Четверть хатмы — да благословит вас Аллах!",
   "khatmaMilestoneStart": "🌱 Благословенное начало — продолжайте!",
-
   "comapnionsTitle": "Исламские деятели",
   "companionsAll": "Все",
   "companionsNoFigures": "Нет деятелей в этой категории",
   "companionsPlaceOfDeath": "Место смерти",
   "companionsKnownFor": "Известен за",
   "companionsAchievements": "Ключевые достижения:",
-
   "qiblaTitle": "Направление киблы",
   "qiblaCalibrate": "Повращайте телефон по кругу для калибровки",
   "qiblaRetry": "Повторить",
@@ -365,7 +340,6 @@
   "qiblaSouth": "Юг",
   "qiblaEast": "Восток",
   "qiblaWest": "Запад",
-
   "tajweedTitle": "Таджвид",
   "tajweedMushaf": "Цветной Мусхаф с таджвидом",
   "tajweedSelectSurah": "Выберите суру",
@@ -380,7 +354,6 @@
   "tajweedIdgham": "Идгам без гунны",
   "tajweedQalqalah": "Калькаля",
   "tajweedTafkheem": "Тафхим",
-
   "ruqyahTitle": "Рукъя",
   "ruqyahAyahTab": "Аяты рукъи",
   "ruqyahDuaTab": "Дуа рукъи",
@@ -392,7 +365,6 @@
   "ruqyahSignsEnvy": "Признаки зависти и сглаза",
   "ruqyahTreatmentSteps": "Шаги шариатского лечения",
   "ruqyahProhibitedPractices": "Запрещённые практики",
-
   "hajjTitle": "Путеводитель по хаджу и умре",
   "hajjHajj": "Хадж",
   "hajjUmrah": "Умра",
@@ -404,9 +376,7 @@
   "hajjKitTitle": "Снаряжение паломника",
   "hajjKitDesc": "Всё, что нужно паломнику",
   "hajjShareText": "Присоединяйтесь ко мне в приложении Ибрахим...",
-
   "womensSectionTitle": "Женский раздел",
-
   "socialTitle": "Социальная интеграция",
   "socialChallenges": "Вызовы",
   "socialAchievements": "Достижения",
@@ -422,7 +392,6 @@
   "socialPages": "Стр.",
   "socialDays": "Дн.",
   "socialKhatmas": "Хатмы",
-
   "zakatTitle": "Калькулятор закята",
   "zakatCalculate": "Рассчитать закят",
   "zakatDescription": "Закят составляет 2,5% от общего богатства, если оно достигло нисаба и прошёл один лунный год.",
@@ -432,7 +401,6 @@
   "zakatStocks": "Акции и инвестиции",
   "zakatDue": "Закят к выплате",
   "zakatBelowNisab": "Ваше богатство ещё не достигло нисаба.",
-
   "sadaqahTitle": "Садака",
   "sadaqahType": "Садака",
   "sadaqahZakat": "Закят",
@@ -444,7 +412,6 @@
   "sadaqahAdd": "Добавить",
   "sadaqahAddBtn": "Добавить",
   "sadaqahSelectType": "Выберите тип",
-
   "journeyTitle": "Духовное путешествие",
   "journeyCurrentLevel": "Ваш текущий уровень",
   "journeyLevelBeginner": "Начинающий",
@@ -461,7 +428,6 @@
   "journeyLevelKhalilDesc": "Все уровни завершены",
   "journeyCompletedLevel": "Вы завершили этот уровень ✓",
   "journeySpiritualProgress": "Ваш духовный прогресс",
-
   "wirdTitle": "Ежедневный вирд",
   "wirdDaily": "Ежедневный вирд",
   "wirdProgress": "Прогресс сегодня",
@@ -477,20 +443,16 @@
   "wirdDuaDesc": "Дуа и поминание",
   "wirdSadaqah": "Садака",
   "wirdSadaqahDesc": "Милостыня, даже малая",
-
   "fiqhTitle": "Фикх поклонения",
-
   "recordingTitle": "Аудиозапись",
   "recordingTapToRecord": "Нажмите для записи",
   "recordingRecording": "Идёт запись...",
   "recordingPrevious": "Предыдущие записи",
   "recordingNoRecordings": "Нет записей",
-
   "mosqueMapTitle": "Мечети рядом",
   "mosqueMapSearching": "Поиск ближайших мечетей...",
   "mosqueMapLocationFailed": "Не удалось определить местоположение, включите GPS",
   "mosqueMapMosque": "Мечеть",
-
   "familyHubTitle": "Семейный центр",
   "familyHubChallenges": "Семейные вызовы",
   "familyHubGroupKhatma": "Групповая хатма",
@@ -503,13 +465,11 @@
   "familyHubFirst": "1-й",
   "familyHubLevel": "Уровень: $level",
   "familyHubAddMember": "Добавить нового члена семьи",
-
   "namesOfAllahTitle": "Имена Аллаха",
   "namesOfAllahSubtitle": "99 имён",
   "namesOfAllahVerse": "У Аллаха самые прекрасные имена, так взывайте к Нему через них",
   "namesOfAllahHadith": "Кто перечислит их, тот войдёт в Рай",
   "namesOfAllahCount": "$id из 99",
-
   "globalAll": "Все",
   "globalSearch": "Поиск",
   "globalCancel": "Отмена",
@@ -530,17 +490,14 @@
   "globalDisable": "Отключить",
   "globalOn": "Вкл.",
   "globalOff": "Выкл.",
-
   "locationTitle": "Включите геолокацию",
   "locationMessage": "Пожалуйста, включите службу геолокации для точного времени намаза",
   "locationCancel": "Отмена",
   "locationEnable": "Включить",
-
   "reciterAfasy": "аль-Афаси",
   "reciterMinshawi": "аль-Миншави",
   "reciterAbdulBaset": "Абдуль-Басит",
   "reciterMaher": "Махир аль-Муайкли",
-
   "notifPrayerTimes": "Время намаза",
   "notifPrayerTimeTitle": "Время намаза",
   "notifPrayerTimeBody": "Настало время $prayer намаза",
@@ -551,7 +508,49 @@
   "notifConnectivityWorking": "Интернет-соединение работает",
   "notifConnectivityFailed": "📡 Интернет-соединение",
   "notifConnectivityFailedBody": "Ошибка интернет-соединения: $error",
-
   "yearHijriFormat": "$day $month $year г.х.",
-  "dateMiladiFormat": "$day $month $year г."
+  "dateMiladiFormat": "$day $month $year г.",
+  "navListen": "Слушать",
+  "languageTitle": "Язык",
+  "settingsSubtitle": "Уведомления, время, хранилище и конфиденциальность",
+  "profilePersonal": "Профиль",
+  "quranPagesLabel": "Страницы Корана",
+  "levelLabel": "Уровень",
+  "bookmarksCount": "{count} закладок",
+  "@bookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "howFeelNow": "Как вы себя чувствуете?",
+  "copied": "Скопировано",
+  "savedToBookmarks": "Сохранено в закладки",
+  "settingsAdhanSound": "Звук азана (Аллаху Акбар)",
+  "settingsAdhanSoundDesc": "Такбир во время намаза, учитывает беззвучный режим",
+  "settingsTestAdhan": "Проверить уведомление азана",
+  "settingsTestAdhanDesc": "Прослушайте сигнал и проверьте разрешения",
+  "settingsAdvancedNotif": "Расширенные настройки уведомлений",
+  "settingsAdvancedNotifDesc": "Время оповещений и напоминания",
+  "settingsAutoGps": "Автоматическое точное местоположение",
+  "settingsAutoGpsDesc": "Для более точного азана, времени и киблы; остаётся на устройстве",
+  "settingsCity": "Город",
+  "settingsCalcMethod": "Метод расчёта",
+  "settingsAsrHanafi": "Аср по ханафитскому мазхабу",
+  "settingsAsrHanafiDesc": "Выключено — шафиитский, маликитский и ханбалитский",
+  "settingsClearCache": "Очистить кэш изображений",
+  "settingsClearCacheDesc": "Не удаляет закладки и прогресс",
+  "settingsCacheCleared": "Кэш изображений очищен",
+  "settingsAiKeyDesc": "Ваш ключ, хранится только на устройстве",
+  "settingsPrivacySources": "Конфиденциальность, источники и права",
+  "settingsPrivacyDesc": "Указание шрифтов, изображений и данных",
+  "savedBookmarksCount": "{count} сохранённых закладок",
+  "@savedBookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

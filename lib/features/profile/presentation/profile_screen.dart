@@ -11,6 +11,7 @@ import '../../../core/storage/local_storage.dart';
 import '../../../core/services/locale_provider.dart';
 import '../../../core/providers/mushaf_style_provider.dart';
 import '../../../core/widgets/printed_mushaf_page.dart';
+import '../../../generated/app_localizations.dart';
 
 /// رقم واتساب المطور لمراسلته من التطبيق (يُستبدل عند إرسال Dam رقمًا جديدًا).
 const String kDeveloperWhatsApp = '00967774561368';
@@ -35,7 +36,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('الملف الشخصي'),
+        title: Text(AppLocalizations.of(context)!.profilePersonal),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -307,8 +308,8 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppDimensions.md),
-          Text('المستخدم', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.w700)),
-          Text('حساب محلي', style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)),
+          Text(AppLocalizations.of(context)!.profileUser, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 24, fontWeight: FontWeight.w700)),
+          Text(AppLocalizations.of(context)!.profileLocalAccount, style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 12)),
         ],
       ),
     );
@@ -317,11 +318,11 @@ class ProfileScreen extends ConsumerWidget {
   Widget _buildStatsRow(BuildContext context, int quranPage, int bookmarkCount, int spiritualLevel) {
     return Row(
       children: [
-        _buildStatCard(context, 'صفحات القرآن', '$quranPage/604', Icons.menu_book),
+        _buildStatCard(context, AppLocalizations.of(context)!.quranPagesLabel, '$quranPage/604', Icons.menu_book),
         const SizedBox(width: AppDimensions.md),
-        _buildStatCard(context, 'الإشارات', '$bookmarkCount', Icons.bookmark),
+        _buildStatCard(context, AppLocalizations.of(context)!.profileBookmarks, '$bookmarkCount', Icons.bookmark),
         const SizedBox(width: AppDimensions.md),
-        _buildStatCard(context, 'المستوى', '$spiritualLevel', Icons.track_changes),
+        _buildStatCard(context, AppLocalizations.of(context)!.levelLabel, '$spiritualLevel', Icons.track_changes),
       ],
     );
   }
@@ -495,66 +496,67 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildMenuSection(BuildContext context, WidgetRef ref, ThemeMode themeMode, double fontScale, Locale locale) {
+    final l = AppLocalizations.of(context)!;
     return Column(
       children: [
         _buildMenuItem(
           context: context,
           icon: Icons.settings_rounded,
-          title: 'الإعدادات',
-          subtitle: 'الإشعارات والمواقيت والتخزين والخصوصية',
+          title: l.navSettings,
+          subtitle: l.settingsSubtitle,
           onTap: () => context.push('/settings'),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.notifications,
-          title: 'الإشعارات',
+          title: l.profileNotifications,
           onTap: () => context.push('/notification-settings'),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.dark_mode,
-          title: 'المظهر',
-          subtitle: _themeModeLabel(themeMode),
+          title: l.profileAppearance,
+          subtitle: _themeModeLabel(context, themeMode),
           onTap: () => ref.read(themeModeNotifierProvider.notifier).toggleTheme(),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.language,
-          title: 'اللغة',
+          title: l.languageTitle,
           subtitle: _localeLabel(locale),
           onTap: () => _showLocaleSheet(context, ref),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.text_fields,
-          title: 'حجم الخط',
-          subtitle: _fontSizeLabel(fontScale),
+          title: l.profileFontSize,
+          subtitle: _fontSizeLabel(context, fontScale),
           onTap: () => _showFontSizeSheet(context, ref, fontScale),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.bookmark,
-          title: 'الإشارات',
-          subtitle: '${LocalStorage().getBookmarks().length} إشارة',
+          title: l.profileBookmarks,
+          subtitle: l.bookmarksCount(LocalStorage().getBookmarks().length),
           onTap: () => _showBookmarks(context),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.share,
-          title: 'مشاركة التطبيق',
+          title: l.profileShareApp,
           onTap: () => _shareApp(),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.info_outline,
-          title: 'عن التطبيق',
+          title: l.profileAboutApp,
           onTap: () => _showAbout(context),
         ),
         _buildMenuItem(
           context: context,
           icon: Icons.chat,
-          title: 'مراسلة المطور',
-          subtitle: 'واتساب',
+          title: l.profileContactDeveloper,
+          subtitle: l.profileWhatsApp,
           onTap: () => _openWhatsApp(),
         ),
       ],
@@ -592,22 +594,22 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  String _themeModeLabel(ThemeMode mode) {
+  String _themeModeLabel(BuildContext context, ThemeMode mode) { final l = AppLocalizations.of(context)!;
     switch (mode) {
       case ThemeMode.light:
-        return 'نهاري';
+        return l.profileThemeLight;
       case ThemeMode.system:
-        return 'تلقائي';
+        return l.profileThemeAuto;
       case ThemeMode.dark:
-        return 'ليلي';
+        return l.profileThemeDark;
     }
   }
 
-  String _fontSizeLabel(double scale) {
-    if (scale <= 0.9) return 'صغير';
-    if (scale <= 1.05) return 'متوسط';
-    if (scale <= 1.25) return 'كبير';
-    return 'كبير جداً';
+  String _fontSizeLabel(BuildContext context, double scale) { final l = AppLocalizations.of(context)!;
+    if (scale <= 0.9) return l.profileFontSmall;
+    if (scale <= 1.05) return l.profileFontMedium;
+    if (scale <= 1.25) return l.profileFontLarge;
+    return l.profileFontXLarge;
   }
 
   String _localeLabel(Locale locale) {
@@ -654,7 +656,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
-              Text('اللغة', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Text(AppLocalizations.of(ctx)!.languageTitle, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
               Divider(color: primary.withValues(alpha: 0.25)),
               ...List.generate(locales.length, (i) {
                 final isSelected = current.languageCode == locales[i].languageCode;
@@ -710,7 +712,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.lg),
-              Text('حجم الخط', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Text(AppLocalizations.of(ctx)!.profileFontSize, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
               Divider(color: primary.withValues(alpha: 0.25)),
               ...options.map((opt) {
                 final scale = opt['scale'] as double;
@@ -818,12 +820,12 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Container(width: 40, height: 4, decoration: BoxDecoration(color: primary.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: AppDimensions.lg),
-              Text('الإشارات', style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
+              Text(AppLocalizations.of(ctx)!.profileBookmarks, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.w700)),
               Divider(color: primary.withValues(alpha: 0.25)),
               if (bookmarks.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppDimensions.xxl),
-                  child: Text('لا توجد إشارات بعد', style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 16)),
+                  child: Text(AppLocalizations.of(ctx)!.profileNoBookmarks, style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 16)),
                 )
               else
                 ...bookmarks.map((b) => ListTile(
