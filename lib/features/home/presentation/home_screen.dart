@@ -701,7 +701,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
             FutureBuilder(
               future: ref.read(locationServiceProvider).getSelectedCity(),
               builder: (context, snap) => Text(
-                '${snap.data?.name ?? 'الموقع الحالي'} • $methodName',
+                '${snap.data?.displayName ?? 'الموقع الحالي'} • $methodName',
                 style: TextStyle(
                   color: cs.onSurface.withValues(alpha: 0.55),
                   fontFamily: 'Amiri',

@@ -28,8 +28,14 @@ class SourcesScreen extends StatelessWidget {
     (
       title: 'بيانات المدن والمناطق الزمنية',
       detail:
-          'بيانات GeoNames بترخيص CC BY 4.0 عند اعتماد قاعدة المدن الموسعة، مع الإسناد هنا.',
+          'قاعدة 28,513 مدينة من GeoNames (cities5000) بترخيص CC BY 4.0، مضمّنة دون اتصال بأسماء عربية/إنجليزية وإحداثيات ومنطقة زمنية IANA لكل مدينة.',
       url: 'https://www.geonames.org',
+    ),
+    (
+      title: 'صوت الأذان (التكبير)',
+      detail:
+          'افتتاحية «Beautiful adhan» لـ Adam-synagda من Wikimedia Commons بترخيص CC0 1.0 (ملكية عامة)، قُصّت أول 30 ثانية «الله أكبر، الله أكبر» لتنبيه الصلاة. على iOS حد الصوت 30 ثانية.',
+      url: 'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg',
     ),
     (
       title: 'حساب مواقيت الصلاة',

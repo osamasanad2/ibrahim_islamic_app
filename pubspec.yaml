@@ -98,6 +98,7 @@ flutter:
     - assets/stories/
     - assets/audio/
     - assets/quiz/
+    - assets/cities/
 
   fonts:
     - family: UthmanicHafs
