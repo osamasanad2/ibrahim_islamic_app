@@ -24,17 +24,17 @@ void main() {
       expect(e.isComplete, isTrue);
     });
 
-    test('كلمة خاطئة بدل المتوقعة', () {
+    test('كلمة خاطئة بدل المتوقعة تؤكَّد بثلاث كلمات تالية', () {
       final e = _engine();
-      _feedAll(e, ['الحمد', 'لله', 'ملك', 'العالمين']);
+      _feedAll(e, ['الحمد', 'لله', 'ملك', 'العالمين', 'الرحمن', 'الرحيم']);
       expect(e.states[2], AlignmentWordState.wrong);
       expect(e.wrongRecited[2], 'ملك');
-      expect(e.correctCount, 3);
+      expect(e.correctCount, 5);
     });
 
-    test('قفز كلمة يجعلها ناقصة', () {
+    test('قفز كلمة يجعلها ناقصة بعد ثلاث كلمات تالية', () {
       final e = _engine();
-      _feedAll(e, ['الحمد', 'لله', 'العالمين']);
+      _feedAll(e, ['الحمد', 'لله', 'العالمين', 'الرحمن', 'الرحيم']);
       expect(e.states[2], AlignmentWordState.missing);
       expect(e.states[3], AlignmentWordState.correct);
       expect(e.missingCount, 1);
@@ -81,8 +81,14 @@ void main() {
       expect(tolerant.states[3], AlignmentWordState.correct);
 
       final strict = _engine(tolerant: false);
-      _feedAll(strict, ['الحمد', 'لله', 'رب', 'العالمينن']);
-      expect(strict.states[3], AlignmentWordState.wrong);
+      for (final w in ['الحمد', 'لله', 'رب', 'العالمينن']) {
+        strict.feedWord(w);
+      }
+      // الصارم لا يقبلها صحيحة، لكنها تبقى مؤقتة بلا ثلاث تاليات.
+      expect(strict.states[3], AlignmentWordState.provisionalWrong);
+      strict.flush();
+      expect(strict.states[3], AlignmentWordState.pending);
+      expect(strict.wrongCount, 0);
     });
 
     test('التشكيل لا يؤثر في المطابقة', () {
@@ -117,11 +123,12 @@ void main() {
     test('النص الجزئي لا يغذي ذيلًا غير مستقر', () {
       final e = _engine();
       e.feedPartialTranscript(['الحمد', 'لله', 'رب']);
-      // ذيل غير مستقر من كلمة واحدة، والصحيح يُؤكَّد فورًا.
-      expect(e.correctCount, 2);
-      expect(e.provisionalCorrectIndex, 2);
+      // ذيل غير مستقر من كلمتين افتراضيًا، فلا تُثبَّت إلا الأولى
+      // حتى يستقر تنقيح النموذج لآخر كلمتين.
+      expect(e.correctCount, 1);
+      expect(e.provisionalCorrectIndex, 1);
       e.feedPartialTranscript(['الحمد', 'لله', 'رب', 'العالمين', 'الرحمن']);
-      expect(e.correctCount, greaterThanOrEqualTo(4));
+      expect(e.correctCount, 3);
       e.feedPartialTranscript(
         ['الحمد', 'لله', 'رب', 'العالمين', 'الرحمن', 'الرحيم'],
         isFinal: true,
@@ -132,7 +139,7 @@ void main() {
     test('أحداث الخطأ تصل مرة واحدة للتنبيه', () {
       final e = _engine();
       final events = <AlignmentEvent>[];
-      for (final w in ['الحمد', 'لله', 'ملك', 'العالمين']) {
+      for (final w in ['الحمد', 'لله', 'ملك', 'العالمين', 'الرحمن', 'الرحيم']) {
         events.addAll(e.feedWord(w));
       }
       events.addAll(e.flush());

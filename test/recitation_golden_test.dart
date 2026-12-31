@@ -208,15 +208,19 @@ void main() {
 
     test('كلمة خاطئة', () {
       final e = _fatiha();
-      final ev = _feedAll(e, ['الحمد', 'لله', 'ملك', 'العالمين', 'الرحمن']);
+      final ev =
+          _feedAll(e, ['الحمد', 'لله', 'ملك', 'العالمين', 'الرحمن', 'الرحيم']);
       expect(e.states[2], AlignmentWordState.wrong);
       expect(ev.where((x) => x.isMistake).length, 1);
     });
 
-    test('تبديل كلمتين', () {
+    test('تبديل كلمتين: قيلتا معًا فلا تنبيه غموض', () {
       final e = _fatiha();
-      _feedAll(e, ['الحمد', 'لله', 'العالمين', 'رب', 'الرحمن', 'الرحيم']);
-      expect(e.wrongCount + e.missingCount, greaterThanOrEqualTo(1));
+      final ev =
+          _feedAll(e, ['الحمد', 'لله', 'العالمين', 'رب', 'الرحمن', 'الرحيم']);
+      _expectNoMistakes(e, ev);
+      expect(e.states[2], AlignmentWordState.correct);
+      expect(e.states[3], AlignmentWordState.correct);
     });
 
     test('زائدة صامتة: لا تنبيه وتخفض الدقة', () {
@@ -229,17 +233,29 @@ void main() {
 
     test('قفز آية (موضع أمامي وحيد بعيد)', () {
       final e = RecitationAlignmentEngine(
-        ['الحمد', 'لله', 'رب', 'العالمين', 'الرحمن', 'الرحيم', 'مالك'],
+        [
+          'الحمد',
+          'لله',
+          'رب',
+          'العالمين',
+          'الرحمن',
+          'الرحيم',
+          'مالك',
+          'يوم',
+          'الدين',
+          'إياك'
+        ],
         ayahStarts: {0, 4, 6},
       );
-      _feedAll(e, ['الحمد', 'مالك', 'يوم']);
+      // الهبوط وثلاث كلمات تالية له تؤكد النقص.
+      _feedAll(e, ['الحمد', 'مالك', 'يوم', 'الدين', 'إياك']);
       expect(e.missingCount, greaterThanOrEqualTo(4));
       expect(e.states[6], AlignmentWordState.correct);
     });
   });
 
   group('بث لحظي: لا تنبيه مبكر', () {
-    test('الخطأ مؤقت حتى مرساتين ثم يُؤكَّد مرة واحدة', () {
+    test('الخطأ مؤقت حتى ثلاث كلمات تالية ثم يُؤكَّد مرة واحدة', () {
       final e = _fatiha();
       e.feedWord('الحمد');
       e.feedWord('لله');
@@ -248,12 +264,14 @@ void main() {
       expect(provisional.single.isMistake, isFalse);
       expect(e.states[2], AlignmentWordState.provisionalWrong);
 
-      final oneAnchor = e.feedWord('العالمين');
-      expect(oneAnchor.where((x) => x.isMistake), isEmpty);
-      expect(e.states[2], AlignmentWordState.provisionalWrong);
+      for (final w in ['العالمين', 'الرحمن']) {
+        final anchors = e.feedWord(w);
+        expect(anchors.where((x) => x.isMistake), isEmpty);
+        expect(e.states[2], AlignmentWordState.provisionalWrong);
+      }
 
-      final twoAnchors = e.feedWord('الرحمن');
-      expect(twoAnchors.where((x) => x.isMistake).length, 1);
+      final third = e.feedWord('الرحيم');
+      expect(third.where((x) => x.isMistake).length, 1);
       expect(e.states[2], AlignmentWordState.wrong);
     });
 
@@ -282,7 +300,8 @@ void main() {
     test('resetTo لا يعيد تغذية كلمات التفريغ السابق', () {
       final e = _fatiha();
       e.feedPartialTranscript(['الحمد', 'لله', 'رب', 'العالمين']);
-      expect(e.correctCount, 3);
+      // ذيل غير مستقر كلمتان: تُثبَّت أول كلمتين فقط.
+      expect(e.correctCount, 2);
       e.resetTo(0);
       // نفس التفريغ يصل مجددًا: لا شيء يُعاد معالجته.
       e.feedPartialTranscript(['الحمد', 'لله', 'رب', 'العالمين']);
@@ -294,6 +313,258 @@ void main() {
         isFinal: true,
       );
       expect(e.correctCount, 2);
+    });
+  });
+
+  group('إنذارات كاذبة: قارئ صحيح لا يُعلَّم خاطئًا', () {
+    test('إنهاء/إيقاف قبل ثلاث كلمات تالية لا يؤكد المؤقت', () {
+      final e = _fatiha();
+      final ev = <AlignmentEvent>[];
+      for (final w in ['الحمد', 'لله', 'ملك', 'العالمين']) {
+        ev.addAll(e.feedWord(w));
+      }
+      e.onPause();
+      ev.addAll(e.flush());
+      _expectNoMistakes(e, ev);
+      expect(e.states[2], AlignmentWordState.pending);
+    });
+
+    test('تصحيح ذاتي بعد كلمتين تاليتين وقبل الثالثة', () {
+      final e = _fatiha();
+      final ev = _feedAll(
+        e,
+        ['الحمد', 'لله', 'ملك', 'العالمين', 'الرحمن', 'رب', 'الرحيم', 'مالك'],
+      );
+      _expectNoMistakes(e, ev);
+      expect(e.states[2], AlignmentWordState.correct);
+    });
+
+    test('تصحيح ذاتي مفرَّغ بخلط صوتي', () {
+      final e = RecitationAlignmentEngine(
+        ['اهدنا', 'الصراط', 'المستقيم', 'غير', 'المغضوب', 'عليهم'],
+      );
+      final ev = _feedAll(
+        e,
+        ['اهدنا', 'الطريق', 'المستقيم', 'السراط', 'غير', 'المغظوب', 'عليهم'],
+      );
+      _expectNoMistakes(e, ev);
+      expect(e.states[1], AlignmentWordState.correct);
+    });
+
+    test('تصحيح متأخر بعد التأكيد يصحّح العلامة في الملخص', () {
+      final e = _fatiha();
+      final ev = _feedAll(
+        e,
+        [
+          'الحمد',
+          'لله',
+          'ملك',
+          'العالمين',
+          'الرحمن',
+          'الرحيم',
+          'رب',
+          'مالك',
+          'يوم',
+          'الدين'
+        ],
+      );
+      // التنبيه وقع مرة قبل عودته، لكن العلامة النهائية صحيحة.
+      expect(ev.where((x) => x.isMistake).length, 1);
+      expect(e.wrongCount, 0);
+      expect(e.states[2], AlignmentWordState.correct);
+      expect(e.isComplete, isTrue);
+    });
+
+    test('كلمة هبوط مهلوسة مبكرًا ثم التسلسل الصحيح', () {
+      final e = _fatiha();
+      final ev = _feedAll(
+        e,
+        ['الحمد', 'لله', 'العالمين', 'رب', 'العالمين', 'الرحمن', 'الرحيم'],
+      );
+      _expectNoMistakes(e, ev);
+      expect(e.correctCount, 6);
+    });
+
+    test('زائدتان مهلوستان ثم المتوقعة', () {
+      final e = _fatiha();
+      final ev = _feedAll(
+        e,
+        ['الحمد', 'لله', 'جدا', 'جدا', 'رب', 'العالمين', 'الرحمن', 'الرحيم'],
+      );
+      _expectNoMistakes(e, ev);
+      expect(e.extraCount, 2);
+      expect(e.correctCount, 6);
+    });
+
+    test('كلمة مدمجة تالية مرساة واحدة لا اثنتان', () {
+      final e = RecitationAlignmentEngine(
+        ['رب', 'الحمد', 'لله', 'العالمين', 'الرحمن', 'الرحيم'],
+      );
+      e.feedWord('ملك');
+      e.feedWord('الحمدلله');
+      final twoAnchors = e.feedWord('العالمين');
+      expect(twoAnchors.where((x) => x.isMistake), isEmpty);
+      expect(e.states[0], AlignmentWordState.provisionalWrong);
+      final third = e.feedWord('الرحمن');
+      expect(third.where((x) => x.isMistake).length, 1);
+    });
+
+    test('خلط صوتي موسّع وكلمات قصيرة', () {
+      // الذين/الزين، هذا/هزا، قل/قول، هو/هوا، في/فيه.
+      final e1 = RecitationAlignmentEngine(['الذين', 'يؤمنون', 'بالغيب']);
+      _expectNoMistakes(e1, _feedAll(e1, ['الزين', 'يؤمنون', 'بالغيب']));
+
+      final e2 = RecitationAlignmentEngine(['هذا', 'كتاب', 'لا', 'ريب', 'فيه']);
+      _expectNoMistakes(e2, _feedAll(e2, ['هزا', 'كتاب', 'لا', 'ريب', 'في']));
+
+      final e3 = RecitationAlignmentEngine(['قل', 'هو', 'الله', 'أحد']);
+      _expectNoMistakes(e3, _feedAll(e3, ['قول', 'هوا', 'الله', 'احد']));
+
+      // ش/س وخ/ح ون/م ختامية.
+      final e4 = RecitationAlignmentEngine(['الشمس', 'والقمر', 'بحسبان']);
+      _expectNoMistakes(e4, _feedAll(e4, ['السمس', 'والقمر', 'بحسبان']));
+
+      final e5 = RecitationAlignmentEngine(['الخالق', 'البارئ', 'المصور']);
+      _expectNoMistakes(e5, _feedAll(e5, ['الحالق', 'الباري', 'المصور']));
+
+      final e6 = RecitationAlignmentEngine(['اهدنا', 'الصراط', 'المستقيم']);
+      _expectNoMistakes(e6, _feedAll(e6, ['اهدنا', 'السراط', 'المستقين']));
+    });
+
+    test('حارس القصيرة: قل لا تطابق كل والرحمن لا تطابق الرحيم', () {
+      final e1 = RecitationAlignmentEngine(['قل', 'هو', 'الله', 'أحد']);
+      e1.feedWord('كل');
+      expect(e1.states[0], AlignmentWordState.provisionalWrong);
+
+      final e2 = RecitationAlignmentEngine(['الرحمن', 'الرحيم', 'مالك']);
+      e2.feedWord('الرحيم');
+      expect(e2.states[0], isNot(AlignmentWordState.correct));
+    });
+
+    test('رسم عثماني وإملائي وإدغام مدمج', () {
+      final e1 = RecitationAlignmentEngine(['هؤلاء', 'أولئك', 'على', 'هدى']);
+      _expectNoMistakes(e1, _feedAll(e1, ['هاولاء', 'اولايك', 'على', 'هدى']));
+
+      final e2 = RecitationAlignmentEngine(['يا', 'أيها', 'الناس']);
+      _expectNoMistakes(e2, _feedAll(e2, ['ياأيها', 'الناس']));
+
+      // من ربهم تُنطق وتُفرَّغ مربهم، وأن لا تُفرَّغ ألا.
+      final e3 = RecitationAlignmentEngine(['من', 'ربهم', 'وهم', 'مهتدون']);
+      _expectNoMistakes(e3, _feedAll(e3, ['مربهم', 'وهم', 'مهتدون']));
+
+      final e4 = RecitationAlignmentEngine(['أن', 'لا', 'إله', 'إلا', 'الله']);
+      _expectNoMistakes(e4, _feedAll(e4, ['ألا', 'إله', 'إلا', 'الله']));
+
+      // استعاذة مفرَّغة بخلط صوتي لا تصير خطأ أول كلمة.
+      final e5 = _fatiha();
+      _expectNoMistakes(
+        e5,
+        _feedAll(
+            e5, ['اعوز', 'بالله', 'من', 'اشيطان', 'الرجيم', 'الحمد', 'لله']),
+      );
+    });
+
+    test('إعادة بخلط صوتي وإعادة آية سابقة', () {
+      final e1 = RecitationAlignmentEngine(
+        ['اهدنا', 'الصراط', 'المستقيم', 'غير', 'المغضوب'],
+      );
+      final ev1 = _feedAll(
+        e1,
+        ['اهدنا', 'الصراط', 'المستقيم', 'السراط', 'المستقيم', 'غير', 'المغضوب'],
+      );
+      _expectNoMistakes(e1, ev1);
+
+      final e2 = _fatiha();
+      final ev2 = _feedAll(
+        e2,
+        [
+          'الحمد',
+          'لله',
+          'رب',
+          'العالمين',
+          'الرحمن',
+          'الرحيم',
+          'الحمد',
+          'لله',
+          'رب',
+          'العالمين',
+          'مالك',
+          'يوم',
+          'الدين'
+        ],
+      );
+      _expectNoMistakes(e2, ev2);
+      expect(e2.isComplete, isTrue);
+    });
+
+    test('غموض كلمة مكررة أمامًا: الأقرب فلا ناقصة كاذبة', () {
+      final e = RecitationAlignmentEngine(
+        ['رب', 'الله', 'الرحمن', 'الله', 'الرحيم', 'مالك'],
+      );
+      final ev = _feedAll(e, ['الله', 'الرحمن', 'الله', 'الرحيم', 'مالك']);
+      // رب وحدها ناقصة فعلًا؛ الله قيلت فلا تُعلَّم ناقصة.
+      expect(e.missingCount, 1);
+      expect(e.states[0], AlignmentWordState.missing);
+      expect(e.states[1], AlignmentWordState.correct);
+      expect(ev.where((x) => x.isMistake).length, 1);
+    });
+
+    test('قفز بكلمة هبوط مفرَّغة بخلط صوتي لا يتسلسل', () {
+      final e = _fatiha();
+      final ev =
+          _feedAll(e, ['الحمد', 'لله', 'العالمن', 'الرحمن', 'الرحيم', 'مالك']);
+      // رب ناقصة واحدة مؤكدة، والعالمين صحيحة رغم سقوط الياء.
+      expect(e.missingCount, 1);
+      expect(e.states[3], AlignmentWordState.correct);
+      expect(e.wrongCount, 0);
+      expect(ev.where((x) => x.isMistake).length, 1);
+    });
+
+    test('تنقيح النموذج لكلمة مثبّتة يسترجع حالتها', () {
+      final e = _fatiha();
+      final ev = <AlignmentEvent>[];
+      ev.addAll(e.feedPartialTranscript(
+          ['الحمد', 'لله', 'ملك', 'العالمين', 'الرحمن']));
+      expect(e.states[2], AlignmentWordState.provisionalWrong);
+      // النموذج نقّح ملك إلى رب: لا خطأ من صيغة محذوفة.
+      ev.addAll(
+        e.feedPartialTranscript(
+            ['الحمد', 'لله', 'رب', 'العالمين', 'الرحمن', 'الرحيم']),
+      );
+      ev.addAll(
+        e.feedPartialTranscript(
+          [
+            'الحمد',
+            'لله',
+            'رب',
+            'العالمين',
+            'الرحمن',
+            'الرحيم',
+            'مالك',
+            'يوم',
+            'الدين'
+          ],
+          isFinal: true,
+        ),
+      );
+      _expectNoMistakes(e, ev);
+      expect(e.correctCount, 9);
+      expect(e.isComplete, isTrue);
+    });
+
+    test('إيقاف ثم استئناف بتصحيح ذاتي', () {
+      final e = _fatiha();
+      final ev = <AlignmentEvent>[];
+      for (final w in ['الحمد', 'لله', 'ملك']) {
+        ev.addAll(e.feedWord(w));
+      }
+      e.onPause();
+      for (final w in ['رب', 'العالمين', 'الرحمن', 'الرحيم']) {
+        ev.addAll(e.feedWord(w));
+      }
+      ev.addAll(e.flush());
+      _expectNoMistakes(e, ev);
+      expect(e.correctCount, 6);
     });
   });
 

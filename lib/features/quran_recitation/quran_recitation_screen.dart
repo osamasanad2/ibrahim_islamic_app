@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mushaf_text/mushaf_text.dart';
+import 'package:quran_mushaf/quran_mushaf.dart';
 import 'package:record/record.dart';
 
 import '../../core/asr/offline_asr_model.dart';
@@ -11,6 +12,7 @@ import '../../core/asr/offline_asr_session.dart';
 import '../../core/providers/mushaf_style_provider.dart';
 import '../../core/storage/local_storage.dart';
 import '../../core/utils/audio_focus.dart';
+import '../../core/widgets/printed_mushaf_page.dart';
 import 'alignment/recitation_alignment_engine.dart';
 import 'recitation_ai_service.dart';
 import 'recitation_diff_service.dart';
@@ -36,6 +38,10 @@ class _PageWord {
   final String text;
   final int surahNumber;
   final int ayahNumber;
+
+  /// ترتيب الكلمة داخل آيتها (يبدأ من 1) كما في بيانات الطبعة
+  /// المطبوعة، وهو عنوانها الدقيق للتظليل وغطاء الإخفاء على الصفحة.
+  final int wordInAyah;
   final bool isLastInAyah;
 
   const _PageWord({
@@ -43,6 +49,7 @@ class _PageWord {
     required this.text,
     required this.surahNumber,
     required this.ayahNumber,
+    required this.wordInAyah,
     required this.isLastInAyah,
   });
 }
@@ -129,6 +136,17 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
   /// Cached ayahs per Mushaf page (1..604).
   final Map<int, List<Ayah>> _pageCache = {};
 
+  /// كلمات كل صفحة كما هي في طبعة المدينة المطبوعة نفسها (15 سطرًا):
+  /// محرك التسميع والتظليل وأغطية الإخفاء كلها على الكلمات ذاتها
+  /// المعروضة، فلا انحراف بين النص المتوقع والصفحة المرسومة.
+  final Map<int, List<_PageWord>> _printedWordsCache = {};
+
+  /// تخطيط كل صفحة مطبوعة بعد رسمها (صناديق الكلمات الحقيقية).
+  final Map<int, MushafKhattPageController> _pageControllers = {};
+
+  /// عرض التخطيط الجاهز لكل صفحة، حتى لا نعيد البناء بلا تغيّر.
+  final Map<int, double> _layoutReadyWidth = {};
+
   /// Per-page cumulative word reveal states.
   final Map<int, Map<int, _WordRevealState>> _pageWordStates = {};
 
@@ -162,11 +180,6 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
   /// بعد كلمة صحيحة، مع تهدئة 2.5 ثانية بين تنبيهين.
   bool _alertArmed = true;
   int _longPauses = 0;
-
-  /// تتبع التمرير التلقائي للكلمة الحالية يتوقف 5 ثوانٍ بعد
-  /// تمرير يدوي حتى لا يقاتل المستخدم.
-  DateTime? _manualScrollUntil;
-  final GlobalKey _currentWordKey = GlobalKey();
 
   String? _tajweedFeedback;
   String? _transcriptText;
@@ -217,9 +230,37 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
 
   Future<List<Ayah>> _loadPage(int page) async {
     final cached = _pageCache[page];
-    if (cached != null) return cached;
-    final ayahs = await Quran.page(page);
+    if (cached != null && _printedWordsCache.containsKey(page)) {
+      return cached;
+    }
+    final ayahs = cached ?? await Quran.page(page);
     _pageCache[page] = ayahs;
+    if (!_printedWordsCache.containsKey(page)) {
+      try {
+        final data = await MadinaPageData.instance();
+        final printed = data.page(page.clamp(1, 604));
+        final flat = <(MadinaLine, MadinaWordSpan)>[
+          for (final line in printed.lines)
+            for (final span in line.words) (line, span),
+        ];
+        final words = <_PageWord>[
+          for (var i = 0; i < flat.length; i++)
+            _PageWord(
+              index: i,
+              text: flat[i].$1.text.substring(flat[i].$2.start, flat[i].$2.end),
+              surahNumber: flat[i].$2.surah,
+              ayahNumber: flat[i].$2.ayah,
+              wordInAyah: flat[i].$2.word,
+              isLastInAyah: i + 1 >= flat.length ||
+                  flat[i + 1].$2.surah != flat[i].$2.surah ||
+                  flat[i + 1].$2.ayah != flat[i].$2.ayah,
+            ),
+        ];
+        if (words.isNotEmpty) _printedWordsCache[page] = words;
+      } catch (_) {
+        // بيانات الطبعة غير متاحة: نعود لكلمات نص الصفحة المعتادة.
+      }
+    }
     if (mounted) setState(() {});
     return ayahs;
   }
@@ -252,23 +293,12 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     });
   }
 
-  int _juzForPage(int page) => ((page - 1) ~/ 20 + 1).clamp(1, 30);
+  int _juzForPage(int page) => juzHizbForPage(page).juz;
 
-  String _surahNameForPage(int page) {
-    final ayahs = _pageCache[page];
-    if (ayahs != null && ayahs.isNotEmpty) {
-      return Quran.surah(ayahs.first.surah).nameArabic;
-    }
-    Surah current = Quran.surahs.first;
-    for (final s in Quran.surahs) {
-      if (s.startPage <= page) {
-        current = s;
-      } else {
-        break;
-      }
-    }
-    return current.nameArabic;
-  }
+  /// اسم سورة ترويسة الصفحة المطبوعة نفسها حتى لا تختلف الشاشة
+  /// عن الإطار المرسوم.
+  String _surahNameForPage(int page) =>
+      PrintedMushafPage.surahNameForPage(page);
 
   String _toArabicDigits(int number) {
     const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -285,7 +315,11 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     return '$m:$s';
   }
 
-  List<_PageWord> _buildPageWords(List<Ayah> ayahs) {
+  /// كلمات الصفحة بترتيب القراءة: من بيانات الطبعة المطبوعة إن
+  /// حُمّلت (وهي المعروضة فعلًا)، وإلا من نص آيات الصفحة احتياطًا.
+  List<_PageWord> _buildPageWords(int page, List<Ayah> ayahs) {
+    final printed = _printedWordsCache[page];
+    if (printed != null && printed.isNotEmpty) return printed;
     final result = <_PageWord>[];
     var idx = 0;
     for (final ayah in ayahs) {
@@ -297,6 +331,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
             text: words[i],
             surahNumber: ayah.surah,
             ayahNumber: ayah.number,
+            wordInAyah: i + 1,
             isLastInAyah: i == words.length - 1,
           ),
         );
@@ -317,7 +352,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
 
   void _revealNextWord() async {
     final ayahs = await _loadPage(_currentPage);
-    final words = _buildPageWords(ayahs);
+    final words = _buildPageWords(_currentPage, ayahs);
     if (words.isEmpty) return;
     final states = _wordStatesFor(_currentPage);
     for (final w in words) {
@@ -337,7 +372,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
 
   void _revealNextAyah() async {
     final ayahs = await _loadPage(_currentPage);
-    final words = _buildPageWords(ayahs);
+    final words = _buildPageWords(_currentPage, ayahs);
     if (words.isEmpty) return;
     final states = _wordStatesFor(_currentPage);
 
@@ -459,7 +494,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
 
       final page = _currentPage;
       final ayahs = await _loadPage(page);
-      final words = _buildPageWords(ayahs);
+      final words = _buildPageWords(page, ayahs);
       final ayahStarts = <int>{
         for (var i = 0; i < words.length; i++)
           if (i == 0 ||
@@ -555,7 +590,6 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
         final trimmed = text.trim();
         if (!changed && trimmed == _transcriptText) return;
         setState(() => _transcriptText = trimmed);
-        _maybeAutoScroll(page);
       });
 
       _timer?.cancel();
@@ -688,32 +722,6 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     }
   }
 
-  /// تمرير تلقائي لطيف حتى تبقى الكلمة الحالية ظاهرة، يتوقف
-  /// 5 ثوانٍ بعد أي تمرير يدوي.
-  void _maybeAutoScroll(int page) {
-    if (!_isRecording || _currentPage != page) return;
-    final until = _manualScrollUntil;
-    if (until != null && DateTime.now().isBefore(until)) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_isRecording) return;
-      final ctx = _currentWordKey.currentContext;
-      if (ctx == null) return;
-      // لا تمرير إن كانت الكلمة الحالية داخل الشاشة أصلًا.
-      final box = ctx.findRenderObject() as RenderBox?;
-      if (box != null && box.hasSize) {
-        final top = box.localToGlobal(Offset.zero).dy;
-        final screenHeight = MediaQuery.of(context).size.height;
-        if (top > 90 && top + box.size.height < screenHeight - 150) return;
-      }
-      Scrollable.ensureVisible(
-        ctx,
-        alignment: 0.35,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOut,
-      );
-    });
-  }
-
   Future<void> _togglePause() async {
     if (!_isRecording) return;
     try {
@@ -736,7 +744,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     final engine = _engine;
     if (engine == null) return;
     final ayahs = await _loadPage(_enginePage);
-    final words = _buildPageWords(ayahs);
+    final words = _buildPageWords(_enginePage, ayahs);
     if (words.isEmpty) return;
     final cursor = engine.cursor.clamp(0, words.length - 1);
     final ayah = words[cursor];
@@ -1207,7 +1215,7 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
 
   void _showMistakesAndFeedbackSheet() {
     final ayahs = _pageCache[_currentPage] ?? const <Ayah>[];
-    final words = _buildPageWords(ayahs);
+    final words = _buildPageWords(_currentPage, ayahs);
     final states = _wordStatesFor(_currentPage);
     final wrongMap = _wrongRecitedFor(_currentPage);
 
@@ -1610,8 +1618,6 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     );
   }
 
-  String _toArabicIndic(int number) => _toArabicDigits(number);
-
   Widget _buildTopHeader(Color onSurface) {
     final surahName = _surahNameForPage(_currentPage);
     final juz = _juzForPage(_currentPage);
@@ -1637,42 +1643,45 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
               color: onSurface.withValues(alpha: 0.85),
             ),
           ),
-          const Spacer(),
-          InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: _showSurahPageIndexSheet,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              decoration: BoxDecoration(
-                color: onSurface.withValues(alpha: 0.07),
+          Expanded(
+            child: Center(
+              child: InkWell(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: onSurface.withValues(alpha: 0.1)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'سُورَةُ $surahName',
-                    style: TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: onSurface,
-                      height: 1.2,
-                    ),
+                onTap: _showSurahPageIndexSheet,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: onSurface.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: onSurface.withValues(alpha: 0.1)),
                   ),
-                  Text(
-                    'صفحة $_currentPage • الجزء $juz',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: onSurface.withValues(alpha: 0.65),
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'سُورَةُ $surahName',
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: onSurface,
+                          height: 1.2,
+                        ),
+                      ),
+                      Text(
+                        'صفحة $_currentPage • الجزء $juz',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: onSurface.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
-          const Spacer(),
           IconButton(
             tooltip: 'إعادة ضبط الصفحة',
             onPressed: _resetCurrentPage,
@@ -1704,356 +1713,197 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
     return _buildPageCanvas(pageNumber, cached, onSurface);
   }
 
+  /// صفحة التسميع هي صفحة مصحف المدينة المطبوعة نفسها (15 سطرًا،
+  /// إطار وترويسة سورة/جزء ورقم صفحة أسفلها) كما في ترتيل، لا نصًا
+  /// معاد ترتيبه. حالة كل كلمة تُرسم على صندوق كلمتها الحقيقي في
+  /// الطبعة: تظليل للصحيحة/الخاطئة/الحالية، وغطاء بلون الورق فوق
+  /// المخفية في وضع الحفظ حتى تُكشف بالتسميع أو اللمس أو التلميح.
   Widget _buildPageCanvas(int pageNumber, List<Ayah> ayahs, Color onSurface) {
-    final cs = Theme.of(context).colorScheme;
+    final isNightMode = Theme.of(context).brightness == Brightness.dark;
+    final words = _buildPageWords(pageNumber, ayahs);
     final states = _pageWordStates[pageNumber] ?? const {};
     final lastRevealedIdx = _pageLastRevealed[pageNumber];
-    final isOpeningPage = pageNumber == 1 || pageNumber == 2;
-    final frameColor = cs.primary.withValues(alpha: 0.42);
-
-    // Group consecutive ayahs into sections split whenever ayah.number == 1.
-    final sections =
-        <({int surahNumber, bool startsSurah, List<Ayah> ayahs})>[];
-    for (final ayah in ayahs) {
-      if (sections.isEmpty || ayah.number == 1) {
-        sections.add((
-          surahNumber: ayah.surah,
-          startsSurah: ayah.number == 1,
-          ayahs: [ayah],
-        ));
-      } else {
-        sections.last.ayahs.add(ayah);
-      }
-    }
-
-    var globalWordIdx = 0;
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        // تمرير يدوي (له تفاصيل سحب) يوقف التتبع التلقائي 5 ثوانٍ.
-        if (notification is ScrollUpdateNotification &&
-            notification.dragDetails != null) {
-          _manualScrollUntil = DateTime.now().add(const Duration(seconds: 5));
-        }
-        return false;
-      },
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 20),
-        child: Container(
-          // Outer Madinah Mushaf ornamental border
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: frameColor, width: 1.8),
-          ),
-          child: Container(
-            // Inner Madinah Mushaf fine border
-            padding: EdgeInsets.symmetric(
-              horizontal: isOpeningPage ? 16 : 12,
-              vertical: isOpeningPage ? 22 : 14,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: cs.primary.withValues(alpha: 0.22),
-                width: 1,
-              ),
-              color: cs.surface.withValues(alpha: 0.35),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final section in sections) ...[
-                  if (section.startsSurah)
-                    _buildSurahHeader(section.surahNumber, onSurface),
-                  Wrap(
-                    alignment: isOpeningPage
-                        ? WrapAlignment.center
-                        : WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: isOpeningPage ? 10 : 6,
-                    spacing: isOpeningPage ? 8 : 5,
-                    children: [
-                      for (final ayah in section.ayahs) ...[
-                        ...() {
-                          final words = RecitationDiffService.extractWords(
-                            ayah.text,
-                          );
-                          final widgets = <Widget>[];
-                          for (final word in words) {
-                            final idx = globalWordIdx++;
-                            final st = states[idx] ?? _WordRevealState.hidden;
-                            widgets.add(
-                              _buildWordChip(
-                                pageNumber: pageNumber,
-                                wordIndex: idx,
-                                text: word,
-                                state: st,
-                                isLastRevealed: lastRevealedIdx == idx,
-                                isCurrent: _isRecording &&
-                                    _enginePage == pageNumber &&
-                                    _engine?.cursor == idx,
-                                onSurface: onSurface,
-                              ),
-                            );
-                          }
-                          widgets.add(
-                            _buildAyahRosette(ayah.number, onSurface),
-                          );
-                          return widgets;
-                        }(),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                // Classic Madinah Mushaf page number footer
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 6),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: cs.primary.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Text(
-                      _toArabicIndic(pageNumber),
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: onSurface.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSurahHeader(int surahNumber, Color onSurface) {
-    final cs = Theme.of(context).colorScheme;
-    final surah = Quran.surah(surahNumber);
-    final showBismillah = surahNumber != 1 && surahNumber != 9;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 14),
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  cs.primary.withValues(alpha: 0.08),
-                  cs.primary.withValues(alpha: 0.22),
-                  cs.primary.withValues(alpha: 0.08),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: cs.primary.withValues(alpha: 0.45),
-                width: 1.4,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'آياتها ${_toArabicIndic(surah.ayahCount)}',
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 12,
-                    color: onSurface.withValues(alpha: 0.75),
-                  ),
-                ),
-                Text(
-                  'سُورَةُ ${surah.nameArabic}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                    color: onSurface,
-                  ),
-                ),
-                Text(
-                  'ترتيبها ${_toArabicIndic(surah.number)}',
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 12,
-                    color: onSurface.withValues(alpha: 0.75),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (showBismillah) ...[
-            const SizedBox(height: 10),
-            Text(
-              'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: ref.watch(mushafStyleProvider).fontFamily,
-                fontSize: 22,
-                height: 1.85,
-                color: onSurface.withValues(alpha: 0.92),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWordChip({
-    required int pageNumber,
-    required int wordIndex,
-    required String text,
-    required _WordRevealState state,
-    required bool isLastRevealed,
-    bool isCurrent = false,
-    required Color onSurface,
-  }) {
-    final mushafEdition = ref.watch(mushafStyleProvider);
+    final currentIdx =
+        (_isRecording && _enginePage == pageNumber) ? _engine?.cursor : null;
     const amber = Color(0xFFF59E0B);
-    final isProvisionalMistake = state == _WordRevealState.provisionalWrong ||
-        state == _WordRevealState.provisionalMissing;
-    final isHidden =
-        _hideMode && (state == _WordRevealState.hidden || isProvisionalMistake);
-    final isWrongOrMissing =
-        state == _WordRevealState.wrong || state == _WordRevealState.missing;
 
-    Color textColor;
-    BoxDecoration? decoration;
-    TextDecoration? underline;
-    Color? underlineColor;
+    bool isHiddenWord(_PageWord w) {
+      final st = states[w.index] ?? _WordRevealState.hidden;
+      return _hideMode &&
+          (st == _WordRevealState.hidden ||
+              st == _WordRevealState.provisionalWrong ||
+              st == _WordRevealState.provisionalMissing);
+    }
 
-    if (state == _WordRevealState.provisionalCorrect) {
-      // معاينة صحيحة: تُكشف خضراء شفافة حتى في وضع الإخفاء.
-      textColor = _tarteelGreen.withValues(alpha: 0.55);
-      decoration = BoxDecoration(
-        color: _tarteelGreen.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(6),
-      );
-    } else if (isHidden) {
-      // المخفية تبقى مخفية؛ المؤقتة تحمل خطًا كهرمانيًا منقطًا فقط
-      // بلا كشف الكلمة وبلا تنبيه حتى التأكيد.
-      textColor = Colors.transparent;
-      if (isProvisionalMistake) {
-        underline = TextDecoration.underline;
-        underlineColor = amber;
+    // تظليلات الكلمات الظاهرة على صناديقها الحقيقية في الطبعة.
+    final highlights = <KhattWordHighlight>[];
+    for (final w in words) {
+      if (isHiddenWord(w)) continue;
+      final st = states[w.index] ?? _WordRevealState.hidden;
+      KhattWordHighlight mark(Color color,
+              {bool underline = false, bool outlined = false}) =>
+          KhattWordHighlight(
+            page: pageNumber,
+            surah: w.surahNumber,
+            ayah: w.ayahNumber,
+            word: w.wordInAyah,
+            color: color,
+            underline: underline,
+            outlined: outlined,
+          );
+      switch (st) {
+        case _WordRevealState.correct:
+          highlights.add(mark(_tarteelGreen));
+        case _WordRevealState.provisionalCorrect:
+          highlights.add(mark(_tarteelGreen.withValues(alpha: 0.55)));
+        case _WordRevealState.wrong:
+        case _WordRevealState.missing:
+          highlights.add(mark(_tarteelRed, underline: true));
+        case _WordRevealState.provisionalWrong:
+        case _WordRevealState.provisionalMissing:
+          highlights.add(mark(amber, underline: true));
+        case _WordRevealState.hint:
+          highlights.add(mark(_tarteelCyan));
+        case _WordRevealState.hidden:
+          if (lastRevealedIdx == w.index) {
+            highlights.add(mark(_tarteelCyan));
+          }
       }
-      decoration = BoxDecoration(
-        color: isCurrent ? _tarteelCyan.withValues(alpha: 0.16) : null,
-        borderRadius: isCurrent ? BorderRadius.circular(6) : null,
-        border: Border(
-          bottom: BorderSide(
-            color: isProvisionalMistake
-                ? amber
-                : (isCurrent
-                    ? _tarteelCyan
-                    : onSurface.withValues(alpha: 0.14)),
-            width: isCurrent || isProvisionalMistake ? 2.4 : 1,
-          ),
-        ),
-      );
-    } else if (isProvisionalMistake) {
-      // وضع الإظهار: كلمة ظاهرة بخط كهرماني منقط حتى الحسم.
-      textColor = onSurface;
-      underline = TextDecoration.underline;
-      underlineColor = amber;
-      decoration = BoxDecoration(
-        color: amber.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-      );
-    } else if (isWrongOrMissing) {
-      textColor = _tarteelRed;
-      decoration = BoxDecoration(
-        color: _tarteelRed.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(6),
-      );
-    } else if (state == _WordRevealState.correct) {
-      textColor = _tarteelGreen;
-      decoration = BoxDecoration(
-        color: _tarteelGreen.withValues(alpha: isLastRevealed ? 0.20 : 0.08),
-        borderRadius: BorderRadius.circular(6),
-      );
-    } else if (isLastRevealed) {
-      textColor = _tarteelCyan;
-      decoration = BoxDecoration(
-        color: _tarteelCyan.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-      );
-    } else {
-      textColor = onSurface;
+      if (currentIdx == w.index) {
+        highlights.add(mark(_tarteelCyan, outlined: true));
+      }
     }
 
-    // الكلمة الحالية (مؤشر المعاينة) مظللة في وضعي الإخفاء
-    // والإظهار معًا.
-    if (isCurrent && !isHidden) {
-      decoration = (decoration ?? const BoxDecoration()).copyWith(
-        border: Border(bottom: BorderSide(color: _tarteelCyan, width: 2.4)),
-      );
-    }
+    final controller =
+        _pageControllers.putIfAbsent(pageNumber, MushafKhattPageController.new);
 
-    return GestureDetector(
-      onTap: isHidden
-          ? () {
-              // تلميح أثناء التسجيل يُسجَّل في المحرك مساعدةً لا خطأ.
-              if (_isRecording && _enginePage == pageNumber) {
-                _engine?.markHint(wordIndex);
-              }
-              setState(() {
-                _wordStatesFor(pageNumber)[wordIndex] = _WordRevealState.hint;
-                _pageLastRevealed[pageNumber] = wordIndex;
-              });
-            }
-          : null,
-      child: AnimatedContainer(
-        key: isCurrent ? _currentWordKey : null,
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-        decoration: decoration,
-        child: Text(
-          text,
-          style: TextStyle(
-            fontFamily: mushafEdition.fontFamily,
-            fontSize: 23 + mushafEdition.fontSizeDelta,
-            height: mushafEdition.lineHeight,
-            color: textColor,
-            decoration: underline,
-            decorationColor: underlineColor,
-            decorationStyle: TextDecorationStyle.dotted,
-            decorationThickness: 2,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth - 16;
+        final maxHeight = constraints.maxHeight - 12;
+        final width = PrintedMushafPage.fitWidth(
+          maxWidth: maxWidth,
+          maxHeight: maxHeight,
+          pageNumber: pageNumber,
+          showPageNumber: true,
+        );
+        final textWidth = width - 2 * PrintedMushafPage.frameInset;
+        final textHeight = MushafKhattPage.heightFor(textWidth, pageNumber);
+        final layout = controller.layout;
+        // التخطيط يُبنى على عرض مقرب؛ نعيد قياس صناديقه لعرضنا تمامًا.
+        final scale = (layout != null && layout.pageWidth > 0)
+            ? textWidth / layout.pageWidth
+            : 1.0;
+        final paper = PrintedMushafPage.paperColorFor(isNightMode);
+        final hiddenWords = words.where(isHiddenWord).toList();
+        // قبل جاهزية التخطيط لا نعرف صناديق الكلمات: غطاء واحد على
+        // متن الصفحة كله حتى لا تومض كلمة مخفية لحظة واحدة.
+        final layoutReady = layout != null && layout.pageNumber == pageNumber;
+
+        // الغطاء بارتفاع خانة السطر كاملة لا صندوق الحروف فقط،
+        // حتى لا تتسرب علامات التشكيل فوق الكلمة المخفية وتحتها.
+        Rect coverRect(Rect r) {
+          final slot = (layout?.slotHeight ?? r.height) * scale;
+          final centerY = PrintedMushafPage.headerHeight + r.center.dy * scale;
+          return Rect.fromLTRB(
+            PrintedMushafPage.frameInset + r.left * scale - 7,
+            centerY - slot * 0.46,
+            PrintedMushafPage.frameInset + r.right * scale + 7,
+            centerY + slot * 0.46,
+          );
+        }
+
+        return Center(
+          child: SizedBox(
+            width: width,
+            height: textHeight + PrintedMushafPage.frameExtraHeight,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: PrintedMushafPage(
+                    pageNumber: pageNumber,
+                    isNightMode: isNightMode,
+                    showPageNumber: true,
+                    wordHighlights: highlights,
+                    controller: controller,
+                    onLayoutReady: (readyLayout) {
+                      if (!mounted) return;
+                      if (_layoutReadyWidth[pageNumber] ==
+                          readyLayout.pageWidth) {
+                        return;
+                      }
+                      _layoutReadyWidth[pageNumber] = readyLayout.pageWidth;
+                      setState(() {});
+                    },
+                  ),
+                ),
+                if (_hideMode && hiddenWords.isNotEmpty && !layoutReady)
+                  Positioned(
+                    left: PrintedMushafPage.frameInset,
+                    top: PrintedMushafPage.headerHeight,
+                    width: textWidth,
+                    height: textHeight,
+                    child: ColoredBox(color: paper),
+                  ),
+                if (layoutReady)
+                  for (final w in hiddenWords)
+                    if (layout.rectForWord(
+                      w.surahNumber,
+                      w.ayahNumber,
+                      w.wordInAyah,
+                    )
+                        case final rect?)
+                      Positioned.fromRect(
+                        rect: coverRect(rect),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            // لمس الكلمة المخفية تلميح يكشفها، ويُسجَّل
+                            // في المحرك مساعدةً لا خطأ أثناء التسجيل.
+                            if (_isRecording && _enginePage == pageNumber) {
+                              _engine?.markHint(w.index);
+                            }
+                            setState(() {
+                              _wordStatesFor(pageNumber)[w.index] =
+                                  _WordRevealState.hint;
+                              _pageLastRevealed[pageNumber] = w.index;
+                            });
+                          },
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: paper,
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: currentIdx == w.index
+                                      ? _tarteelCyan
+                                      : (states[w.index] ==
+                                                  _WordRevealState
+                                                      .provisionalWrong ||
+                                              states[w.index] ==
+                                                  _WordRevealState
+                                                      .provisionalMissing
+                                          ? amber
+                                          : onSurface.withValues(alpha: 0.18)),
+                                  width: currentIdx == w.index ||
+                                          states[w.index] ==
+                                              _WordRevealState
+                                                  .provisionalWrong ||
+                                          states[w.index] ==
+                                              _WordRevealState
+                                                  .provisionalMissing
+                                      ? 2.2
+                                      : 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAyahRosette(int ayahNumber, Color onSurface) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Text(
-        '﴿${_toArabicDigits(ayahNumber)}﴾',
-        style: TextStyle(
-          fontFamily: 'Amiri',
-          fontSize: 19,
-          height: 2.1,
-          color: _tarteelGreen.withValues(alpha: 0.9),
-        ),
-      ),
+        );
+      },
     );
   }
 
