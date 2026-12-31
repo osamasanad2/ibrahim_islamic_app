@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimensions.dart';
 
 class SmartSuggestionCard extends StatelessWidget {
@@ -7,27 +6,72 @@ class SmartSuggestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final baseCard = theme.cardColor;
     final suggestion = _getSuggestion();
+
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.navyLight,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-        border: Border.all(color: AppColors.goldMuted),
+        gradient: LinearGradient(
+          colors: [
+            Color.alphaBlend(
+              cs.primary.withValues(alpha: isDark ? 0.24 : 0.18),
+              baseCard,
+            ),
+            baseCard,
+          ],
+          begin: Alignment.centerRight,
+          end: Alignment.centerLeft,
+        ),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.48),
+          width: 1.1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: cs.primary.withValues(alpha: 0.18),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      padding: const EdgeInsets.all(AppDimensions.lg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.md,
+        vertical: AppDimensions.sm + 2,
+      ),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: AppColors.goldMuted,
-              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+              gradient: LinearGradient(
+                colors: [
+                  cs.primary.withValues(alpha: 0.30),
+                  cs.primary.withValues(alpha: 0.14),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: cs.primary.withValues(alpha: 0.55),
+                width: 1.1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: cs.primary.withValues(alpha: 0.28),
+                  blurRadius: 10,
+                ),
+              ],
             ),
             child: Center(
               child: Text(
                 suggestion.emoji,
-                style: const TextStyle(fontSize: 22),
+                style: const TextStyle(fontSize: 20),
               ),
             ),
           ),
@@ -36,28 +80,34 @@ class SmartSuggestionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'اقتراح الآن',
                   style: TextStyle(
-                    color: AppColors.textOnDarkMuted,
+                    color: cs.primary,
                     fontFamily: 'Inter',
                     fontSize: 11,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: AppDimensions.xs),
+                const SizedBox(height: 2),
                 Text(
                   suggestion.text,
-                  style: const TextStyle(
-                    color: AppColors.textOnDark,
+                  style: TextStyle(
+                    color: cs.onSurface,
                     fontFamily: 'Amiri',
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
           ),
-          Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 16),
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            color: cs.primary.withValues(alpha: 0.75),
+            size: 14,
+          ),
+          const SizedBox(width: AppDimensions.xs),
         ],
       ),
     );

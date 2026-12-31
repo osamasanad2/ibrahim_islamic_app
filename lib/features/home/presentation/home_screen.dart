@@ -457,44 +457,90 @@ class _CompactVerseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
-    final primaryMuted = primary.withValues(alpha: 0.3);
-    final cardBg = theme.cardColor;
+    final cs = theme.colorScheme;
+    final primary = cs.primary;
+    final onSurface = cs.onSurface;
+    final radius = BorderRadius.circular(AppDimensions.radiusLg);
 
     return Container(
-      padding: const EdgeInsets.all(AppDimensions.sm),
       decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: primaryMuted),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.menu_book, color: primary, size: 13),
-              const SizedBox(width: 4),
-              Text(AppLocalizations.of(context)!.quranVerseOfDay, style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '﴿ ${verse.arabic} ﴾',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 16, height: 1.6, fontWeight: FontWeight.w400),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '— سورة ${verse.surah}، الآية ${verse.ayah}',
-            style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.65), fontFamily: 'Amiri', fontSize: 10),
-          ),
-          _CardActions(
-            text: '﴿ ${verse.arabic} ﴾\nسورة ${verse.surah}، الآية ${verse.ayah}',
-            bookmarkKey: '${verse.surah}:${verse.ayah}',
+        gradient: LinearGradient(
+          colors: [
+            Color.alphaBlend(primary.withValues(alpha: 0.20), theme.cardColor),
+            theme.cardColor,
+          ],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: radius,
+        border: Border.all(
+          color: primary.withValues(alpha: 0.50),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.18),
+            blurRadius: 16,
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned(
+              bottom: -14,
+              left: -14,
+              child: IgnorePointer(
+                child: Icon(
+                  Icons.menu_book_rounded,
+                  size: 96,
+                  color: primary.withValues(alpha: 0.10),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppDimensions.md),
+              child: Column(
+                children: [
+                  _GlowingCardHeader(
+                    icon: Icons.menu_book_rounded,
+                    title: AppLocalizations.of(context)!.quranVerseOfDay,
+                    primary: primary,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '﴿ ${verse.arabic} ﴾',
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      color: primary,
+                      fontFamily: 'Amiri',
+                      fontSize: 17,
+                      height: 1.7,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '— سورة ${verse.surah}، الآية ${verse.ayah}',
+                    style: TextStyle(
+                      color: onSurface.withValues(alpha: 0.65),
+                      fontFamily: 'Amiri',
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _CardActions(
+                    text:
+                        '﴿ ${verse.arabic} ﴾\nسورة ${verse.surah}، الآية ${verse.ayah}',
+                    bookmarkKey: '${verse.surah}:${verse.ayah}',
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -507,65 +553,198 @@ class _CompactHadithCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
-    final primaryMuted = primary.withValues(alpha: 0.3);
-    final cardBg = theme.cardColor;
-    final onSurface = theme.colorScheme.onSurface;
+    final cs = theme.colorScheme;
+    final primary = cs.primary;
+    final onSurface = cs.onSurface;
     final mutedText = onSurface.withValues(alpha: 0.65);
+    final radius = BorderRadius.circular(AppDimensions.radiusLg);
 
     return Container(
-      padding: const EdgeInsets.all(AppDimensions.sm),
       decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: primaryMuted),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.chat, color: primary, size: 13),
-              const SizedBox(width: 4),
-              Text('${AppLocalizations.of(context)!.hadithDailyHadith.split('—').first.trim()} — ${hadith.number}', style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm, vertical: 2),
-            decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
-              borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-            ),
-            child: Text(hadith.source, style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 9)),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'عن ${hadith.narrator} رضي الله عنه قال:',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: onSurface.withValues(alpha: 0.85), fontFamily: 'Amiri', fontSize: 13, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '«${hadith.arabic}»',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 15, height: 1.6),
-          ),
-          const SizedBox(height: 4),
-          Container(height: 1, decoration: BoxDecoration(color: primaryMuted)),
-          const SizedBox(height: 4),
-          Text(
-            hadith.translation,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 11, height: 1.4),
-          ),
-          _CardActions(
-            text: '«${hadith.arabic}»\nعن ${hadith.narrator} رضي الله عنه — ${hadith.source}',
-            bookmarkKey: 'hadith:${hadith.number}',
+        gradient: LinearGradient(
+          colors: [
+            Color.alphaBlend(primary.withValues(alpha: 0.20), theme.cardColor),
+            theme.cardColor,
+          ],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: radius,
+        border: Border.all(
+          color: primary.withValues(alpha: 0.50),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.18),
+            blurRadius: 16,
           ),
         ],
       ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned(
+              bottom: -14,
+              left: -14,
+              child: IgnorePointer(
+                child: Icon(
+                  Icons.mosque_rounded,
+                  size: 96,
+                  color: primary.withValues(alpha: 0.10),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppDimensions.md),
+              child: Column(
+                children: [
+                  _GlowingCardHeader(
+                    icon: Icons.mosque_rounded,
+                    title:
+                        '${AppLocalizations.of(context)!.hadithDailyHadith.split('—').first.trim()} — ${hadith.number}',
+                    primary: primary,
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimensions.sm, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: primary.withValues(alpha: 0.12),
+                      borderRadius:
+                          BorderRadius.circular(AppDimensions.radiusFull),
+                      border: Border.all(
+                        color: primary.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Text(
+                      hadith.source,
+                      style: TextStyle(
+                        color: mutedText,
+                        fontFamily: 'Inter',
+                        fontSize: 9,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'عن ${hadith.narrator} رضي الله عنه قال:',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: onSurface.withValues(alpha: 0.85),
+                      fontFamily: 'Amiri',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '«${hadith.arabic}»',
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      color: primary,
+                      fontFamily: 'Amiri',
+                      fontSize: 15,
+                      height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          primary.withValues(alpha: 0.35),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    hadith.translation,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: mutedText,
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _CardActions(
+                    text:
+                        '«${hadith.arabic}»\nعن ${hadith.narrator} رضي الله عنه — ${hadith.source}',
+                    bookmarkKey: 'hadith:${hadith.number}',
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GlowingCardHeader extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Color primary;
+
+  const _GlowingCardHeader({
+    required this.icon,
+    required this.title,
+    required this.primary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  primary.withValues(alpha: 0.55),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon(icon, color: primary, size: 14),
+        const SizedBox(width: 5),
+        Text(
+          title,
+          style: TextStyle(
+            color: primary,
+            fontFamily: 'Inter',
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  primary.withValues(alpha: 0.55),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -582,44 +761,97 @@ class _CardActions extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconButton(
-          tooltip: 'نسخ',
-          icon: Icon(Icons.copy_rounded, color: primary, size: 18),
-          onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: text));
+        _GlassActionPill(
+          tooltip: 'حفظ في الإشارات',
+          icon: Icons.bookmark_add_outlined,
+          primary: primary,
+          onTap: () async {
+            await LocalStorage().addBookmark(bookmarkKey);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(AppLocalizations.of(context)!.copied,
-                      style: TextStyle(fontFamily: 'Amiri')),
-                  duration: Duration(seconds: 2),
+                  content: Text(
+                    AppLocalizations.of(context)!.savedToBookmarks,
+                    style: const TextStyle(fontFamily: 'Amiri'),
+                  ),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             }
           },
         ),
-        IconButton(
+        const SizedBox(width: 12),
+        _GlassActionPill(
           tooltip: 'مشاركة',
-          icon: Icon(Icons.share_rounded, color: primary, size: 18),
-          onPressed: () => Share.share(text),
+          icon: Icons.share_rounded,
+          primary: primary,
+          onTap: () => Share.share(text),
         ),
-        IconButton(
-          tooltip: 'حفظ في الإشارات',
-          icon: Icon(Icons.bookmark_add_outlined, color: primary, size: 18),
-          onPressed: () async {
-            await LocalStorage().addBookmark(bookmarkKey);
+        const SizedBox(width: 12),
+        _GlassActionPill(
+          tooltip: 'نسخ',
+          icon: Icons.copy_rounded,
+          primary: primary,
+          onTap: () async {
+            await Clipboard.setData(ClipboardData(text: text));
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(AppLocalizations.of(context)!.savedToBookmarks,
-                      style: TextStyle(fontFamily: 'Amiri')),
-                  duration: Duration(seconds: 2),
+                  content: Text(
+                    AppLocalizations.of(context)!.copied,
+                    style: const TextStyle(fontFamily: 'Amiri'),
+                  ),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             }
           },
         ),
       ],
+    );
+  }
+}
+
+class _GlassActionPill extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final Color primary;
+  final VoidCallback onTap;
+
+  const _GlassActionPill({
+    required this.tooltip,
+    required this.icon,
+    required this.primary,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: primary.withValues(alpha: 0.16),
+          border: Border.all(
+            color: primary.withValues(alpha: 0.35),
+            width: 1,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: Center(
+              child: Icon(icon, color: primary, size: 18),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
