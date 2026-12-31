@@ -11,6 +11,7 @@ import '../../../core/utils/cities_data.dart';
 import '../../../core/utils/prayer_calculator.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/utils/quran_audio.dart';
+import '../../../core/utils/audio_focus.dart';
 
 final prayerStatusProvider = StateNotifierProvider<PrayerStatusNotifier, Map<String, bool>>((ref) {
   return PrayerStatusNotifier();
@@ -270,6 +271,7 @@ class _PrayerTimesBodyState extends ConsumerState<_PrayerTimesBody> {
 
   Future<void> _playAdhan() async {
     try {
+      await AudioFocus().claim('adhan-preview', () => _adhanPlayer.pause());
       await _adhanPlayer.setUrl(AdhanAudio.getAdhanUrl(makkah: true));
       await _adhanPlayer.play();
     } catch (_) {}

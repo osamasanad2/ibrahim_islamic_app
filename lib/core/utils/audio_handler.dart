@@ -104,6 +104,7 @@ class QuranAudioHandler extends BaseAudioHandler {
       onExternalPlay!();
       return;
     }
+    await AudioFocus().claim('quran-surah', () => player.pause());
     await player.play();
   }
 
@@ -189,9 +190,7 @@ class QuranAudioHandler extends BaseAudioHandler {
 
   Future<void> _playSurah(int number, String url, {String? nameStr, String? reciter}) async {
     clearExternalCallbacks();
-    AudioFocus().request(() {
-      player.stop();
-    });
+    await AudioFocus().claim('quran-surah', () => player.pause());
 
     currentSurah = number;
     _surahName = nameStr ?? '';
