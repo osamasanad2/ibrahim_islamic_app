@@ -53,6 +53,16 @@ const List<_StudySource> _kStudySources = [
     quranComTafsirId: 16,
   ),
   _StudySource(
+    id: 'words_benefits',
+    title: 'معاني الكلمات والفوائد',
+    shortTitle: 'معاني الكلمات',
+    icon: Icons.lightbulb_outline_rounded,
+    color: Color(0xFFEF6C00),
+    type: _StudyTabType.aiAnalysis,
+    aiPromptTemplate:
+        'اذكر معاني الكلمات الغريبة في هذه الآية الكريمة، ثم استخرج أبرز الفوائد التربوية والإيمانية منها في نقاط مختصرة:',
+  ),
+  _StudySource(
     id: 'jalalayn',
     title: 'تفسير الجلالين',
     shortTitle: 'الجلالين',
@@ -141,16 +151,6 @@ const List<_StudySource> _kStudySources = [
     type: _StudyTabType.aiAnalysis,
     aiPromptTemplate:
         'اشرح أوجه البلاغة والبيان والبديع والإعجاز اللغوي في هذه الآية الكريمة بشكل واضح ومنظم في نقاط:',
-  ),
-  _StudySource(
-    id: 'words_benefits',
-    title: 'معاني الكلمات والفوائد',
-    shortTitle: 'المعاني والفوائد',
-    icon: Icons.lightbulb_outline_rounded,
-    color: Color(0xFFEF6C00),
-    type: _StudyTabType.aiAnalysis,
-    aiPromptTemplate:
-        'اذكر معاني الكلمات الغريبة في هذه الآية الكريمة، ثم استخرج أبرز الفوائد التربوية والإيمانية منها في نقاط مختصرة:',
   ),
   _StudySource(id: 'en_sahih', title: 'English — Sahih International', shortTitle: 'English', icon: Icons.translate_rounded, color: Color(0xFF1E88E5), type: _StudyTabType.apiTafsir),
   _StudySource(id: 'fr_hamidullah', title: 'Français — Hamidullah', shortTitle: 'Français', icon: Icons.translate_rounded, color: Color(0xFF3949AB), type: _StudyTabType.apiTafsir),
@@ -265,10 +265,151 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
         _ayahReciters.any((r) => r['id'] == savedReciter)) {
       _selectedReciterId = savedReciter;
     }
+    _loadHiddenTabs();
     _syncFromBackgroundPlayer(updateAyah: false);
     _bgPlayer.addListener(_onBackgroundPlayerChanged);
     _initAyahData();
     _refreshDownloadedStatus();
+  }
+
+  static const String _hiddenTabsStorageKey = 'hidden_tafsir_tabs';
+  Set<String> _hiddenTabIds = {};
+
+  void _loadHiddenTabs() {
+    final raw = LocalStorage().getString(_hiddenTabsStorageKey, defaultValue: '[]');
+    try {
+      final list = (jsonDecode(raw) as List).cast<String>();
+      _hiddenTabIds = list.toSet();
+    } catch (_) {
+      _hiddenTabIds = {};
+    }
+    final visible = _visibleSourceIndices;
+    if (!visible.contains(_selectedSourceIndex)) {
+      _selectedSourceIndex = visible.first;
+    }
+  }
+
+  Future<void> _saveHiddenTabs() async {
+    await LocalStorage().saveString(
+      _hiddenTabsStorageKey,
+      jsonEncode(_hiddenTabIds.toList()),
+    );
+  }
+
+  List<int> get _visibleSourceIndices {
+    final indices = <int>[];
+    for (int i = 0; i < _kStudySources.length; i++) {
+      if (!_hiddenTabIds.contains(_kStudySources[i].id)) {
+        indices.add(i);
+      }
+    }
+    return indices.isEmpty ? [0] : indices;
+  }
+
+  Future<void> _showCustomizeTabsSheet() async {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: theme.scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.72,
+            minChildSize: 0.45,
+            maxChildSize: 0.9,
+            builder: (_, ctrl) => Column(
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: cs.onSurface.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'تخصيص قوائم التفسير',
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          setModalState(() => _hiddenTabIds.clear());
+                          setState(() {});
+                          await _saveHiddenTabs();
+                        },
+                        child: const Text('إظهار الكل'),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: ListView.builder(
+                    controller: ctrl,
+                    itemCount: _kStudySources.length,
+                    itemBuilder: (_, idx) {
+                      final src = _kStudySources[idx];
+                      final isVisible = !_hiddenTabIds.contains(src.id);
+                      return SwitchListTile(
+                        activeColor: cs.primary,
+                        title: Text(
+                          src.title,
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: 15,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        value: isVisible,
+                        onChanged: (val) async {
+                          if (!val && _visibleSourceIndices.length <= 1) {
+                            return;
+                          }
+                          setModalState(() {
+                            if (val) {
+                              _hiddenTabIds.remove(src.id);
+                            } else {
+                              _hiddenTabIds.add(src.id);
+                            }
+                          });
+                          setState(() {
+                            final visible = _visibleSourceIndices;
+                            if (!visible.contains(_selectedSourceIndex)) {
+                              _selectedSourceIndex = visible.first;
+                              _loadCurrentSource();
+                            }
+                          });
+                          await _saveHiddenTabs();
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _syncFromBackgroundPlayer({required bool updateAyah}) {
@@ -1769,36 +1910,69 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                     ),
                   )
                 else ...[
-                  // Horizontal source selector chips
+                  // Horizontal source selector chips (editable show/hide)
                   SizedBox(
                     height: 44,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      itemCount: _kStudySources.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, idx) {
-                        final src = _kStudySources[idx];
-                        final selected = idx == _selectedSourceIndex;
-                        return ChoiceChip(
-                          label: Text(
-                            src.shortTitle,
-                            style: TextStyle(
-                              fontFamily: 'Amiri',
-                              fontSize: 14,
-                              fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                              color: selected ? onPrimary : textColor,
-                            ),
-                          ),
-                          selected: selected,
-                          selectedColor: primary,
-                          backgroundColor: cardBg,
-                          side: BorderSide(
-                            color: selected ? primary : mutedColor.withValues(alpha: 0.25),
-                          ),
-                          onSelected: (_) {
-                            setState(() => _selectedSourceIndex = idx);
-                            _loadCurrentSource();
+                    child: Builder(
+                      builder: (context) {
+                        final visibleIndices = _visibleSourceIndices;
+                        return ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          itemCount: visibleIndices.length + 1,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (context, pos) {
+                            if (pos == visibleIndices.length) {
+                              return ActionChip(
+                                avatar: Icon(
+                                  Icons.tune_rounded,
+                                  size: 16,
+                                  color: primary,
+                                ),
+                                label: Text(
+                                  'تعديل',
+                                  style: TextStyle(
+                                    fontFamily: 'Amiri',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: primary,
+                                  ),
+                                ),
+                                backgroundColor: cardBg,
+                                side: BorderSide(
+                                  color: primary.withValues(alpha: 0.45),
+                                ),
+                                onPressed: _showCustomizeTabsSheet,
+                              );
+                            }
+                            final idx = visibleIndices[pos];
+                            final src = _kStudySources[idx];
+                            final selected = idx == _selectedSourceIndex;
+                            return ChoiceChip(
+                              label: Text(
+                                src.shortTitle,
+                                style: TextStyle(
+                                  fontFamily: 'Amiri',
+                                  fontSize: 14,
+                                  fontWeight: selected
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: selected ? onPrimary : textColor,
+                                ),
+                              ),
+                              selected: selected,
+                              selectedColor: primary,
+                              backgroundColor: cardBg,
+                              side: BorderSide(
+                                color: selected
+                                    ? primary
+                                    : mutedColor.withValues(alpha: 0.25),
+                              ),
+                              onSelected: (_) {
+                                setState(() => _selectedSourceIndex = idx);
+                                _loadCurrentSource();
+                              },
+                            );
                           },
                         );
                       },
