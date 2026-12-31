@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:record/record.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
+import 'audio_focus.dart';
 
 class RecordingService {
   final _recorder = AudioRecorder();
@@ -34,6 +35,7 @@ class RecordingService {
 
   Future<void> playRecording(String path) async {
     if (await File(path).exists()) {
+      await AudioFocus().claim('recording-playback', () => _player.pause());
       await _player.setFilePath(path);
       await _player.play();
     }

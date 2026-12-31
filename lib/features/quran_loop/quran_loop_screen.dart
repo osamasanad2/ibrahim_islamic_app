@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../core/utils/audio_focus.dart';
 
 class QuranLoopScreen extends StatefulWidget {
   const QuranLoopScreen({super.key});
@@ -152,6 +153,7 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
       if (_isEchoing) {
         _startEchoCountdown(_sessionToken, remaining: _echoRemaining);
       } else {
+        await AudioFocus().claim('quran-loop', _pauseSession);
         await _audioPlayer.play();
       }
       return;
@@ -226,6 +228,7 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
       if (!mounted || token != _sessionToken) return;
 
       if (!_isPaused) {
+        await AudioFocus().claim('quran-loop', _pauseSession);
         await _audioPlayer.play();
       }
     } catch (e) {

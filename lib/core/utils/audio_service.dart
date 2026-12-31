@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'audio_handler.dart';
+import 'audio_focus.dart';
 
 class AudioService {
   QuranAudioHandler? get _activeHandler => _handler ?? QuranAudioHandler.instance;
@@ -29,6 +30,7 @@ class AudioService {
   }
 
   Future<void> play(String url, {int? surahNumber, String? surahName, String? reciterName, String? reciterCode}) async {
+    await AudioFocus().claim('quran-surah', () => _player.pause());
     final isLocalFile = url.startsWith('file://');
     final localPath = isLocalFile ? Uri.parse(url).toFilePath() : null;
 
@@ -66,7 +68,10 @@ class AudioService {
   }
 
   Future<void> pause() async => _player.pause();
-  Future<void> resume() async => _player.play();
+  Future<void> resume() async {
+    await AudioFocus().claim('quran-surah', () => _player.pause());
+    await _player.play();
+  }
   Future<void> stop() async {
     if (_handler != null) {
       await _handler!.stop();

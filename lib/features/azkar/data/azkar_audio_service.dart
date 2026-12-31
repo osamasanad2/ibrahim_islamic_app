@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../../../core/utils/audio_focus.dart';
 
 class AzkarAudioService {
   final FlutterTts _tts = FlutterTts();
@@ -86,6 +87,7 @@ class AzkarAudioService {
     await init();
     if (!_initialized) return;
     if (_queue.isEmpty) return;
+    await AudioFocus().claim('azkar-tts', stop);
     _currentIndex = 0;
     _isPlaying = true;
     _isPaused = false;
@@ -97,6 +99,7 @@ class AzkarAudioService {
     await init();
     if (!_initialized) return;
     if (index < 0 || index >= _queue.length) return;
+    await AudioFocus().claim('azkar-tts', stop);
     await _tts.stop();
     _speaking = false;
     _currentIndex = index;
@@ -125,6 +128,7 @@ class AzkarAudioService {
     await init();
     if (!_initialized) return;
     if (_isPaused) {
+      await AudioFocus().claim('azkar-tts', stop);
       _isPaused = false;
       await _speakCurrent();
     } else {

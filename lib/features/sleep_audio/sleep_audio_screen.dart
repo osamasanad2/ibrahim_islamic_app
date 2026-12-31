@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/offline_audio_manager.dart';
 import '../../core/utils/quran_audio.dart';
+import '../../core/utils/audio_focus.dart';
 
 class _SleepSurah {
   final int number;
@@ -224,6 +225,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
       await _player.setLoopMode(_isRepeat ? LoopMode.one : LoopMode.off);
       _hasLoadedCurrent = true;
       if (autoPlay) {
+        await AudioFocus().claim('sleep-audio', () => _player.pause());
         await _player.play();
       }
     } catch (_) {
@@ -247,6 +249,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
       await _player.pause();
     } else {
       await _player.setVolume(1.0);
+      await AudioFocus().claim('sleep-audio', () => _player.pause());
       await _player.play();
     }
   }

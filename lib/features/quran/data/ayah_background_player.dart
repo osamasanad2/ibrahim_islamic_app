@@ -7,6 +7,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../core/utils/audio_handler.dart';
+import '../../../core/utils/audio_focus.dart';
 
 class AyahBackgroundPlayer extends ChangeNotifier {
   AyahBackgroundPlayer._() {
@@ -190,6 +191,7 @@ class AyahBackgroundPlayer extends ChangeNotifier {
       rangeCurrentRepeat.value = 1;
     }
 
+    await AudioFocus().claim('mushaf-ayah', pause);
     _registerAudioHandlerCallbacks();
     currentAyah.value = ayah;
     _syncNotification();
@@ -310,6 +312,7 @@ class AyahBackgroundPlayer extends ChangeNotifier {
   }
 
   Future<void> resume() async {
+    await AudioFocus().claim('mushaf-ayah', pause);
     await _ensureAudioSession();
     unawaited(_player.play());
   }
