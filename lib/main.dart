@@ -58,20 +58,24 @@ Future<void> main() async {
     ApiClient().init();
   } catch (e, stack) {
     debugPrint('ApiClient.init failed: $e');
-    ErrorReportingService.instance.recordError(e, stack, reason: 'ApiClient.init failed');
+    ErrorReportingService.instance
+        .recordError(e, stack, reason: 'ApiClient.init failed');
   }
 
   try {
     if (!Platform.isAndroid && !Platform.isIOS) {
-      final dir = Directory('${Platform.environment['HOME'] ?? '.'}/.ibrahim_app');
+      final dir =
+          Directory('${Platform.environment['HOME'] ?? '.'}/.ibrahim_app');
       if (!dir.existsSync()) dir.createSync(recursive: true);
-      await LocalStorage.init(path: dir.path).timeout(const Duration(seconds: 5));
+      await LocalStorage.init(path: dir.path)
+          .timeout(const Duration(seconds: 5));
     } else {
       await LocalStorage.init().timeout(const Duration(seconds: 5));
     }
   } catch (e, stack) {
     debugPrint('LocalStorage.init failed: $e');
-    ErrorReportingService.instance.recordError(e, stack, reason: 'LocalStorage.init failed');
+    ErrorReportingService.instance
+        .recordError(e, stack, reason: 'LocalStorage.init failed');
   }
 
   try {
@@ -88,10 +92,41 @@ Future<void> main() async {
 
   final container = ProviderContainer();
   try {
-    await container.read(localeProvider.notifier).load().timeout(const Duration(seconds: 3));
+    await container
+        .read(localeProvider.notifier)
+        .load()
+        .timeout(const Duration(seconds: 3));
   } catch (e, stack) {
     debugPrint('localeProvider.load failed: $e');
-    ErrorReportingService.instance.recordError(e, stack, reason: 'localeProvider.load failed');
+    ErrorReportingService.instance
+        .recordError(e, stack, reason: 'localeProvider.load failed');
+  }
+
+  // معالج إشعار الوسائط قبل أول إطار حتى لا يبدأ أي تشغيل بدونه
+  // (سباق كان يجعل أول تشغيل بلا تحكم في الإشعارات/شاشة القفل).
+  if (Platform.isAndroid || Platform.isIOS) {
+    try {
+      await audio_svc.AudioService.init(
+        builder: () => QuranAudioHandler(),
+        config: const audio_svc.AudioServiceConfig(
+          androidNotificationChannelId: 'com.ibrahim.islamic.ibrahim.audio',
+          androidNotificationChannelName: 'مشغل القرآن',
+          androidNotificationChannelDescription:
+              'التحكم في تشغيل القرآن الكريم من شاشة القفل والإشعارات',
+          // أثناء التشغيل لا يُمسح الإشعار؛ عند الإيقاف المؤقت تتوقف
+          // الخدمة الأمامية فيصبح قابلًا للمسح مثل Spotify.
+          androidNotificationOngoing: true,
+          androidStopForegroundOnPause: true,
+          androidNotificationClickStartsActivity: true,
+          androidNotificationIcon: 'mipmap/launcher_icon',
+          androidShowNotificationBadge: false,
+          preloadArtwork: true,
+        ),
+      ).timeout(const Duration(seconds: 5));
+    } catch (e, stack) {
+      ErrorReportingService.instance
+          .recordError(e, stack, reason: 'AudioService.init failed');
+    }
   }
 
   runApp(
@@ -113,7 +148,8 @@ Future<void> _initNetworkServices() async {
       await Firebase.initializeApp();
       ErrorReportingService.instance.init();
     } catch (e, stack) {
-      ErrorReportingService.instance.recordError(e, stack, reason: 'Firebase.initializeApp failed');
+      ErrorReportingService.instance
+          .recordError(e, stack, reason: 'Firebase.initializeApp failed');
     }
   }
 
@@ -122,19 +158,8 @@ Future<void> _initNetworkServices() async {
       await NotificationService().init();
       NotificationService().scheduleAll();
     } catch (e, stack) {
-      ErrorReportingService.instance.recordError(e, stack, reason: 'NotificationService.init failed');
+      ErrorReportingService.instance
+          .recordError(e, stack, reason: 'NotificationService.init failed');
     }
-    unawaited(audio_svc.AudioService.init(
-      builder: () => QuranAudioHandler(),
-      config: audio_svc.AudioServiceConfig(
-        androidNotificationChannelId: 'com.ibrahim.islamic.ibrahim.audio',
-        androidNotificationChannelName: 'مشغل القرآن',
-        androidNotificationChannelDescription: 'التحكم في تشغيل القرآن الكريم من شاشة القفل والإشعارات',
-        androidNotificationOngoing: true,
-        androidStopForegroundOnPause: false,
-        androidNotificationClickStartsActivity: true,
-        androidNotificationIcon: 'mipmap/launcher_icon',
-      ),
-    ));
   }
 }

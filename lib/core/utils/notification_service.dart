@@ -50,6 +50,19 @@ class NotificationService {
     return exact ?? false;
   }
 
+  /// طلب إذن الإشعارات فقط (أندرويد 13+) دون إذن المنبه الدقيق؛
+  /// يُستدعى عند أول تشغيل صوتي حتى يظهر تحكم الوسائط في الإشعارات.
+  Future<void> requestNotificationPermissionOnly() async {
+    try {
+      final android = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      await android?.requestNotificationsPermission();
+    } catch (_) {
+      // غياب الإذن لا يمنع التشغيل؛ يظهر التحكم في شاشة القفل فقط.
+    }
+  }
+
   Future<bool> canScheduleExact() async {
     final android = _notificationsPlugin
         .resolvePlatformSpecificImplementation<

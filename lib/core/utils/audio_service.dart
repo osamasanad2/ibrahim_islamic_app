@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'audio_handler.dart';
 import 'audio_focus.dart';
+import 'media_notification.dart';
+import 'notification_service.dart';
+import 'quran_audio.dart';
 
 class AudioService {
-  QuranAudioHandler? get _activeHandler => _handler ?? QuranAudioHandler.instance;
+  QuranAudioHandler? get _activeHandler =>
+      _handler ?? QuranAudioHandler.instance;
 
   AudioPlayer get _player {
     final handler = _activeHandler;
@@ -21,7 +25,8 @@ class AudioService {
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
   ProcessingState get processingState => _player.processingState;
-  Stream<ProcessingState> get processingStateStream => _player.processingStateStream;
+  Stream<ProcessingState> get processingStateStream =>
+      _player.processingStateStream;
 
   bool get useHandler => _activeHandler != null;
 
@@ -29,23 +34,49 @@ class AudioService {
     _handler = QuranAudioHandler.instance;
   }
 
-  Future<void> play(String url, {int? surahNumber, String? surahName, String? reciterName, String? reciterCode}) async {
+  Future<void> play(String url,
+      {int? surahNumber,
+      String? surahName,
+      String? reciterName,
+      String? reciterCode}) async {
     await AudioFocus().claim('quran-surah', () => _player.pause());
     final isLocalFile = url.startsWith('file://');
     final localPath = isLocalFile ? Uri.parse(url).toFilePath() : null;
 
+    // إذن الإشعارات (أندرويد 13+) عند أول تشغيل حتى يظهر تحكم
+    // الوسائط؛ النظام يعرض الطلب مرة واحدة ولا يعطّل التشغيل.
+    unawaited(NotificationService().requestNotificationPermissionOnly());
+
     final handler = _activeHandler;
+    final title = surahNumber != null
+        ? surahMediaTitle(surahNumber)
+        : (surahName != null && surahName.isNotEmpty)
+            ? 'سورة $surahName'
+            : 'القرآن الكريم';
+    final artist = (reciterName != null && reciterName.isNotEmpty)
+        ? reciterName
+        : 'إبراهيم';
+    final artUri = reciterCode == null
+        ? null
+        : Uri.tryParse(QuranAudio.reciterImageUrl(reciterCode) ?? '');
     if (handler != null) {
       handler.clearExternalCallbacks();
       if (surahNumber != null) {
-        handler.currentSurah = surahNumber;
+        handler.noteSurahPlayback(
+          surahNumber: surahNumber,
+          surahName: surahName,
+          reciterName: reciterName,
+          reciterCode: reciterCode,
+        );
       }
       handler.updateExternalMedia(
         id: url,
-        title: (surahName != null && surahName.isNotEmpty) ? 'سورة $surahName' : 'القرآن الكريم',
-        artist: (reciterName != null && reciterName.isNotEmpty) ? reciterName : 'إبراهيم',
+        title: title,
+        artist: artist,
         playing: true,
         loading: true,
+        artUri: artUri,
+        position: Duration.zero,
       );
     }
 
@@ -59,10 +90,12 @@ class AudioService {
     if (handler != null) {
       handler.updateExternalMedia(
         id: url,
-        title: (surahName != null && surahName.isNotEmpty) ? 'سورة $surahName' : 'القرآن الكريم',
-        artist: (reciterName != null && reciterName.isNotEmpty) ? reciterName : 'إبراهيم',
+        title: title,
+        artist: artist,
         playing: true,
         loading: false,
+        artUri: artUri,
+        duration: _player.duration,
       );
     }
   }
@@ -72,32 +105,39 @@ class AudioService {
     await AudioFocus().claim('quran-surah', () => _player.pause());
     await _player.play();
   }
+
   Future<void> stop() async {
-    if (_handler != null) {
-      await _handler!.stop();
+    final handler = _activeHandler;
+    if (handler != null) {
+      await handler.stop();
     } else {
       await _player.stop();
     }
   }
 
-  Future<dynamic> customAction(String name, [Map<String, dynamic>? args]) async {
-    if (_handler != null) {
-      return _handler!.customAction(name, args);
+  Future<dynamic> customAction(String name,
+      [Map<String, dynamic>? args]) async {
+    final handler = _activeHandler;
+    if (handler != null) {
+      return handler.customAction(name, args);
     }
     return null;
   }
+
   Future<void> seek(Duration position) async => _player.seek(position);
 
   Future<void> setVolume(double volume) async {
-    if (_handler != null) {
-      await _handler!.customAction('setVolume', {'volume': volume});
+    final handler = _activeHandler;
+    if (handler != null) {
+      await handler.customAction('setVolume', {'volume': volume});
     }
     await _player.setVolume(volume);
   }
 
   Future<void> setSpeed(double speed) async {
-    if (_handler != null) {
-      await _handler!.customAction('setSpeed', {'speed': speed});
+    final handler = _activeHandler;
+    if (handler != null) {
+      await handler.customAction('setSpeed', {'speed': speed});
     }
     await _player.setSpeed(speed);
   }

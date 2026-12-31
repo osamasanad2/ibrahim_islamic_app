@@ -8,6 +8,7 @@ import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../core/utils/audio_handler.dart';
 import '../../../core/utils/audio_focus.dart';
+import '../../../core/utils/notification_service.dart';
 
 class AyahBackgroundPlayer extends ChangeNotifier {
   AyahBackgroundPlayer._() {
@@ -57,6 +58,13 @@ class AyahBackgroundPlayer extends ChangeNotifier {
     isLoading.addListener(_syncNotification);
     currentAyah.addListener(_syncNotification);
 
+    // موضع التقدم في إشعار الوسائط أثناء تشغيل الآيات.
+    _player.positionStream.listen((pos) {
+      QuranAudioHandler.instance
+          ?.updateExternalPosition(pos, buffered: _player.bufferedPosition);
+    });
+    _player.durationStream.listen((_) => _syncNotification());
+
     _player.playerStateStream.listen((state) {
       final playing =
           state.playing && state.processingState != ProcessingState.completed;
@@ -80,6 +88,7 @@ class AyahBackgroundPlayer extends ChangeNotifier {
     handler.onExternalNext = () => unawaited(_playNextAyah());
     handler.onExternalPrevious = () => unawaited(_playPreviousAyah());
     handler.onExternalStop = () => unawaited(stop());
+    handler.onExternalSeek = (pos) => unawaited(_player.seek(pos));
   }
 
   void _syncNotification() {
@@ -101,6 +110,8 @@ class AyahBackgroundPlayer extends ChangeNotifier {
       artist: artist,
       playing: isPlaying.value,
       loading: isLoading.value,
+      duration: _player.duration,
+      position: _player.position,
     );
   }
 
@@ -192,6 +203,7 @@ class AyahBackgroundPlayer extends ChangeNotifier {
     }
 
     await AudioFocus().claim('mushaf-ayah', pause);
+    unawaited(NotificationService().requestNotificationPermissionOnly());
     _registerAudioHandlerCallbacks();
     currentAyah.value = ayah;
     _syncNotification();
@@ -213,9 +225,8 @@ class AyahBackgroundPlayer extends ChangeNotifier {
       if (await file.exists() && await file.length() > 1024) {
         await _player.setFilePath(file.path);
       } else {
-        final res = await http
-            .get(Uri.parse(url))
-            .timeout(const Duration(seconds: 20));
+        final res =
+            await http.get(Uri.parse(url)).timeout(const Duration(seconds: 20));
         if (res.statusCode == 200 && res.bodyBytes.length > 1024) {
           try {
             await file.writeAsBytes(res.bodyBytes, flush: true);
