@@ -66,8 +66,31 @@ android {
         }
     }
 
+    // Per-ABI splits: a fat APK carried sherpa-onnx native libraries for
+    // arm64-v8a + armeabi-v7a + x86_64 (~76 MB) although each phone uses
+    // only one ABI (Galaxy S26 = arm64-v8a). Opt-in via -PabiSplits
+    // because unconditional splits break plain `flutter build apk`
+    // (debug CI and local builds expect a single app-*.apk output).
+    // Day-to-day size control: flutter build apk --release
+    // --target-platform android-arm64 (single small APK), or
+    // --split-per-abi (one APK per ABI); Play app bundle serves all ABIs.
+    splits {
+        abi {
+            isEnable = project.hasProperty("abiSplits")
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
