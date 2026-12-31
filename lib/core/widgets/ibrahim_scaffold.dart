@@ -182,14 +182,19 @@ class _GlassyWaveNavBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(32),
                 border: Border.all(
                   color: isDark
-                      ? Colors.white.withValues(alpha: 0.14)
-                      : glowColor.withValues(alpha: 0.22),
-                  width: 1,
+                      ? glowColor.withValues(alpha: 0.55)
+                      : glowColor.withValues(alpha: 0.35),
+                  width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                    color: glowColor.withValues(alpha: isDark ? 0.26 : 0.14),
                     blurRadius: 18,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.40 : 0.10),
+                    blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
                 ],
@@ -215,19 +220,27 @@ class _GlassyWaveNavBar extends StatelessWidget {
                     return Expanded(
                       child: InkWell(
                         onTap: () => onTap(i),
-                        splashColor: glowColor.withValues(alpha: 0.15),
+                        splashColor: glowColor.withValues(alpha: 0.18),
                         highlightColor: Colors.transparent,
                         borderRadius: BorderRadius.circular(28),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             AnimatedScale(
-                              scale: selected ? 1.12 : 1.0,
+                              scale: selected ? 1.14 : 1.0,
                               duration: const Duration(milliseconds: 220),
                               child: Icon(
                                 selected ? tab.activeIcon : tab.icon,
                                 size: 22,
                                 color: selected ? selectedColor : unselectedColor,
+                                shadows: selected
+                                    ? [
+                                        Shadow(
+                                          color: glowColor.withValues(alpha: 0.85),
+                                          blurRadius: 12,
+                                        ),
+                                      ]
+                                    : null,
                               ),
                             ),
                             const SizedBox(height: 3),
