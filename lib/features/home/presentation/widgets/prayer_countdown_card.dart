@@ -92,6 +92,7 @@ class _PrayerCountdownCardState extends State<PrayerCountdownCard> {
             children: [
               Positioned.fill(
                 child: PrayerBackgroundHelper.buildDynamicBackground(
+                  context,
                   widget.schedule.nextPrayerName,
                   accentColor: cs.primary,
                 ),

@@ -13,8 +13,8 @@ void main() {
       'lib/features/home/presentation/home_screen.dart',
     ).readAsStringSync();
     expect(home, contains("fontFamily: 'UthmanicHafs'"));
-    // طبقة تعتيم فوق صورتي آية اليوم وحديث اليوم
-    expect('طبقة تعتيم خفيفة'.allMatches(home).length, 2);
+    // طبقة تعتيم موحدة فوق صورتي آية اليوم وحديث اليوم
+    expect('theme.imageOverlay.cardOverlay'.allMatches(home).length, 2);
   });
 
   testWidgets('prayer background has readability dim gradient', (
@@ -23,9 +23,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: PrayerBackgroundHelper.buildDynamicBackground(
-            'الشروق',
-            accentColor: Colors.teal,
+          body: Builder(
+            builder: (context) => PrayerBackgroundHelper.buildDynamicBackground(
+              context,
+              'الشروق',
+              accentColor: Colors.teal,
+            ),
           ),
         ),
       ),
@@ -35,6 +38,6 @@ void main() {
         .map((b) => (b.decoration as BoxDecoration).gradient)
         .whereType<LinearGradient>();
     expect(gradients, isNotEmpty);
-    expect(gradients.first.colors.first.a, greaterThan(0.85));
+    expect(gradients.first.colors.first.a, greaterThan(0.9));
   });
 }
