@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../storage/local_storage.dart';
 import 'app_theme.dart';
+import 'image_overlay_theme.dart';
 import '../constants/app_colors.dart';
 
 class PortfolioThemePalette {
@@ -178,6 +179,15 @@ ThemeData buildPortfolioTheme(
   final inactiveTrack = base.colorScheme.outline;
 
   return base.copyWith(
+    extensions: base.extensions.values
+        .where((e) => e is! ImageOverlayTheme)
+        .followedBy([
+      ImageOverlayTheme.forPalette(
+        darkBg: palette.darkBg,
+        lightBg: palette.lightBg,
+        isDark: isDark,
+      ),
+    ]),
     primaryColor: accent,
     scaffoldBackgroundColor: bgColor,
     cardColor: cardColor,
@@ -422,8 +432,8 @@ ThemeData buildPortfolioTheme(
       ),
     ),
     checkboxTheme: CheckboxThemeData(
-      fillColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? accent : null),
+      fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? accent : null),
       checkColor: WidgetStateProperty.all(onAccent),
       side: BorderSide(color: borderColor),
     ),

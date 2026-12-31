@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/theme/image_overlay_theme.dart';
 import '../../../core/utils/prayer_background_helper.dart';
 import '../../../core/constants/explore_services.dart';
 import '../../../core/di/providers.dart';
@@ -431,6 +432,7 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
             fit: StackFit.expand,
             children: [
               PrayerBackgroundHelper.buildDynamicBackground(
+                context,
                 widget.schedule.nextPrayerName,
                 accentColor: primary,
               ),
@@ -562,15 +564,11 @@ class CompactVerseCard extends StatelessWidget {
                 ),
               ),
             ),
-            // طبقة تعتيم خفيفة بلون الثيم فوق الصورة لتحسين قراءة النص
-            // دون إخفاء الصورة.
+            // طبقة تعتيم موحدة لكل التطبيق بلون الثيم النشط فوق الصورة،
+            // قوية بما يكفي لبروز النص العاجي دون إخفاء الصورة.
             Positioned.fill(
               child: IgnorePointer(
-                child: ColoredBox(
-                  color: theme.scaffoldBackgroundColor.withValues(
-                    alpha: theme.brightness == Brightness.dark ? 0.28 : 0.10,
-                  ),
-                ),
+                child: ColoredBox(color: theme.imageOverlay.cardOverlay),
               ),
             ),
             Padding(
@@ -675,15 +673,11 @@ class _CompactHadithCard extends StatelessWidget {
                 ),
               ),
             ),
-            // طبقة تعتيم خفيفة بلون الثيم فوق الصورة لتحسين قراءة النص
-            // دون إخفاء الصورة.
+            // طبقة تعتيم موحدة لكل التطبيق بلون الثيم النشط فوق الصورة،
+            // قوية بما يكفي لبروز النص العاجي دون إخفاء الصورة.
             Positioned.fill(
               child: IgnorePointer(
-                child: ColoredBox(
-                  color: theme.scaffoldBackgroundColor.withValues(
-                    alpha: theme.brightness == Brightness.dark ? 0.28 : 0.10,
-                  ),
-                ),
+                child: ColoredBox(color: theme.imageOverlay.cardOverlay),
               ),
             ),
             Padding(
