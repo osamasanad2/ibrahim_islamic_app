@@ -545,8 +545,13 @@ class _CompactVerseCard extends StatelessWidget {
           children: [
             Positioned.fill(
               child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _AyahCardBackdropPainter(primary: primary),
+                child: Opacity(
+                  opacity: theme.brightness == Brightness.dark ? 0.55 : 0.16,
+                  child: Image.asset(
+                    'assets/images/ayah_mushaf_bg.jpg',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.bottomLeft,
+                  ),
                 ),
               ),
             ),
@@ -638,8 +643,13 @@ class _CompactHadithCard extends StatelessWidget {
           children: [
             Positioned.fill(
               child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _HadithCardBackdropPainter(primary: primary),
+                child: Opacity(
+                  opacity: theme.brightness == Brightness.dark ? 0.55 : 0.16,
+                  child: Image.asset(
+                    'assets/images/hadith_mosque_bg.jpg',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.bottomLeft,
+                  ),
                 ),
               ),
             ),
