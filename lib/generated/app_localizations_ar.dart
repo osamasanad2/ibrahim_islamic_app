@@ -1657,4 +1657,305 @@ class AppLocalizationsAr extends AppLocalizations {
   String savedBookmarksCount(int count) {
     return '$count إشارة محفوظة';
   }
+
+  @override
+  String get serviceQuranRecitationName => 'تسميع القرآن بالذكاء الاصطناعي';
+
+  @override
+  String get serviceQuranRecitationDetail => 'اختبر حفظك مع تصحيح فوري';
+
+  @override
+  String get serviceMushafTajweedName => 'مصحف التجويد الملون';
+
+  @override
+  String get serviceMushafTajweedDetail => '604 صفحة بألوان أحكام التجويد';
+
+  @override
+  String get serviceHifzCoachName => 'المُحفّظ الذكي';
+
+  @override
+  String get serviceHifzCoachDetail => 'مراجعة بالتكرار المتباعد';
+
+  @override
+  String get serviceSmartKhatmahName => 'مُتتبع الختمة الذكي';
+
+  @override
+  String get serviceSmartKhatmahDetail => 'خطة مرنة تعيد توزيع الورد';
+
+  @override
+  String get serviceMoodQuranName => 'آية لحالتك الآن';
+
+  @override
+  String get serviceMoodQuranDetail => 'خريطة المشاعر والقرآن والدعاء';
+
+  @override
+  String get serviceAyahCardStudioName => 'استوديو بطاقات الآيات';
+
+  @override
+  String get serviceAyahCardStudioDetail => 'صمّم وشارك بطاقات قرآنية كصور';
+
+  @override
+  String get serviceSleepAudioName => 'وضع السكينة قبل النوم';
+
+  @override
+  String get serviceSleepAudioDetail => 'تلاوات هادئة مع مؤقت إيقاف';
+
+  @override
+  String get serviceQuranLoopName => 'تكرار الآيات وصدى الحفظ';
+
+  @override
+  String get serviceQuranLoopDetail => 'تكرار آيات وترديد للحفظ';
+
+  @override
+  String get serviceThematicQuranName => 'المصحف الموضوعي';
+
+  @override
+  String get serviceThematicQuranDetail => 'آيات القرآن مصنفة بالمواضيع';
+
+  @override
+  String get serviceSeasonalWorshipName => 'رمضان والعبادات الموسمية';
+
+  @override
+  String get serviceSeasonalWorshipDetail => 'عداد رمضان وأيام البيض والصيام';
+
+  @override
+  String get serviceQuranJournalName => 'مُفكّرة التدبر والخواطر';
+
+  @override
+  String get serviceQuranJournalDetail => 'دوّن خواطرك حول الآيات';
+
+  @override
+  String get serviceIslamicQuizName => 'مسابقات إسلامية';
+
+  @override
+  String get serviceIslamicQuizDetail => 'اختبر معلوماتك بالنقاط والمستويات';
+
+  @override
+  String get serviceWeeklyReportName => 'بطاقة الإنجاز الأسبوعية';
+
+  @override
+  String get serviceWeeklyReportDetail => 'ملخص عباداتك قابل للمشاركة';
+
+  @override
+  String get serviceZakatName => 'حاسبة الزكاة';
+
+  @override
+  String get serviceZakatDetail => 'احسب زكاتك بدقة';
+
+  @override
+  String get serviceCalendarName => 'التقويم الهجري';
+
+  @override
+  String get serviceCalendarDetail => 'المناسبات والتواريخ';
+
+  @override
+  String get serviceHajjName => 'دليل الحج والعمرة';
+
+  @override
+  String get serviceHajjDetail => 'خطوات النسك بوضوح';
+
+  @override
+  String get serviceNamesName => 'أسماء الله الحسنى';
+
+  @override
+  String get serviceNamesDetail => '99 اسماً ومعانيها';
+
+  @override
+  String get serviceQiblaName => 'اتجاه القبلة';
+
+  @override
+  String get serviceQiblaDetail => 'بوصلة دقيقة';
+
+  @override
+  String get serviceTasbeehName => 'المسبحة الذكية';
+
+  @override
+  String get serviceTasbeehDetail => 'عداد + تنبيه';
+
+  @override
+  String get serviceMorningAdhkarName => 'أذكار الصباح';
+
+  @override
+  String get serviceMorningAdhkarDetail => 'أذكار الصباح';
+
+  @override
+  String get serviceEveningAdhkarName => 'أذكار المساء';
+
+  @override
+  String get serviceEveningAdhkarDetail => 'أذكار المساء';
+
+  @override
+  String get serviceOccasionsAdhkarName => 'الأذكار المنوعة';
+
+  @override
+  String get serviceOccasionsAdhkarDetail => 'أذكار المناسبات';
+
+  @override
+  String get serviceComprehensiveDuasName => 'الأدعية الشاملة';
+
+  @override
+  String get serviceComprehensiveDuasDetail =>
+      'حمد وصلاة واستغفار وجوامع الدعاء';
+
+  @override
+  String get serviceProphetDuasName => 'أدعية الرسول ﷺ';
+
+  @override
+  String get serviceProphetDuasDetail => 'بترتيب قنوت وتر رمضان';
+
+  @override
+  String get serviceDuaName => 'أدعية القرآن';
+
+  @override
+  String get serviceDuaDetail => '40+ دعاء';
+
+  @override
+  String get serviceHadithNawawiName => 'الأربعون النووية';
+
+  @override
+  String get serviceHadithNawawiDetail => '42 حديثاً';
+
+  @override
+  String get serviceHadithBukhariName => 'صحيح البخاري';
+
+  @override
+  String get serviceHadithBukhariDetail => '7277 حديثاً';
+
+  @override
+  String get serviceHadithMuslimName => 'صحيح مسلم';
+
+  @override
+  String get serviceHadithMuslimDetail => '7459 حديثاً';
+
+  @override
+  String get serviceHadithRiyadName => 'رياض الصالحين';
+
+  @override
+  String get serviceHadithRiyadDetail => '1903 حديث';
+
+  @override
+  String get serviceMosqueMapName => 'خريطة المساجد';
+
+  @override
+  String get serviceMosqueMapDetail => 'مساجد قريبة منك';
+
+  @override
+  String get serviceSurahAudioName => 'استماع القرآن';
+
+  @override
+  String get serviceSurahAudioDetail => 'تلاوة السور بدون نت';
+
+  @override
+  String get serviceSadaqahName => 'تتبع الصدقة';
+
+  @override
+  String get serviceSadaqahDetail => 'سجل صدقاتك';
+
+  @override
+  String get serviceFiqhName => 'فقه العبادات';
+
+  @override
+  String get serviceFiqhDetail => 'أحكام الصلاة والطهارة والصوم والزكاة والحج';
+
+  @override
+  String get serviceWirdName => 'الورد اليومي';
+
+  @override
+  String get serviceWirdDetail => 'برنامجك الروحي';
+
+  @override
+  String get serviceQuranSearchName => 'البحث في القرآن';
+
+  @override
+  String get serviceQuranSearchDetail => 'ابحث عن أي آية';
+
+  @override
+  String get serviceBookmarksName => 'العلامات المرجعية';
+
+  @override
+  String get serviceBookmarksDetail => 'آياتك المحفوظة';
+
+  @override
+  String get serviceAsbabBookName => 'كتاب أسباب النزول';
+
+  @override
+  String get serviceAsbabBookDetail => 'أسباب نزول الآيات والسور';
+
+  @override
+  String get serviceBooksName => 'المكتبة الإسلامية';
+
+  @override
+  String get serviceBooksDetail => '200+ كتاب';
+
+  @override
+  String get serviceSeerahName => 'السيرة النبوية';
+
+  @override
+  String get serviceSeerahDetail => 'الرحيق المختوم ومصادر أخرى';
+
+  @override
+  String get serviceRaheeqMakhtumName => 'الرحيق المختوم';
+
+  @override
+  String get serviceRaheeqMakhtumDetail => 'السيرة النبوية الكاملة';
+
+  @override
+  String get serviceZadAlMaadName => 'زاد المعاد';
+
+  @override
+  String get serviceZadAlMaadDetail => 'فقه السيرة والهدي النبوي';
+
+  @override
+  String get serviceWomensSectionName => 'قسم المرأة';
+
+  @override
+  String get serviceWomensSectionDetail => 'أحكام وأدعية خاصة';
+
+  @override
+  String get serviceRuqyahName => 'الرقية الشرعية';
+
+  @override
+  String get serviceRuqyahDetail => 'آيات وأدعية للتحصين';
+
+  @override
+  String get serviceSocialName => 'التحديات';
+
+  @override
+  String get serviceSocialDetail => 'إنجازات ومسابقات قرآنية';
+
+  @override
+  String get serviceInheritanceCalculatorName => 'حاسبة الميراث';
+
+  @override
+  String get serviceInheritanceCalculatorDetail => 'توزيع الأنصبة الشرعية بدقة';
+
+  @override
+  String get serviceQuranGlossaryName => 'غريب القرآن';
+
+  @override
+  String get serviceQuranGlossaryDetail => 'معجم معاني الكلمات القرآنية';
+
+  @override
+  String get servicePrayerTrackerName => 'متتبع الصلوات';
+
+  @override
+  String get servicePrayerTrackerDetail => 'متابعة الفرائض والسنن الرواتب';
+
+  @override
+  String get adhkarTabMorningEvening => 'أذكار الصباح والمساء';
+
+  @override
+  String get adhkarTabVaried => 'الأذكار المنوعة';
+
+  @override
+  String get adhkarTabComprehensiveDuas => 'الأدعية الشاملة';
+
+  @override
+  String get adhkarTabProphetDuas => 'أدعية الرسول ﷺ';
+
+  @override
+  String get exploreAiTitle => 'إبراهيم AI';
+
+  @override
+  String get exploreAiSubtitle => 'مساعدك الإسلامي الذكي — اسألني أي شيء';
 }

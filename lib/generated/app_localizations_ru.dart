@@ -1677,4 +1677,310 @@ class AppLocalizationsRu extends AppLocalizations {
   String savedBookmarksCount(int count) {
     return '$count сохранённых закладок';
   }
+
+  @override
+  String get serviceQuranRecitationName => 'Чтение Корана с ИИ';
+
+  @override
+  String get serviceQuranRecitationDetail =>
+      'Проверьте запоминание с мгновенной правкой';
+
+  @override
+  String get serviceMushafTajweedName => 'Цветной мусхаф таджвида';
+
+  @override
+  String get serviceMushafTajweedDetail =>
+      '604 страницы с цветами правил таджвида';
+
+  @override
+  String get serviceHifzCoachName => 'Умный тренер запоминания';
+
+  @override
+  String get serviceHifzCoachDetail => 'Повторение с интервалами';
+
+  @override
+  String get serviceSmartKhatmahName => 'Умный трекер хатмы';
+
+  @override
+  String get serviceSmartKhatmahDetail => 'Гибкий план перераспределения вирда';
+
+  @override
+  String get serviceMoodQuranName => 'Аят для вашего состояния';
+
+  @override
+  String get serviceMoodQuranDetail => 'Карта чувств, Корана и дуа';
+
+  @override
+  String get serviceAyahCardStudioName => 'Студия карточек аятов';
+
+  @override
+  String get serviceAyahCardStudioDetail =>
+      'Создавайте и делитесь карточками Корана';
+
+  @override
+  String get serviceSleepAudioName => 'Спокойствие перед сном';
+
+  @override
+  String get serviceSleepAudioDetail => 'Тихие чтения с таймером сна';
+
+  @override
+  String get serviceQuranLoopName => 'Повтор и эхо аятов';
+
+  @override
+  String get serviceQuranLoopDetail => 'Повторяйте аяты для запоминания';
+
+  @override
+  String get serviceThematicQuranName => 'Тематический мусхаф';
+
+  @override
+  String get serviceThematicQuranDetail => 'Аяты по темам';
+
+  @override
+  String get serviceSeasonalWorshipName => 'Рамадан и сезонные поклонения';
+
+  @override
+  String get serviceSeasonalWorshipDetail =>
+      'Отсчёт Рамадана, белые дни и пост';
+
+  @override
+  String get serviceQuranJournalName => 'Дневник размышлений';
+
+  @override
+  String get serviceQuranJournalDetail => 'Записывайте мысли об аятах';
+
+  @override
+  String get serviceIslamicQuizName => 'Исламские викторины';
+
+  @override
+  String get serviceIslamicQuizDetail => 'Проверьте знания: очки и уровни';
+
+  @override
+  String get serviceWeeklyReportName => 'Недельная карточка достижений';
+
+  @override
+  String get serviceWeeklyReportDetail => 'Сводка поклонений для публикации';
+
+  @override
+  String get serviceZakatName => 'Калькулятор закята';
+
+  @override
+  String get serviceZakatDetail => 'Точный расчёт закята';
+
+  @override
+  String get serviceCalendarName => 'Календарь хиджры';
+
+  @override
+  String get serviceCalendarDetail => 'Даты и события';
+
+  @override
+  String get serviceHajjName => 'Гид по хаджу и умре';
+
+  @override
+  String get serviceHajjDetail => 'Шаги обрядов понятно';
+
+  @override
+  String get serviceNamesName => 'Имена Аллаха';
+
+  @override
+  String get serviceNamesDetail => '99 имён и их значения';
+
+  @override
+  String get serviceQiblaName => 'Направление киблы';
+
+  @override
+  String get serviceQiblaDetail => 'Точный компас';
+
+  @override
+  String get serviceTasbeehName => 'Умный тасбих';
+
+  @override
+  String get serviceTasbeehDetail => 'Счётчик с оповещениями';
+
+  @override
+  String get serviceMorningAdhkarName => 'Утренние азкары';
+
+  @override
+  String get serviceMorningAdhkarDetail => 'Утренние поминания';
+
+  @override
+  String get serviceEveningAdhkarName => 'Вечерние азкары';
+
+  @override
+  String get serviceEveningAdhkarDetail => 'Вечерние поминания';
+
+  @override
+  String get serviceOccasionsAdhkarName => 'Разные азкары';
+
+  @override
+  String get serviceOccasionsAdhkarDetail => 'Поминания на случаи жизни';
+
+  @override
+  String get serviceComprehensiveDuasName => 'Всеобъемлющие дуа';
+
+  @override
+  String get serviceComprehensiveDuasDetail =>
+      'Хвала, салават, истигфар и جامع дуа';
+
+  @override
+  String get serviceProphetDuasName => 'Дуа Пророка ﷺ';
+
+  @override
+  String get serviceProphetDuasDetail => 'В порядке кунута витрa Рамадана';
+
+  @override
+  String get serviceDuaName => 'Коранические дуа';
+
+  @override
+  String get serviceDuaDetail => '40+ дуа';
+
+  @override
+  String get serviceHadithNawawiName => 'Сорок хадисов ан-Навави';
+
+  @override
+  String get serviceHadithNawawiDetail => '42 хадиса';
+
+  @override
+  String get serviceHadithBukhariName => 'Сахих аль-Бухари';
+
+  @override
+  String get serviceHadithBukhariDetail => '7 277 хадисов';
+
+  @override
+  String get serviceHadithMuslimName => 'Сахих Муслим';
+
+  @override
+  String get serviceHadithMuslimDetail => '7 459 хадисов';
+
+  @override
+  String get serviceHadithRiyadName => 'Рияд ас-Салихин';
+
+  @override
+  String get serviceHadithRiyadDetail => '1 903 хадиса';
+
+  @override
+  String get serviceMosqueMapName => 'Карта мечетей';
+
+  @override
+  String get serviceMosqueMapDetail => 'Мечети рядом с вами';
+
+  @override
+  String get serviceSurahAudioName => 'Слушать Коран';
+
+  @override
+  String get serviceSurahAudioDetail => 'Чтение сур офлайн';
+
+  @override
+  String get serviceSadaqahName => 'Трекер садаки';
+
+  @override
+  String get serviceSadaqahDetail => 'Записывайте пожертвования';
+
+  @override
+  String get serviceFiqhName => 'Фикх поклонения';
+
+  @override
+  String get serviceFiqhDetail => 'Намаз, чистота, пост, закят и хадж';
+
+  @override
+  String get serviceWirdName => 'Ежедневный вирд';
+
+  @override
+  String get serviceWirdDetail => 'Ваша духовная программа';
+
+  @override
+  String get serviceQuranSearchName => 'Поиск по Корану';
+
+  @override
+  String get serviceQuranSearchDetail => 'Найдите любой аят';
+
+  @override
+  String get serviceBookmarksName => 'Закладки';
+
+  @override
+  String get serviceBookmarksDetail => 'Ваши сохранённые аяты';
+
+  @override
+  String get serviceAsbabBookName => 'Книга Асбаб ан-Нузул';
+
+  @override
+  String get serviceAsbabBookDetail => 'Причины ниспослания аятов и сур';
+
+  @override
+  String get serviceBooksName => 'Исламская библиотека';
+
+  @override
+  String get serviceBooksDetail => '200+ книг';
+
+  @override
+  String get serviceSeerahName => 'Сира Пророка';
+
+  @override
+  String get serviceSeerahDetail => 'Ар-Рахик аль-Махтум и другие источники';
+
+  @override
+  String get serviceRaheeqMakhtumName => 'Ар-Рахик аль-Махтум';
+
+  @override
+  String get serviceRaheeqMakhtumDetail => 'Полная сира Пророка';
+
+  @override
+  String get serviceZadAlMaadName => 'Зад аль-Маад';
+
+  @override
+  String get serviceZadAlMaadDetail => 'Фикх сиры и руководство Пророка';
+
+  @override
+  String get serviceWomensSectionName => 'Женский раздел';
+
+  @override
+  String get serviceWomensSectionDetail => 'Особые нормы и дуа';
+
+  @override
+  String get serviceRuqyahName => 'Рукья';
+
+  @override
+  String get serviceRuqyahDetail => 'Аяты и дуа для защиты';
+
+  @override
+  String get serviceSocialName => 'Челленджи';
+
+  @override
+  String get serviceSocialDetail => 'Достижения и конкурсы Корана';
+
+  @override
+  String get serviceInheritanceCalculatorName => 'Калькулятор наследства';
+
+  @override
+  String get serviceInheritanceCalculatorDetail => 'Точное распределение долей';
+
+  @override
+  String get serviceQuranGlossaryName => 'Гариб аль-Куран';
+
+  @override
+  String get serviceQuranGlossaryDetail => 'Словарь значений слов Корана';
+
+  @override
+  String get servicePrayerTrackerName => 'Трекер намазов';
+
+  @override
+  String get servicePrayerTrackerDetail => 'Фард и раватиб намазы';
+
+  @override
+  String get adhkarTabMorningEvening => 'Утренние и вечерние азкары';
+
+  @override
+  String get adhkarTabVaried => 'Разные азкары';
+
+  @override
+  String get adhkarTabComprehensiveDuas => 'Всеобъемлющие дуа';
+
+  @override
+  String get adhkarTabProphetDuas => 'Дуа Пророка ﷺ';
+
+  @override
+  String get exploreAiTitle => 'Ибрахим ИИ';
+
+  @override
+  String get exploreAiSubtitle =>
+      'Ваш умный исламский помощник — спрашивайте что угодно';
 }

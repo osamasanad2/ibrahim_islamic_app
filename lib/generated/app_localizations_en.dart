@@ -1675,4 +1675,316 @@ class AppLocalizationsEn extends AppLocalizations {
   String savedBookmarksCount(int count) {
     return '$count saved bookmarks';
   }
+
+  @override
+  String get serviceQuranRecitationName => 'AI Quran Recitation';
+
+  @override
+  String get serviceQuranRecitationDetail =>
+      'Test your memorization with instant correction';
+
+  @override
+  String get serviceMushafTajweedName => 'Color Tajweed Mushaf';
+
+  @override
+  String get serviceMushafTajweedDetail => '604 pages with tajweed rule colors';
+
+  @override
+  String get serviceHifzCoachName => 'Smart Memorization Coach';
+
+  @override
+  String get serviceHifzCoachDetail => 'Spaced-repetition review';
+
+  @override
+  String get serviceSmartKhatmahName => 'Smart Khatmah Tracker';
+
+  @override
+  String get serviceSmartKhatmahDetail =>
+      'Flexible plan that redistributes your wird';
+
+  @override
+  String get serviceMoodQuranName => 'A Verse for Your Moment';
+
+  @override
+  String get serviceMoodQuranDetail => 'Map of feelings, Quran and dua';
+
+  @override
+  String get serviceAyahCardStudioName => 'Ayah Card Studio';
+
+  @override
+  String get serviceAyahCardStudioDetail =>
+      'Design and share Quran cards as images';
+
+  @override
+  String get serviceSleepAudioName => 'Bedtime Serenity';
+
+  @override
+  String get serviceSleepAudioDetail => 'Calm recitations with a sleep timer';
+
+  @override
+  String get serviceQuranLoopName => 'Ayah Repetition & Echo';
+
+  @override
+  String get serviceQuranLoopDetail => 'Repeat ayahs and echo for memorization';
+
+  @override
+  String get serviceThematicQuranName => 'Thematic Mushaf';
+
+  @override
+  String get serviceThematicQuranDetail => 'Quran verses classified by topic';
+
+  @override
+  String get serviceSeasonalWorshipName => 'Ramadan & Seasonal Worship';
+
+  @override
+  String get serviceSeasonalWorshipDetail =>
+      'Ramadan countdown, white days and fasting';
+
+  @override
+  String get serviceQuranJournalName => 'Reflection Journal';
+
+  @override
+  String get serviceQuranJournalDetail => 'Write your thoughts on the verses';
+
+  @override
+  String get serviceIslamicQuizName => 'Islamic Quizzes';
+
+  @override
+  String get serviceIslamicQuizDetail =>
+      'Test your knowledge with points and levels';
+
+  @override
+  String get serviceWeeklyReportName => 'Weekly Achievement Card';
+
+  @override
+  String get serviceWeeklyReportDetail => 'Shareable summary of your worship';
+
+  @override
+  String get serviceZakatName => 'Zakat Calculator';
+
+  @override
+  String get serviceZakatDetail => 'Calculate your zakat accurately';
+
+  @override
+  String get serviceCalendarName => 'Hijri Calendar';
+
+  @override
+  String get serviceCalendarDetail => 'Occasions and dates';
+
+  @override
+  String get serviceHajjName => 'Hajj & Umrah Guide';
+
+  @override
+  String get serviceHajjDetail => 'Rites steps clearly explained';
+
+  @override
+  String get serviceNamesName => 'Names of Allah';
+
+  @override
+  String get serviceNamesDetail => '99 names and their meanings';
+
+  @override
+  String get serviceQiblaName => 'Qibla Direction';
+
+  @override
+  String get serviceQiblaDetail => 'Accurate compass';
+
+  @override
+  String get serviceTasbeehName => 'Smart Tasbeeh';
+
+  @override
+  String get serviceTasbeehDetail => 'Counter with alerts';
+
+  @override
+  String get serviceMorningAdhkarName => 'Morning Adhkar';
+
+  @override
+  String get serviceMorningAdhkarDetail => 'Morning remembrances';
+
+  @override
+  String get serviceEveningAdhkarName => 'Evening Adhkar';
+
+  @override
+  String get serviceEveningAdhkarDetail => 'Evening remembrances';
+
+  @override
+  String get serviceOccasionsAdhkarName => 'Varied Adhkar';
+
+  @override
+  String get serviceOccasionsAdhkarDetail => 'Remembrances for occasions';
+
+  @override
+  String get serviceComprehensiveDuasName => 'Comprehensive Duas';
+
+  @override
+  String get serviceComprehensiveDuasDetail =>
+      'Praise, blessings, istighfar and جامع duas';
+
+  @override
+  String get serviceProphetDuasName => 'Duas of the Prophet ﷺ';
+
+  @override
+  String get serviceProphetDuasDetail => 'In Ramadan witr qunut order';
+
+  @override
+  String get serviceDuaName => 'Quranic Duas';
+
+  @override
+  String get serviceDuaDetail => '40+ duas';
+
+  @override
+  String get serviceHadithNawawiName => 'The Forty Nawawi';
+
+  @override
+  String get serviceHadithNawawiDetail => '42 hadiths';
+
+  @override
+  String get serviceHadithBukhariName => 'Sahih al-Bukhari';
+
+  @override
+  String get serviceHadithBukhariDetail => '7,277 hadiths';
+
+  @override
+  String get serviceHadithMuslimName => 'Sahih Muslim';
+
+  @override
+  String get serviceHadithMuslimDetail => '7,459 hadiths';
+
+  @override
+  String get serviceHadithRiyadName => 'Riyad as-Salihin';
+
+  @override
+  String get serviceHadithRiyadDetail => '1,903 hadiths';
+
+  @override
+  String get serviceMosqueMapName => 'Mosque Map';
+
+  @override
+  String get serviceMosqueMapDetail => 'Mosques near you';
+
+  @override
+  String get serviceSurahAudioName => 'Listen to Quran';
+
+  @override
+  String get serviceSurahAudioDetail => 'Surah recitation offline';
+
+  @override
+  String get serviceSadaqahName => 'Sadaqah Tracker';
+
+  @override
+  String get serviceSadaqahDetail => 'Record your charity';
+
+  @override
+  String get serviceFiqhName => 'Fiqh of Worship';
+
+  @override
+  String get serviceFiqhDetail =>
+      'Prayer, purity, fasting, zakat and hajj rulings';
+
+  @override
+  String get serviceWirdName => 'Daily Wird';
+
+  @override
+  String get serviceWirdDetail => 'Your spiritual program';
+
+  @override
+  String get serviceQuranSearchName => 'Search the Quran';
+
+  @override
+  String get serviceQuranSearchDetail => 'Find any verse';
+
+  @override
+  String get serviceBookmarksName => 'Bookmarks';
+
+  @override
+  String get serviceBookmarksDetail => 'Your saved verses';
+
+  @override
+  String get serviceAsbabBookName => 'Book of Asbab an-Nuzul';
+
+  @override
+  String get serviceAsbabBookDetail =>
+      'Reasons for revelation of verses and surahs';
+
+  @override
+  String get serviceBooksName => 'Islamic Library';
+
+  @override
+  String get serviceBooksDetail => '200+ books';
+
+  @override
+  String get serviceSeerahName => 'Prophetic Seerah';
+
+  @override
+  String get serviceSeerahDetail => 'Ar-Raheeq Al-Makhtum and other sources';
+
+  @override
+  String get serviceRaheeqMakhtumName => 'Ar-Raheeq Al-Makhtum';
+
+  @override
+  String get serviceRaheeqMakhtumDetail => 'The complete Prophetic seerah';
+
+  @override
+  String get serviceZadAlMaadName => 'Zad al-Ma’ad';
+
+  @override
+  String get serviceZadAlMaadDetail => 'Fiqh of seerah and Prophetic guidance';
+
+  @override
+  String get serviceWomensSectionName => 'Women’s Section';
+
+  @override
+  String get serviceWomensSectionDetail => 'Special rulings and duas';
+
+  @override
+  String get serviceRuqyahName => 'Ruqyah';
+
+  @override
+  String get serviceRuqyahDetail => 'Verses and duas for protection';
+
+  @override
+  String get serviceSocialName => 'Challenges';
+
+  @override
+  String get serviceSocialDetail => 'Quran achievements and competitions';
+
+  @override
+  String get serviceInheritanceCalculatorName => 'Inheritance Calculator';
+
+  @override
+  String get serviceInheritanceCalculatorDetail =>
+      'Accurate distribution of shares';
+
+  @override
+  String get serviceQuranGlossaryName => 'Gharib al-Quran';
+
+  @override
+  String get serviceQuranGlossaryDetail =>
+      'Dictionary of Quranic word meanings';
+
+  @override
+  String get servicePrayerTrackerName => 'Prayer Tracker';
+
+  @override
+  String get servicePrayerTrackerDetail =>
+      'Track obligatory and rawatib prayers';
+
+  @override
+  String get adhkarTabMorningEvening => 'Morning & Evening Adhkar';
+
+  @override
+  String get adhkarTabVaried => 'Varied Adhkar';
+
+  @override
+  String get adhkarTabComprehensiveDuas => 'Comprehensive Duas';
+
+  @override
+  String get adhkarTabProphetDuas => 'Duas of the Prophet ﷺ';
+
+  @override
+  String get exploreAiTitle => 'Ibrahim AI';
+
+  @override
+  String get exploreAiSubtitle =>
+      'Your smart Islamic assistant — ask me anything';
 }

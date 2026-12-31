@@ -8,6 +8,7 @@ import '../../../core/services/recent_activity_service.dart';
 import '../../azkar/data/azkar_audio_service.dart';
 import '../../azkar/data/mishari_audio_service.dart';
 import '../data/comprehensive_duas.dart';
+import '../../../generated/app_localizations.dart';
 import 'dua_collection_tab.dart';
 
 class Zikr {
@@ -198,10 +199,10 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildTabButton('أذكار الصباح والمساء', 0),
-            _buildTabButton('الأذكار المنوعة', 1),
-            _buildTabButton('الأدعية الشاملة', 2),
-            _buildTabButton('أدعية الرسول ﷺ', 3),
+            _buildTabButton(AppLocalizations.of(context)!.adhkarTabMorningEvening, 0),
+            _buildTabButton(AppLocalizations.of(context)!.adhkarTabVaried, 1),
+            _buildTabButton(AppLocalizations.of(context)!.adhkarTabComprehensiveDuas, 2),
+            _buildTabButton(AppLocalizations.of(context)!.adhkarTabProphetDuas, 3),
           ],
         ),
       ),

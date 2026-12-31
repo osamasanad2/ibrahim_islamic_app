@@ -1676,4 +1676,314 @@ class AppLocalizationsTr extends AppLocalizations {
   String savedBookmarksCount(int count) {
     return '$count kaydedilmiş yer imi';
   }
+
+  @override
+  String get serviceQuranRecitationName => 'Yapay Zekâ ile Kur’an Tilaveti';
+
+  @override
+  String get serviceQuranRecitationDetail =>
+      'Anında düzeltmeyle ezberinizi sınayın';
+
+  @override
+  String get serviceMushafTajweedName => 'Renkli Tecvid Mushafı';
+
+  @override
+  String get serviceMushafTajweedDetail =>
+      'Tecvid kuralları renkleriyle 604 sayfa';
+
+  @override
+  String get serviceHifzCoachName => 'Akıllı Ezber Koçu';
+
+  @override
+  String get serviceHifzCoachDetail => 'Aralıklı tekrar ile gözden geçirme';
+
+  @override
+  String get serviceSmartKhatmahName => 'Akıllı Hatim Takibi';
+
+  @override
+  String get serviceSmartKhatmahDetail =>
+      'Virdinizi yeniden dağıtan esnek plan';
+
+  @override
+  String get serviceMoodQuranName => 'Hâlinize Bir Ayet';
+
+  @override
+  String get serviceMoodQuranDetail => 'Duygular, Kur’an ve dua haritası';
+
+  @override
+  String get serviceAyahCardStudioName => 'Ayet Kartı Stüdyosu';
+
+  @override
+  String get serviceAyahCardStudioDetail =>
+      'Kur’an kartları tasarlayıp paylaşın';
+
+  @override
+  String get serviceSleepAudioName => 'Uyku Öncesi Sükûnet';
+
+  @override
+  String get serviceSleepAudioDetail => 'Uyku zamanlayıcılı sakin tilavetler';
+
+  @override
+  String get serviceQuranLoopName => 'Ayet Tekrarı ve Yankı';
+
+  @override
+  String get serviceQuranLoopDetail => 'Ezber için ayet tekrarı';
+
+  @override
+  String get serviceThematicQuranName => 'Konulu Mushaf';
+
+  @override
+  String get serviceThematicQuranDetail =>
+      'Konulara göre sınıflandırılmış ayetler';
+
+  @override
+  String get serviceSeasonalWorshipName => 'Ramazan ve Mevsimsel İbadet';
+
+  @override
+  String get serviceSeasonalWorshipDetail =>
+      'Ramazan sayacı, eyyam-ı biyz ve oruç';
+
+  @override
+  String get serviceQuranJournalName => 'Tefekkür Günlüğü';
+
+  @override
+  String get serviceQuranJournalDetail =>
+      'Ayetler üzerine düşüncelerinizi yazın';
+
+  @override
+  String get serviceIslamicQuizName => 'İslami Yarışmalar';
+
+  @override
+  String get serviceIslamicQuizDetail =>
+      'Puan ve seviyelerle bilginizi sınayın';
+
+  @override
+  String get serviceWeeklyReportName => 'Haftalık Başarı Kartı';
+
+  @override
+  String get serviceWeeklyReportDetail => 'Paylaşılabilir ibadet özetiniz';
+
+  @override
+  String get serviceZakatName => 'Zekât Hesaplayıcı';
+
+  @override
+  String get serviceZakatDetail => 'Zekâtınızı hassas hesaplayın';
+
+  @override
+  String get serviceCalendarName => 'Hicri Takvim';
+
+  @override
+  String get serviceCalendarDetail => 'Önemli günler ve tarihler';
+
+  @override
+  String get serviceHajjName => 'Hac ve Umre Rehberi';
+
+  @override
+  String get serviceHajjDetail => 'İbadet adımları açıkça';
+
+  @override
+  String get serviceNamesName => 'Allah’ın İsimleri';
+
+  @override
+  String get serviceNamesDetail => '99 isim ve anlamları';
+
+  @override
+  String get serviceQiblaName => 'Kıble Yönü';
+
+  @override
+  String get serviceQiblaDetail => 'Hassas pusula';
+
+  @override
+  String get serviceTasbeehName => 'Akıllı Tesbih';
+
+  @override
+  String get serviceTasbeehDetail => 'Uyarılı sayaç';
+
+  @override
+  String get serviceMorningAdhkarName => 'Sabah Zikirleri';
+
+  @override
+  String get serviceMorningAdhkarDetail => 'Sabah zikirleri';
+
+  @override
+  String get serviceEveningAdhkarName => 'Akşam Zikirleri';
+
+  @override
+  String get serviceEveningAdhkarDetail => 'Akşam zikirleri';
+
+  @override
+  String get serviceOccasionsAdhkarName => 'Çeşitli Zikirler';
+
+  @override
+  String get serviceOccasionsAdhkarDetail => 'Durumlara göre zikirler';
+
+  @override
+  String get serviceComprehensiveDuasName => 'Kapsamlı Dualar';
+
+  @override
+  String get serviceComprehensiveDuasDetail =>
+      'Hamd, salavat, istiğfar ve جامع dualar';
+
+  @override
+  String get serviceProphetDuasName => 'Peygamber’in ﷺ Duaları';
+
+  @override
+  String get serviceProphetDuasDetail => 'Ramazan vitir kunutu sırasıyla';
+
+  @override
+  String get serviceDuaName => 'Kur’an Duaları';
+
+  @override
+  String get serviceDuaDetail => '40+ dua';
+
+  @override
+  String get serviceHadithNawawiName => 'Kırk Hadis (Nevevi)';
+
+  @override
+  String get serviceHadithNawawiDetail => '42 hadis';
+
+  @override
+  String get serviceHadithBukhariName => 'Sahih-i Buhari';
+
+  @override
+  String get serviceHadithBukhariDetail => '7.277 hadis';
+
+  @override
+  String get serviceHadithMuslimName => 'Sahih-i Müslim';
+
+  @override
+  String get serviceHadithMuslimDetail => '7.459 hadis';
+
+  @override
+  String get serviceHadithRiyadName => 'Riyazü’s-Salihin';
+
+  @override
+  String get serviceHadithRiyadDetail => '1.903 hadis';
+
+  @override
+  String get serviceMosqueMapName => 'Cami Haritası';
+
+  @override
+  String get serviceMosqueMapDetail => 'Yakınınızdaki camiler';
+
+  @override
+  String get serviceSurahAudioName => 'Kur’an Dinle';
+
+  @override
+  String get serviceSurahAudioDetail => 'Çevrimdışı sure tilaveti';
+
+  @override
+  String get serviceSadaqahName => 'Sadaka Takibi';
+
+  @override
+  String get serviceSadaqahDetail => 'Sadakalarınızı kaydedin';
+
+  @override
+  String get serviceFiqhName => 'İbadet Fıkhı';
+
+  @override
+  String get serviceFiqhDetail =>
+      'Namaz, temizlik, oruç, zekât ve hac hükümleri';
+
+  @override
+  String get serviceWirdName => 'Günlük Vird';
+
+  @override
+  String get serviceWirdDetail => 'Manevi programınız';
+
+  @override
+  String get serviceQuranSearchName => 'Kur’an’da Ara';
+
+  @override
+  String get serviceQuranSearchDetail => 'Herhangi bir ayeti bulun';
+
+  @override
+  String get serviceBookmarksName => 'Yer İmleri';
+
+  @override
+  String get serviceBookmarksDetail => 'Kaydettiğiniz ayetler';
+
+  @override
+  String get serviceAsbabBookName => 'Esbab-ı Nüzul Kitabı';
+
+  @override
+  String get serviceAsbabBookDetail => 'Ayet ve surelerin iniş sebepleri';
+
+  @override
+  String get serviceBooksName => 'İslami Kütüphane';
+
+  @override
+  String get serviceBooksDetail => '200+ kitap';
+
+  @override
+  String get serviceSeerahName => 'Peygamber Siyeri';
+
+  @override
+  String get serviceSeerahDetail => 'Rahikü’l-Mahtum ve diğer kaynaklar';
+
+  @override
+  String get serviceRaheeqMakhtumName => 'Rahikü’l-Mahtum';
+
+  @override
+  String get serviceRaheeqMakhtumDetail => 'Eksiksiz Peygamber siyeri';
+
+  @override
+  String get serviceZadAlMaadName => 'Zadü’l-Mead';
+
+  @override
+  String get serviceZadAlMaadDetail => 'Siyer fıkhı ve nebevi rehberlik';
+
+  @override
+  String get serviceWomensSectionName => 'Kadın Bölümü';
+
+  @override
+  String get serviceWomensSectionDetail => 'Özel hükümler ve dualar';
+
+  @override
+  String get serviceRuqyahName => 'Rukye';
+
+  @override
+  String get serviceRuqyahDetail => 'Korunma için ayet ve dualar';
+
+  @override
+  String get serviceSocialName => 'Meydan Okumalar';
+
+  @override
+  String get serviceSocialDetail => 'Kur’an başarıları ve yarışmalar';
+
+  @override
+  String get serviceInheritanceCalculatorName => 'Miras Hesaplayıcı';
+
+  @override
+  String get serviceInheritanceCalculatorDetail => 'Payların hassas dağıtımı';
+
+  @override
+  String get serviceQuranGlossaryName => 'Garibü’l-Kur’an';
+
+  @override
+  String get serviceQuranGlossaryDetail => 'Kur’an kelimeleri anlam sözlüğü';
+
+  @override
+  String get servicePrayerTrackerName => 'Namaz Takibi';
+
+  @override
+  String get servicePrayerTrackerDetail => 'Farz ve revatip namazları izleyin';
+
+  @override
+  String get adhkarTabMorningEvening => 'Sabah ve Akşam Zikirleri';
+
+  @override
+  String get adhkarTabVaried => 'Çeşitli Zikirler';
+
+  @override
+  String get adhkarTabComprehensiveDuas => 'Kapsamlı Dualar';
+
+  @override
+  String get adhkarTabProphetDuas => 'Peygamber’in ﷺ Duaları';
+
+  @override
+  String get exploreAiTitle => 'İbrahim Yapay Zekâ';
+
+  @override
+  String get exploreAiSubtitle => 'Akıllı İslami asistanınız — her şeyi sorun';
 }
