@@ -60,7 +60,7 @@ jobs:
       - name: Get Flutter dependencies
         run: flutter pub get
       - name: Build release APK
-        run: flutter build apk --release --build-number=$((1000 + ${{ github.run_number }}))
+        run: flutter build apk --release --target-platform android-arm64 --build-number=$((1000 + ${{ github.run_number }}))
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
