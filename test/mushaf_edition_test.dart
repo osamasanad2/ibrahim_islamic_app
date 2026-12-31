@@ -72,6 +72,35 @@ void main() {
       expect(juzHizbForPage(305), (juz: 16, hizb: 31));
       expect(juzHizbForPage(312), (juz: 16, hizb: 31));
       expect(juzHizbForPage(604), (juz: 30, hizb: 60));
+      // حدود مصححة باصطلاح أول آية: الجزء لا يتقدم صفحة (62/121/201
+      // تبدأ قبل بدايته) والحزب لا يتأخر (491/513/531 تبدأ به).
+      expect(juzHizbForPage(62), (juz: 3, hizb: 6));
+      expect(juzHizbForPage(63), (juz: 4, hizb: 7));
+      expect(juzHizbForPage(121), (juz: 6, hizb: 12));
+      expect(juzHizbForPage(122), (juz: 7, hizb: 13));
+      expect(juzHizbForPage(201), (juz: 10, hizb: 20));
+      expect(juzHizbForPage(202), (juz: 11, hizb: 21));
+      expect(juzHizbForPage(490).hizb, 49);
+      expect(juzHizbForPage(491).hizb, 50);
+      expect(juzHizbForPage(512).hizb, 51);
+      expect(juzHizbForPage(513).hizb, 52);
+      expect(juzHizbForPage(530).hizb, 53);
+      expect(juzHizbForPage(531).hizb, 54);
+    });
+  });
+
+  group('headerSurahForPage', () {
+    test('first-ayah convention boundaries', () {
+      expect(headerSurahForPage(1), 1);
+      expect(headerSurahForPage(106), 4); // المائدة تبدأ وسطها
+      expect(headerSurahForPage(107), 5);
+      expect(headerSurahForPage(312), 19); // تبدأ بمريم 96
+      expect(headerSurahForPage(313), 20);
+      expect(headerSurahForPage(510), 47); // الفتح من 511
+      expect(headerSurahForPage(511), 48);
+      expect(headerSurahForPage(587), 82);
+      expect(headerSurahForPage(603), 109);
+      expect(headerSurahForPage(604), 112);
     });
   });
 

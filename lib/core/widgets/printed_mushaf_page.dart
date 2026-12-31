@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:quran_mushaf/quran_mushaf.dart';
 
-import '../providers/mushaf_style_provider.dart' show juzHizbForPage;
+import '../providers/mushaf_style_provider.dart'
+    show headerSurahForPage, juzHizbForPage;
 
 /// صفحة مصحف المدينة المطبوعة (15 سطرًا/604 صفحات) برسم Digital Khatt.
 ///
@@ -71,22 +72,6 @@ class PrintedMushafPage extends StatelessWidget {
         .join();
   }
 
-  /// أول صفحة تبدأ فيها كل سورة في مصحف المدينة (604 صفحات)،
-  /// مطابقة لبيانات `assets/quran/surah_pages.json`.
-  static const List<int> _surahStartPages = [
-    1, 2, 50, 77, 106, 128, 151, 177, 187, 208, //
-    221, 235, 249, 255, 262, 267, 282, 293, 305, 312, //
-    322, 332, 342, 350, 359, 367, 377, 385, 396, 404, //
-    411, 415, 418, 428, 434, 440, 446, 453, 458, 467, //
-    477, 483, 489, 496, 499, 502, 507, 510, 515, 518, //
-    520, 523, 526, 528, 531, 534, 537, 542, 545, 549, //
-    551, 553, 554, 556, 558, 560, 562, 564, 566, 568, //
-    570, 572, 574, 575, 577, 578, 580, 582, 583, 585, //
-    586, 587, 587, 589, 590, 591, 591, 592, 593, 594, //
-    595, 595, 596, 596, 597, 597, 598, 598, 599, 599, //
-    600, 600, 601, 601, 601, 602, 602, 602, 603, 603, //
-    603, 604, 604, 604,
-  ];
 
   static const List<String> _surahNames = [
     'الفاتحة',
@@ -205,17 +190,10 @@ class PrintedMushafPage extends StatelessWidget {
     'الناس',
   ];
 
-  /// رقم السورة التي تخصّها الصفحة (آخر سورة بدأت عندها أو قبلها)،
+  /// رقم سورة ترويسة الصفحة باصطلاح المطبوع: سورة أول آية فيها،
   /// وهو ما تعرضه ترويسة الإطار وشريط القارئ العلوي معًا.
-  /// مثال: صفحة 203 ← 9 (التوبة).
-  static int surahForPage(int page) {
-    final p = page.clamp(1, 604);
-    var surah = 1;
-    for (var i = 0; i < _surahStartPages.length; i++) {
-      if (_surahStartPages[i] <= p) surah = i + 1;
-    }
-    return surah;
-  }
+  /// مثال: صفحة 203 ← 9 (التوبة)، و312 ← 19 (مريم لا طه).
+  static int surahForPage(int page) => headerSurahForPage(page);
 
   /// اسم سورة الصفحة لترويسة الإطار. مثال: 203 ← «التوبة».
   static String surahNameForPage(int page) =>
@@ -482,7 +460,9 @@ class _PageNumberBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: 'صفحة ${PrintedMushafPage.arabicIndicNumerals(pageNumber)}',
-      child: Container(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Container(
         key: const ValueKey('printed_mushaf_page_number_box'),
         constraints: const BoxConstraints(minWidth: 54),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
@@ -514,6 +494,7 @@ class _PageNumberBox extends StatelessWidget {
             color: palette.ink,
             height: 1.25,
           ),
+        ),
         ),
       ),
     );

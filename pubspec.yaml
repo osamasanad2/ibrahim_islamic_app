@@ -112,6 +112,11 @@ flutter:
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/AmiriQuran.ttf
+    # اسم Amiri مستخدم في أنحاء التطبيق؛ يُعرَّف هنا بنفس ملف
+    # AmiriQuran المضمّن حتى لا يسقط النص لخط النظام.
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/AmiriQuran.ttf
 
 flutter_launcher_icons:
   android: "launcher_icon"
