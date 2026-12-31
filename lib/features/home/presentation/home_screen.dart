@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/utils/prayer_background_helper.dart';
 import '../../../core/constants/explore_services.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/storage/local_storage.dart';
@@ -403,47 +404,101 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final onPrimary = theme.colorScheme.onPrimary;
+    final radius = BorderRadius.circular(AppDimensions.radiusLg);
 
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
-        height: 60,
+        height: 88,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              primary.withValues(alpha: 0.85),
-              primary,
-              Color.lerp(primary, Colors.white, 0.2) ?? primary,
-            ],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
+          borderRadius: radius,
+          border: Border.all(
+            color: primary.withValues(alpha: 0.65),
+            width: 1.3,
           ),
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm),
-        child: Row(
-          children: [
-            Icon(Icons.mosque, color: onPrimary, size: 16),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.schedule.nextPrayerName,
-                    style: TextStyle(color: onPrimary, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    'متبقي ${_formatDuration(_remaining)}',
-                    style: TextStyle(color: onPrimary, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w500),
-                  ),
-                ],
-              ),
+          boxShadow: [
+            BoxShadow(
+              color: primary.withValues(alpha: 0.28),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
             ),
-            Icon(Icons.arrow_forward_ios, color: onPrimary, size: 12),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusLg - 1),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              PrayerBackgroundHelper.buildDynamicBackground(
+                widget.schedule.nextPrayerName,
+                accentColor: primary,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.md,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.mosque_rounded,
+                                color: Colors.white,
+                                size: 17,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                widget.schedule.nextPrayerName,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Amiri',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'متبقي',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.78),
+                              fontFamily: 'Amiri',
+                              fontSize: 11,
+                            ),
+                          ),
+                          Text(
+                            _formatDuration(_remaining),
+                            style: const TextStyle(
+                              color: Color(0xFF56CCF2),
+                              fontFamily: 'Inter',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                              height: 1.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_left_rounded,
+                      color: Colors.white.withValues(alpha: 0.85),
+                      size: 22,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

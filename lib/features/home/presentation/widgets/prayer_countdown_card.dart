@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_dimensions.dart';
+import '../../../../core/utils/prayer_background_helper.dart';
 import '../../../../core/utils/prayer_calculator.dart';
 
 class PrayerCountdownCard extends StatefulWidget {
@@ -90,11 +91,9 @@ class _PrayerCountdownCardState extends State<PrayerCountdownCard> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _MosqueSkylinePainter(
-                    accentColor: cs.primary,
-                    isDark: isDark,
-                  ),
+                child: PrayerBackgroundHelper.buildDynamicBackground(
+                  widget.schedule.nextPrayerName,
+                  accentColor: cs.primary,
                 ),
               ),
               Padding(

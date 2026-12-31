@@ -91,6 +91,7 @@ flutter:
     - assets/dua/
     - assets/hadith/
     - assets/images/
+    - assets/images/prayers/
     - assets/names/
     - assets/books/
     - assets/tafsir/
