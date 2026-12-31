@@ -80,19 +80,20 @@ class HomeScreen extends ConsumerWidget {
                         child: GestureDetector(
                           onTap: () => context.push('/calendar'),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: AppDimensions.sm),
+                            height: 72,
+                            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: AppDimensions.sm),
                             decoration: BoxDecoration(
                               color: cardBg,
-                              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                              border: Border.all(color: primaryMuted),
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                              border: Border.all(color: primary.withValues(alpha: 0.45)),
                             ),
                             child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.calendar_month, color: primary, size: 14),
+                                Icon(Icons.calendar_month, color: primary, size: 15),
                                 const SizedBox(height: 2),
-                                Text(dayName, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 11, fontWeight: FontWeight.w700)),
-                                const SizedBox(height: 2),
-                                Text('${today.hDay} $hijriMonth', style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 10)),
+                                Text(dayName, style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 12, fontWeight: FontWeight.w700)),
+                                Text('${today.hDay} $hijriMonth', style: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 10.5)),
                               ],
                             ),
                           ),
@@ -103,18 +104,18 @@ class HomeScreen extends ConsumerWidget {
                         flex: 5,
                         child: scheduleAsync.when(
                           loading: () => Container(
-                            height: 60,
+                            height: 72,
                             decoration: BoxDecoration(
                               color: cardBg,
-                              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                             ),
                             child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: primary))),
                           ),
                           error: (_, __) => Container(
-                            height: 60,
+                            height: 72,
                             decoration: BoxDecoration(
                               color: cardBg,
-                              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                             ),
                             child: Center(child: Icon(Icons.error_outline, color: primaryMuted)),
                           ),
@@ -409,7 +410,7 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
-        height: 88,
+        height: 72,
         decoration: BoxDecoration(
           borderRadius: radius,
           border: Border.all(
@@ -436,7 +437,7 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimensions.md,
-                  vertical: 10,
+                  vertical: 6,
                 ),
                 child: Row(
                   children: [
@@ -451,40 +452,46 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
                               const Icon(
                                 Icons.mosque_rounded,
                                 color: Colors.white,
-                                size: 17,
+                                size: 15,
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 5),
                               Text(
                                 widget.schedule.nextPrayerName,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontFamily: 'Amiri',
-                                  fontSize: 18,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  height: 1.15,
+                                  height: 1.1,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Text(
-                            'متبقي',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.78),
-                              fontFamily: 'Amiri',
-                              fontSize: 11,
-                            ),
-                          ),
-                          Text(
-                            _formatDuration(_remaining),
-                            style: const TextStyle(
-                              color: Color(0xFF56CCF2),
-                              fontFamily: 'Inter',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                              height: 1.1,
-                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                'متبقي ',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.78),
+                                  fontFamily: 'Amiri',
+                                  fontSize: 10.5,
+                                ),
+                              ),
+                              Text(
+                                _formatDuration(_remaining),
+                                style: const TextStyle(
+                                  color: Color(0xFF56CCF2),
+                                  fontFamily: 'Inter',
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -492,7 +499,7 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
                     Icon(
                       Icons.chevron_left_rounded,
                       color: Colors.white.withValues(alpha: 0.85),
-                      size: 22,
+                      size: 20,
                     ),
                   ],
                 ),
@@ -567,7 +574,7 @@ class _CompactVerseCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppDimensions.md),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Column(
                 children: [
                   _GlowingCardHeader(
@@ -575,7 +582,7 @@ class _CompactVerseCard extends StatelessWidget {
                     title: AppLocalizations.of(context)!.quranVerseOfDay,
                     primary: primary,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   Text(
                     '﴿ ${verse.arabic} ﴾',
                     textAlign: TextAlign.center,
@@ -676,7 +683,7 @@ class _CompactHadithCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppDimensions.md),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Column(
                 children: [
                   _GlowingCardHeader(
@@ -685,7 +692,7 @@ class _CompactHadithCard extends StatelessWidget {
                         '${AppLocalizations.of(context)!.hadithDailyHadith.split('—').first.trim()} — ${hadith.number}',
                     primary: primary,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 5),
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: AppDimensions.sm, vertical: 3),
@@ -909,8 +916,8 @@ class _GlassActionPill extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Container(
-        width: 38,
-        height: 38,
+        width: 32,
+        height: 32,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: primary.withValues(alpha: 0.16),
@@ -926,7 +933,7 @@ class _GlassActionPill extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: Center(
-              child: Icon(icon, color: primary, size: 18),
+              child: Icon(icon, color: primary, size: 16),
             ),
           ),
         ),
@@ -967,7 +974,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+        padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -1002,7 +1009,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                           duration: const Duration(milliseconds: 280),
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           padding: const EdgeInsets.symmetric(
-                            vertical: 6,
+                            vertical: 4,
                             horizontal: 2,
                           ),
                           decoration: isNext
