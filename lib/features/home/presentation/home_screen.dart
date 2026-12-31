@@ -546,7 +546,7 @@ class _CompactVerseCard extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: Opacity(
-                  opacity: theme.brightness == Brightness.dark ? 0.55 : 0.16,
+                  opacity: theme.brightness == Brightness.dark ? 0.72 : 0.24,
                   child: Image.asset(
                     'assets/images/ayah_mushaf_bg.jpg',
                     fit: BoxFit.cover,
@@ -644,7 +644,7 @@ class _CompactHadithCard extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: Opacity(
-                  opacity: theme.brightness == Brightness.dark ? 0.55 : 0.16,
+                  opacity: theme.brightness == Brightness.dark ? 0.72 : 0.24,
                   child: Image.asset(
                     'assets/images/hadith_mosque_bg.jpg',
                     fit: BoxFit.cover,
@@ -928,13 +928,13 @@ class _TodayPrayerStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final times = <(String, DateTime)>[
-      ('الفجر', schedule.fajr),
-      ('الشروق', schedule.sunrise),
-      ('الظهر', schedule.dhuhr),
-      ('العصر', schedule.asr),
-      ('المغرب', schedule.maghrib),
-      ('العشاء', schedule.isha),
+    final times = <(String, DateTime, IconData)>[
+      ('الفجر', schedule.fajr, Icons.wb_twilight_rounded),
+      ('الشروق', schedule.sunrise, Icons.wb_sunny_outlined),
+      ('الظهر', schedule.dhuhr, Icons.wb_sunny_rounded),
+      ('العصر', schedule.asr, Icons.wb_cloudy_rounded),
+      ('المغرب', schedule.maghrib, Icons.nights_stay_outlined),
+      ('العشاء', schedule.isha, Icons.bedtime_rounded),
     ];
     final methodId = LocalStorage()
         .getString('prayer_calc_method', defaultValue: 'egyptian');
@@ -945,58 +945,167 @@ class _TodayPrayerStrip extends ConsumerWidget {
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
         decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-          border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
+          gradient: LinearGradient(
+            colors: [
+              Color.alphaBlend(
+                cs.primary.withValues(alpha: 0.14),
+                theme.cardColor,
+              ),
+              theme.cardColor,
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+          border: Border.all(color: cs.primary.withValues(alpha: 0.45)),
+          boxShadow: [
+            BoxShadow(
+              color: cs.primary.withValues(alpha: 0.16),
+              blurRadius: 14,
+            ),
+          ],
         ),
         child: Column(
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                for (final (name, time) in times)
-                  Column(
-                    children: [
-                      Text(
-                        name,
-                        style: TextStyle(
-                          color: name == schedule.nextPrayerName
-                              ? cs.primary
-                              : cs.onSurface.withValues(alpha: 0.65),
-                          fontFamily: 'Amiri',
-                          fontSize: 11,
-                          fontWeight: name == schedule.nextPrayerName
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        _fmt(time),
-                        style: TextStyle(
-                          color: name == schedule.nextPrayerName
-                              ? cs.primary
-                              : cs.onSurface,
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                for (final (name, time, icon) in times)
+                  Expanded(
+                    child: Builder(
+                      builder: (context) {
+                        final isNext = name == schedule.nextPrayerName;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 280),
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 6,
+                            horizontal: 2,
+                          ),
+                          decoration: isNext
+                              ? BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      cs.primary.withValues(alpha: 0.34),
+                                      cs.primary.withValues(alpha: 0.14),
+                                    ],
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: cs.primary,
+                                    width: 1.4,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: cs.primary.withValues(alpha: 0.42),
+                                      blurRadius: 12,
+                                    ),
+                                  ],
+                                )
+                              : null,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isNext
+                                      ? Colors.white
+                                      : cs.onSurface.withValues(alpha: 0.72),
+                                  fontFamily: 'Amiri',
+                                  fontSize: 11,
+                                  fontWeight: isNext
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Icon(
+                                icon,
+                                size: 16,
+                                color: isNext
+                                    ? const Color(0xFF56CCF2)
+                                    : const Color(0xFFF5C242),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _fmt(time),
+                                style: TextStyle(
+                                  color: isNext ? Colors.white : cs.onSurface,
+                                  fontFamily: 'Inter',
+                                  fontSize: 12,
+                                  fontWeight: isNext
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                              if (isNext) ...[
+                                const SizedBox(height: 4),
+                                Container(
+                                  width: 24,
+                                  height: 2.5,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF56CCF2),
+                                    borderRadius: BorderRadius.circular(2),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF56CCF2)
+                                            .withValues(alpha: 0.8),
+                                        blurRadius: 6,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
+            Container(
+              height: 1,
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    cs.primary.withValues(alpha: 0.35),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 5),
             FutureBuilder(
               future: ref.read(locationServiceProvider).getSelectedCity(),
-              builder: (context, snap) => Text(
-                '${snap.data?.displayName ?? 'الموقع الحالي'} • $methodName',
-                style: TextStyle(
-                  color: cs.onSurface.withValues(alpha: 0.55),
-                  fontFamily: 'Amiri',
-                  fontSize: 10,
-                ),
+              builder: (context, snap) => Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 12,
+                    color: cs.onSurface.withValues(alpha: 0.6),
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    '${snap.data?.displayName ?? 'الموقع الحالي'} • $methodName',
+                    style: TextStyle(
+                      color: cs.onSurface.withValues(alpha: 0.6),
+                      fontFamily: 'Amiri',
+                      fontSize: 10.5,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
