@@ -26,6 +26,15 @@ class PortfolioThemePalette {
 
 const List<PortfolioThemePalette> kPortfolioThemes = [
   PortfolioThemePalette(
+    id: 'deepNight',
+    nameAr: 'الكحلي الليلي',
+    lightPrimary: Color(0xFF2563EB),
+    darkPrimary: Color(0xFF38BDF8),
+    darkBg: Color(0xFF050B1A),
+    darkCard: Color(0xFF0B1830),
+    lightBg: Color(0xFFF2F7FF),
+  ),
+  PortfolioThemePalette(
     id: 'champagne',
     nameAr: 'الذهبي الفاخر',
     lightPrimary: Color(0xFFB8862D),
@@ -126,12 +135,20 @@ PortfolioThemePalette portfolioPaletteById(String id) {
 
 class PortfolioPaletteNotifier extends StateNotifier<String> {
   static const String _storageKey = 'portfolio_palette_id';
-  static const String _defaultPaletteId = 'champagne';
+  static const String _defaultPaletteId = 'deepNight';
+  static const String _migrationKey = 'portfolio_palette_deep_night_v1';
 
   PortfolioPaletteNotifier() : super(_loadSavedPaletteId());
 
   static String _loadSavedPaletteId() {
     try {
+      // ترحيل مرة واحدة: الكحلي الليلي افتراضي للجدد والموجودين،
+      // ثم حرية التبديل محفوظة كالمعتاد.
+      if (!LocalStorage().getBool(_migrationKey)) {
+        LocalStorage().saveBool(_migrationKey, true);
+        LocalStorage().saveString(_storageKey, _defaultPaletteId);
+        return _defaultPaletteId;
+      }
       final saved = LocalStorage().getString(
         _storageKey,
         defaultValue: _defaultPaletteId,

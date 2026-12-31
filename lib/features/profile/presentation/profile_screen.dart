@@ -911,7 +911,7 @@ class ThemesSheet extends ConsumerWidget {
                 const SizedBox(width: AppDimensions.sm),
                 Expanded(
                   child: Text(
-                    'ثيمات التطبيق (10 ثيمات)',
+                    'ثيمات التطبيق (11 ثيمًا)',
                     style: TextStyle(
                       color: onSurface,
                       fontFamily: 'Amiri',

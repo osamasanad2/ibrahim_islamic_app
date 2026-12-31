@@ -28,6 +28,32 @@ class PrayerScheduleModel {
     return 'الفجر';
   }
 
+  /// بداية الثلث الأخير من الليل: المغرب + ثلثي مدة الليل حتى الفجر.
+  /// [fajr] هنا فجر الليلة نفسها (بعد [maghrib]).
+  static DateTime lastThirdStart({
+    required DateTime maghrib,
+    required DateTime fajr,
+  }) {
+    final night = fajr.difference(maghrib);
+    return maghrib.add(Duration(microseconds: night.inMicroseconds * 2 ~/ 3));
+  }
+
+  /// الثلث الأخير لليلة الجارية/القادمة بحسب الوقت الحالي:
+  /// قبل الفجر فهو ثلث الليلة الماضية الجارية، وبعده ثلث الليلة القادمة.
+  DateTime get lastThirdOfNightStart {
+    final now = DateTime.now();
+    if (now.isBefore(fajr)) {
+      return lastThirdStart(
+        maghrib: maghrib.subtract(const Duration(days: 1)),
+        fajr: fajr,
+      );
+    }
+    return lastThirdStart(
+      maghrib: maghrib,
+      fajr: fajr.add(const Duration(days: 1)),
+    );
+  }
+
   Duration get timeUntilNextPrayer {
     final now = DateTime.now();
     final prayers = [fajr, sunrise, dhuhr, asr, maghrib, isha];

@@ -29,7 +29,7 @@ void main() {
     expect(source.indexOf('kPortfolioThemes.map'), greaterThan(sheetStart));
   });
 
-  testWidgets('themes sheet lists 10 themes and selecting applies',
+  testWidgets('themes sheet lists 11 themes and selecting applies',
       (tester) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('themes_sheet')), findsOneWidget);
-    expect(find.text('ثيمات التطبيق (10 ثيمات)'), findsOneWidget);
+    expect(find.text('ثيمات التطبيق (11 ثيمًا)'), findsOneWidget);
     for (final palette in kPortfolioThemes) {
       expect(find.text(palette.nameAr), findsWidgets);
     }

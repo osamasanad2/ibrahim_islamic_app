@@ -31,6 +31,41 @@ final dailyHadithProvider = FutureProvider<DailyHadith>((ref) async {
   return DailyHadithSelector.getDailyHadith();
 });
 
+/// ألوان مميزة لبطاقات الرئيسية مشتقة من لون الثيم النشط بإزاحة درجة اللون،
+/// فتختلف البطاقات دون أن تخرج عن هوية الثيم في الوضعين الفاتح والداكن.
+Color _cardAccent(BuildContext context, double hueShift) {
+  final theme = Theme.of(context);
+  final hsl = HSLColor.fromColor(theme.colorScheme.primary);
+  final shifted = hsl.withHue((hsl.hue + hueShift) % 360);
+  final dark = theme.brightness == Brightness.dark;
+  return shifted
+      .withSaturation((hsl.saturation * 0.85).clamp(0.35, 0.75))
+      .withLightness(dark ? 0.72 : 0.38)
+      .toColor();
+}
+
+/// بطاقة كحلية موحدة بلون بطاقة الثيم كما هي، بلمسة خفيفة فقط:
+/// خط علوي رفيع بلون هادئ مميز لكل بطاقة، دون خلفيات ملونة.
+BoxDecoration _accentCardDecoration(BuildContext context, Color accent) {
+  final theme = Theme.of(context);
+  final muted = theme.colorScheme.primary.withValues(alpha: 0.3);
+  return BoxDecoration(
+    gradient: LinearGradient(
+      colors: [
+        accent.withValues(alpha: 0.8),
+        accent.withValues(alpha: 0.8),
+        theme.cardColor,
+        theme.cardColor,
+      ],
+      stops: const [0, 0.025, 0.025, 1],
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+    ),
+    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+    border: Border.all(color: muted),
+  );
+}
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -79,13 +114,14 @@ class HomeScreen extends ConsumerWidget {
                         child: GestureDetector(
                           onTap: () => context.push('/calendar'),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: AppDimensions.sm),
+                            height: 92, padding: const EdgeInsets.symmetric(vertical: 8, horizontal: AppDimensions.sm),
                             decoration: BoxDecoration(
                               color: cardBg,
                               borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                               border: Border.all(color: primaryMuted),
                             ),
                             child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.calendar_month, color: primary, size: 14),
                                 const SizedBox(height: 2),
@@ -130,13 +166,11 @@ class HomeScreen extends ConsumerWidget {
                   const SizedBox(height: AppDimensions.sm),
 
                   // ========== SUGGESTION OF THE DAY (compact) ==========
-                  Container(
+                  Builder(builder: (context) {
+                    final tipAccent = _cardAccent(context, 45);
+                    return Container(
                     padding: const EdgeInsets.symmetric(horizontal: AppDimensions.md, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: cardBg,
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                      border: Border.all(color: primaryMuted),
-                    ),
+                    decoration: _accentCardDecoration(context, tipAccent),
                     child: Row(
                       children: [
                         Container(
@@ -145,19 +179,19 @@ class HomeScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                primary.withValues(alpha: 0.22),
-                                primary.withValues(alpha: 0.08),
+                                tipAccent.withValues(alpha: 0.22),
+                                tipAccent.withValues(alpha: 0.08),
                               ],
                               begin: Alignment.topRight,
                               end: Alignment.bottomLeft,
                             ),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: primary.withValues(alpha: 0.45),
+                              color: tipAccent.withValues(alpha: 0.45),
                               width: 1.1,
                             ),
                           ),
-                          child: Icon(Icons.auto_awesome_rounded, color: primary, size: 17),
+                          child: Icon(Icons.auto_awesome_rounded, color: tipAccent, size: 17),
                         ),
                         const SizedBox(width: AppDimensions.sm),
                         Expanded(
@@ -171,7 +205,8 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                  ),
+                    );
+                  }),
                   const SizedBox(height: AppDimensions.xs),
 
                   // ========== AYAH OF THE DAY (compact) ==========
@@ -339,17 +374,36 @@ class HomeScreen extends ConsumerWidget {
                 style: TextStyle(color: onSurface.withValues(alpha: 0.75), fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, height: 1.2)),
             ],
           ),
-          const Spacer(),
-          GestureDetector(
-            onTap: () => context.push('/global-search'),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                border: Border.all(color: primaryMuted),
+          const SizedBox(width: 12),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => context.push('/global-search'),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                  border: Border.all(color: primaryMuted),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.search, color: primary, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'بحث في القرآن الكريم...',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: onSurface.withValues(alpha: 0.6),
+                          fontFamily: 'Amiri',
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Icon(Icons.search, color: primary, size: 20),
             ),
           ),
         ],
@@ -403,46 +457,65 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final onPrimary = theme.colorScheme.onPrimary;
+    final onPrimary = Colors.white;
 
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
-        height: 60,
+        height: 92,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              primary.withValues(alpha: 0.85),
-              primary,
-              Color.lerp(primary, Colors.white, 0.2) ?? primary,
+              Color.lerp(primary, Colors.black, 0.62) ?? primary,
+              Color.lerp(primary, Colors.black, 0.38) ?? primary,
+              Color.lerp(primary, Colors.black, 0.12) ?? primary,
             ],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+          border: Border.all(color: primary.withValues(alpha: 0.5)),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm),
-        child: Row(
+        child: Stack(
           children: [
-            Icon(Icons.mosque, color: onPrimary, size: 16),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Positioned.fill(
+              child: CustomPaint(painter: _MosqueSilhouettePainter(onPrimary, widget.schedule.nextPrayerName)),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppDimensions.md, vertical: 8),
+              child: Row(
                 children: [
-                  Text(
-                    widget.schedule.nextPrayerName,
-                    style: TextStyle(color: onPrimary, fontFamily: 'Amiri', fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    'متبقي ${_formatDuration(_remaining)}',
-                    style: TextStyle(color: onPrimary, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w500),
+                  Icon(Icons.arrow_back_ios_new, color: onPrimary, size: 14),
+                  const Spacer(),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.schedule.nextPrayerName,
+                            style: TextStyle(color: onPrimary, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700, height: 1.1),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(Icons.mosque, color: onPrimary, size: 18),
+                        ],
+                      ),
+                      Text(
+                        'متبقي',
+                        style: TextStyle(color: onPrimary.withValues(alpha: 0.85), fontFamily: 'Amiri', fontSize: 11, height: 1.1),
+                      ),
+                      Text(
+                        _formatDuration(_remaining),
+                        style: TextStyle(color: onPrimary, fontFamily: 'Inter', fontSize: 22, fontWeight: FontWeight.w700, height: 1.1),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios, color: onPrimary, size: 12),
           ],
         ),
       ),
@@ -457,45 +530,47 @@ class _CompactVerseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
-    final primaryMuted = primary.withValues(alpha: 0.3);
-    final cardBg = theme.cardColor;
+    final accent = _cardAccent(context, 140);
+    final onSurface = theme.colorScheme.onSurface;
 
     return Container(
-      padding: const EdgeInsets.all(AppDimensions.sm),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: primaryMuted),
-      ),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm, vertical: 6),
+      decoration: _accentCardDecoration(context, accent),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(children: [
+        Positioned.fill(child: CustomPaint(painter: _CornerOrnamentPainter(accent))),
+        Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.menu_book, color: primary, size: 13),
+              Expanded(child: Divider(color: accent.withValues(alpha: 0.4))),
+              const SizedBox(width: 8),
+              Icon(Icons.menu_book, color: accent, size: 13),
               const SizedBox(width: 4),
-              Text(AppLocalizations.of(context)!.quranVerseOfDay, style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(AppLocalizations.of(context)!.quranVerseOfDay, style: TextStyle(color: accent, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 8),
+              Expanded(child: Divider(color: accent.withValues(alpha: 0.4))),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Text(
             '﴿ ${verse.arabic} ﴾',
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
-            style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 16, height: 1.6, fontWeight: FontWeight.w400),
+            style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 14, height: 1.45, fontWeight: FontWeight.w400),
           ),
           const SizedBox(height: 2),
           Text(
             '— سورة ${verse.surah}، الآية ${verse.ayah}',
             style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.65), fontFamily: 'Amiri', fontSize: 10),
           ),
-          _CardActions(
+          _CardActions(accent: accent,
             text: '﴿ ${verse.arabic} ﴾\nسورة ${verse.surah}، الآية ${verse.ayah}',
             bookmarkKey: '${verse.surah}:${verse.ayah}',
           ),
         ],
-      ),
+        ),
+      ]),
     );
   }
 }
@@ -507,30 +582,27 @@ class _CompactHadithCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
-    final primaryMuted = primary.withValues(alpha: 0.3);
-    final cardBg = theme.cardColor;
+    final accent = _cardAccent(context, 300);
     final onSurface = theme.colorScheme.onSurface;
     final mutedText = onSurface.withValues(alpha: 0.65);
 
     return Container(
-      padding: const EdgeInsets.all(AppDimensions.sm),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: primaryMuted),
-      ),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm, vertical: 6),
+      decoration: _accentCardDecoration(context, accent),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(children: [
+        Positioned.fill(child: CustomPaint(painter: _CornerOrnamentPainter(accent, prophetMosque: true))),
+        Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.chat, color: primary, size: 13),
+              Icon(Icons.chat, color: accent, size: 13),
               const SizedBox(width: 4),
-              Text('${AppLocalizations.of(context)!.hadithDailyHadith.split('—').first.trim()} — ${hadith.number}', style: TextStyle(color: primary, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('${AppLocalizations.of(context)!.hadithDailyHadith.split('—').first.trim()} — ${hadith.number}', style: TextStyle(color: accent, fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600)),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppDimensions.sm, vertical: 2),
             decoration: BoxDecoration(
@@ -543,29 +615,30 @@ class _CompactHadithCard extends StatelessWidget {
           Text(
             'عن ${hadith.narrator} رضي الله عنه قال:',
             textAlign: TextAlign.center,
-            style: TextStyle(color: onSurface.withValues(alpha: 0.85), fontFamily: 'Amiri', fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.85), fontFamily: 'Amiri', fontSize: 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
             '«${hadith.arabic}»',
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
-            style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 15, height: 1.6),
+            style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 13.5, height: 1.45),
           ),
           const SizedBox(height: 4),
-          Container(height: 1, decoration: BoxDecoration(color: primaryMuted)),
+          Container(height: 1, decoration: BoxDecoration(color: accent.withValues(alpha: 0.35))),
           const SizedBox(height: 4),
           Text(
             hadith.translation,
             textAlign: TextAlign.center,
-            style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 11, height: 1.4),
+            style: TextStyle(color: mutedText, fontFamily: 'Inter', fontSize: 10.5, height: 1.3),
           ),
-          _CardActions(
+          _CardActions(accent: accent,
             text: '«${hadith.arabic}»\nعن ${hadith.narrator} رضي الله عنه — ${hadith.source}',
             bookmarkKey: 'hadith:${hadith.number}',
           ),
         ],
-      ),
+        ),
+      ]),
     );
   }
 }
@@ -574,17 +647,19 @@ class _CompactHadithCard extends StatelessWidget {
 class _CardActions extends StatelessWidget {
   final String text;
   final String bookmarkKey;
-  const _CardActions({required this.text, required this.bookmarkKey});
+  final Color? accent;
+  const _CardActions(
+      {required this.text, required this.bookmarkKey, this.accent});
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final primary = accent ?? Theme.of(context).colorScheme.primary;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
           tooltip: 'نسخ',
-          icon: Icon(Icons.copy_rounded, color: primary, size: 18),
+          icon: Icon(Icons.copy_rounded, color: primary, size: 16), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 34, minHeight: 30),
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: text));
             if (context.mounted) {
@@ -600,12 +675,12 @@ class _CardActions extends StatelessWidget {
         ),
         IconButton(
           tooltip: 'مشاركة',
-          icon: Icon(Icons.share_rounded, color: primary, size: 18),
+          icon: Icon(Icons.share_rounded, color: primary, size: 16), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 34, minHeight: 30),
           onPressed: () => Share.share(text),
         ),
         IconButton(
           tooltip: 'حفظ في الإشارات',
-          icon: Icon(Icons.bookmark_add_outlined, color: primary, size: 18),
+          icon: Icon(Icons.bookmark_add_outlined, color: primary, size: 16), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 34, minHeight: 30),
           onPressed: () async {
             await LocalStorage().addBookmark(bookmarkKey);
             if (context.mounted) {
@@ -639,13 +714,13 @@ class _TodayPrayerStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final times = <(String, DateTime)>[
-      ('الفجر', schedule.fajr),
-      ('الشروق', schedule.sunrise),
-      ('الظهر', schedule.dhuhr),
-      ('العصر', schedule.asr),
-      ('المغرب', schedule.maghrib),
-      ('العشاء', schedule.isha),
+    final times = <(String, DateTime, IconData)>[
+      ('الفجر', schedule.fajr, Icons.wb_twilight_rounded),
+      ('الشروق', schedule.sunrise, Icons.wb_sunny_rounded),
+      ('الظهر', schedule.dhuhr, Icons.light_mode_rounded),
+      ('العصر', schedule.asr, Icons.wb_cloudy_rounded),
+      ('المغرب', schedule.maghrib, Icons.sunny_snowing),
+      ('العشاء', schedule.isha, Icons.nightlight_round),
     ];
     final methodId = LocalStorage()
         .getString('prayer_calc_method', defaultValue: 'egyptian');
@@ -657,18 +732,23 @@ class _TodayPrayerStrip extends ConsumerWidget {
       onTap: () => context.push('/prayer-times'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-          border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
-        ),
+        decoration: _accentCardDecoration(context, _cardAccent(context, 0)),
         child: Column(
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                for (final (name, time) in times)
-                  Column(
+                for (final (name, time, icon) in times)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    decoration: name == schedule.nextPrayerName
+                        ? BoxDecoration(
+                            color: cs.primary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: cs.primary.withValues(alpha: 0.55)),
+                          )
+                        : null,
+                    child: Column(
                     children: [
                       Text(
                         name,
@@ -683,6 +763,11 @@ class _TodayPrayerStrip extends ConsumerWidget {
                               : FontWeight.w500,
                         ),
                       ),
+                      Icon(icon,
+                          size: 15,
+                          color: name == schedule.nextPrayerName
+                              ? cs.primary
+                              : cs.onSurface.withValues(alpha: 0.75)),
                       Text(
                         _fmt(time),
                         style: TextStyle(
@@ -695,6 +780,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                         ),
                       ),
                     ],
+                    ),
                   ),
               ],
             ),
@@ -708,6 +794,31 @@ class _TodayPrayerStrip extends ConsumerWidget {
                   fontFamily: 'Amiri',
                   fontSize: 10,
                 ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                border: Border.all(color: cs.primary.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.nightlight_round, color: cs.primary, size: 12),
+                  const SizedBox(width: 4),
+                  Text(
+                    'الثلث الأخير من الليل ${_fmt(schedule.lastThirdOfNightStart)} ${schedule.lastThirdOfNightStart.hour < 12 ? 'ص' : 'م'}',
+                    style: TextStyle(
+                      color: cs.onSurface,
+                      fontFamily: 'Amiri',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -902,7 +1013,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     child: Icon(item.icon, color: item.color, size: 20),
                                   ),
                                   title: Text(
-                                    item.localizedName(AppLocalizations.of(context)!),
+                                    item.name,
                                     style: TextStyle(
                                       color: onSurface,
                                       fontFamily: 'Amiri',
@@ -911,7 +1022,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    item.localizedDetail(AppLocalizations.of(context)!),
+                                    item.detail,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1009,8 +1120,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
             final remaining = kAllExploreServices.where((s) {
               if (_pinnedIds.contains(s.id)) return false;
               if (q.isEmpty) return true;
-              final l10n = AppLocalizations.of(ctx)!;
-              return s.name.contains(q) || s.detail.contains(q) || s.localizedName(l10n).toLowerCase().contains(q.toLowerCase()) || s.localizedDetail(l10n).toLowerCase().contains(q.toLowerCase());
+              return s.name.contains(q) || s.detail.contains(q);
             }).toList();
 
             return Container(
@@ -1129,7 +1239,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     child: Icon(item.icon, color: item.color, size: 20),
                                   ),
                                   title: Text(
-                                    item.localizedName(AppLocalizations.of(context)!),
+                                    item.name,
                                     style: TextStyle(
                                       color: onSurface,
                                       fontFamily: 'Amiri',
@@ -1138,7 +1248,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    item.localizedDetail(AppLocalizations.of(context)!),
+                                    item.detail,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1285,7 +1395,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        item.localizedName(AppLocalizations.of(context)!),
+                        item.name,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -1986,3 +2096,154 @@ class _FavoriteCard extends StatelessWidget {
 
 
 
+
+/// ظل مسجد وهلال في خلفية بطاقة الصلاة القادمة، بلون الثيم دون توهج.
+class _MosqueSilhouettePainter extends CustomPainter {
+  final Color color;
+  final String prayerName;
+  const _MosqueSilhouettePainter(this.color, [this.prayerName = 'الفجر']);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.black.withValues(alpha: 0.38);
+    final base = size.height;
+    // مشهد السماء حسب الصلاة القادمة، بلون الثيم
+    final sky = Paint()..color = color.withValues(alpha: 0.9);
+    final sunCenter = Offset(size.width * 0.30, base * 0.30);
+    switch (prayerName) {
+      case 'الشروق':
+        canvas.drawCircle(Offset(sunCenter.dx, base * 0.62), 13, sky);
+        break;
+      case 'الظهر':
+        canvas.drawCircle(Offset(sunCenter.dx, base * 0.22), 14, sky);
+        break;
+      case 'العصر':
+        canvas.drawCircle(Offset(sunCenter.dx, base * 0.42), 13,
+            Paint()..color = color.withValues(alpha: 0.75));
+        break;
+      case 'المغرب':
+        canvas.drawCircle(Offset(sunCenter.dx, base * 0.70), 13,
+            Paint()..color = color.withValues(alpha: 0.8));
+        break;
+      case 'العشاء':
+        for (final star in [
+          Offset(size.width * 0.12, base * 0.18),
+          Offset(size.width * 0.22, base * 0.34),
+          Offset(size.width * 0.40, base * 0.16),
+          Offset(size.width * 0.48, base * 0.30),
+        ]) {
+          canvas.drawCircle(star, 1.8, sky);
+        }
+        break;
+      default: // الفجر: هلال أسفل
+        break;
+    }
+    final path = Path()..moveTo(0, base);
+    // مئذنة يسارية
+    path.lineTo(size.width * 0.06, base);
+    path.lineTo(size.width * 0.06, base * 0.38);
+    path.lineTo(size.width * 0.075, base * 0.30);
+    path.lineTo(size.width * 0.09, base * 0.38);
+    path.lineTo(size.width * 0.09, base * 0.72);
+    // قبة وسطى
+    path.quadraticBezierTo(size.width * 0.16, base * 0.42,
+        size.width * 0.24, base * 0.40);
+    path.quadraticBezierTo(size.width * 0.32, base * 0.42,
+        size.width * 0.38, base * 0.72);
+    // مئذنة يمينية صغيرة
+    path.lineTo(size.width * 0.42, base * 0.72);
+    path.lineTo(size.width * 0.42, base * 0.48);
+    path.lineTo(size.width * 0.435, base * 0.42);
+    path.lineTo(size.width * 0.45, base * 0.48);
+    path.lineTo(size.width * 0.45, base);
+    path.close();
+    canvas.drawPath(path, paint);
+    // هلال للفجر والعشاء
+    if (prayerName != 'الفجر' && prayerName != 'العشاء') return;
+    final moon = Paint()..color = color.withValues(alpha: 0.9);
+    final center = Offset(size.width * 0.55, base * 0.26);
+    canvas.drawCircle(center, 11, moon);
+    final crescent = Path.combine(
+      PathOperation.difference,
+      Path()..addOval(Rect.fromCircle(center: center, radius: 11)),
+      Path()
+        ..addOval(
+            Rect.fromCircle(center: center + const Offset(6, -2), radius: 9)),
+    );
+    canvas.drawPath(crescent, moon);
+  }
+
+  @override
+  bool shouldRepaint(_MosqueSilhouettePainter old) =>
+      old.color != color || old.prayerName != prayerName;
+}
+
+/// رسم خفيف في زاوية البطاقة بلون الثيم: مصحف لآية اليوم،
+/// والمسجد النبوي بمئذنة وقبة خضراء لحديث اليوم، دون إخفاء النص.
+class _CornerOrnamentPainter extends CustomPainter {
+  final Color color;
+  final bool prophetMosque;
+  const _CornerOrnamentPainter(this.color, {this.prophetMosque = false});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color.withValues(alpha: 0.28)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final fill = Paint()..color = color.withValues(alpha: 0.10);
+    if (prophetMosque) {
+      final base = size.height - 4;
+      // قبة خضراء (لمحة خضراء ممزوجة بلون الثيم)
+      final dome = Paint()
+        ..color = Color.alphaBlend(
+            const Color(0xFF2E7D32).withValues(alpha: 0.35),
+            color.withValues(alpha: 0.12));
+      final domePath = Path()
+        ..moveTo(18, base)
+        ..lineTo(18, base - 26)
+        ..quadraticBezierTo(20, base - 52, 44, base - 58)
+        ..quadraticBezierTo(68, base - 52, 70, base - 26)
+        ..lineTo(70, base)
+        ..close();
+      canvas.drawPath(domePath, dome);
+      canvas.drawLine(Offset(44, base - 58), Offset(44, base - 70), stroke);
+      canvas.drawCircle(Offset(44, base - 73), 3, stroke);
+      // مئذنة
+      final minaret = Path()
+        ..moveTo(84, base)
+        ..lineTo(84, base - 78)
+        ..lineTo(89, base - 92)
+        ..lineTo(94, base - 78)
+        ..lineTo(94, base)
+        ..close();
+      canvas.drawPath(minaret, fill);
+      canvas.drawPath(minaret, stroke);
+      canvas.drawLine(Offset(80, base - 62), Offset(98, base - 62), stroke);
+    } else {
+      // مصحف مفتوح بزخرفة غلاف
+      final book = Path()
+        ..moveTo(10, size.height - 14)
+        ..quadraticBezierTo(38, size.height - 26, 58, size.height - 16)
+        ..quadraticBezierTo(78, size.height - 26, 106, size.height - 14)
+        ..lineTo(106, size.height - 58)
+        ..quadraticBezierTo(78, size.height - 70, 58, size.height - 60)
+        ..quadraticBezierTo(38, size.height - 70, 10, size.height - 58)
+        ..close();
+      canvas.drawPath(book, fill);
+      canvas.drawPath(book, stroke);
+      canvas.drawLine(Offset(58, size.height - 60),
+          Offset(58, size.height - 16), stroke);
+      for (var i = 0; i < 3; i++) {
+        final y = size.height - 50 + i * 10.0;
+        canvas.drawLine(Offset(18, y), Offset(50, y - 4), stroke);
+        canvas.drawLine(Offset(66, y - 4), Offset(98, y), stroke);
+      }
+      canvas.drawCircle(Offset(58, size.height - 38), 7, stroke);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CornerOrnamentPainter old) =>
+      old.color != color || old.prophetMosque != prophetMosque;
+}
