@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -11,6 +12,10 @@ class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
+
+  /// للاختبارات فقط: نسخة مستقلة يمكن توريثها بمحاكاة للأذونات والجدولة.
+  @visibleForTesting
+  NotificationService.forTest();
 
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
@@ -39,15 +44,49 @@ class NotificationService {
     );
   }
 
-  /// طلب إذن الإشعارات (أندرويد 13+) وإذن المنبه الدقيق،
-  /// ويعيد هل المنبه الدقيق متاح؛ بدونه تُجدول الإشعارات تقريبيًا.
-  Future<bool> requestPermissions() async {
+  /// هل إذن الإشعارات ممنوح حاليًا؟ على المنصات التي لا تحتاج إذنًا
+  /// (أندرويد قبل 13) يعيد true. دون هذا الإذن لا يظهر أي تنبيه أصلًا.
+  Future<bool> areNotificationsEnabled() async {
+    try {
+      final android = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      if (android == null) return true;
+      return await android.areNotificationsEnabled() ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// طلب إذن الإشعارات (أندرويد 13+) وإذن المنبه الدقيق معًا،
+  /// ويعيد حالة كلٍّ منهما لتعرض الواجهة رسالة واضحة عند الرفض.
+  /// دون إذن الإشعارات لا يظهر التنبيه، ودون المنبه الدقيق
+  /// تُجدول الإشعارات تقريبيًا وقد تتأخر دقائق.
+  Future<({bool notifications, bool exactAlarms})>
+      requestPrayerPermissions() async {
     final android = _notificationsPlugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
-    await android?.requestNotificationsPermission();
-    final exact = await android?.requestExactAlarmsPermission();
-    return exact ?? false;
+    if (android == null) {
+      return (notifications: true, exactAlarms: true);
+    }
+    var notifications = await android.areNotificationsEnabled() ?? true;
+    if (!notifications) {
+      notifications =
+          await android.requestNotificationsPermission() ?? false;
+    }
+    var exact = await android.canScheduleExactNotifications() ?? false;
+    if (notifications && !exact) {
+      exact = await android.requestExactAlarmsPermission() ?? false;
+    }
+    return (notifications: notifications, exactAlarms: exact);
+  }
+
+  /// طلب إذن الإشعارات (أندرويد 13+) وإذن المنبه الدقيق،
+  /// ويعيد هل المنبه الدقيق متاح؛ بدونه تُجدول الإشعارات تقريبيًا.
+  Future<bool> requestPermissions() async {
+    final result = await requestPrayerPermissions();
+    return result.exactAlarms;
   }
 
   /// طلب إذن الإشعارات فقط (أندرويد 13+) دون إذن المنبه الدقيق؛
@@ -143,12 +182,14 @@ class NotificationService {
   /// جدولة كل صلاة على حدة لسبعة أيام قادمة بمواقيتها الفعلية المتغيرة،
   /// دون تكرار ثابت. تُعاد الجدولة عند فتح التطبيق وتغير المدينة/الموقع/
   /// الإعدادات، فتُحترم تغيرات التوقيت الصيفي والسفر.
-  Future<void> scheduleAllPrayerNotifications() async {
+  /// يعيد عدد التنبيهات المجدولة فعلًا (0 عند الإيقاف أو الفشل)
+  /// حتى لا تفشل الجدولة بصمت دون أن تعلم الواجهة.
+  Future<int> scheduleAllPrayerNotifications() async {
     try {
       final storage = LocalStorage();
       if (!storage.isPrayerNotificationEnabled()) {
         await cancelPrayerNotifications();
-        return;
+        return 0;
       }
       final adhan = storage.getBool('notif_adhan_sound', defaultValue: true);
       final exact = await canScheduleExact();
@@ -162,6 +203,7 @@ class NotificationService {
       final hanafi = storage.getBool('prayer_asr_hanafi');
 
       await cancelPrayerNotifications();
+      var scheduled = 0;
       final now = DateTime.now();
       for (var day = 0; day < 7; day++) {
         final date = DateTime(now.year, now.month, now.day + day);
@@ -231,9 +273,14 @@ class NotificationService {
                 ? AndroidScheduleMode.exactAllowWhileIdle
                 : AndroidScheduleMode.inexactAllowWhileIdle,
           );
+          scheduled++;
         }
       }
-    } catch (_) {}
+      return scheduled;
+    } catch (e) {
+      debugPrint('scheduleAllPrayerNotifications failed: $e');
+      return 0;
+    }
   }
 
   Future<void> cancelPrayerNotifications() async {
@@ -279,7 +326,11 @@ class NotificationService {
         ),
         iOS: DarwinNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      // دون إذن المنبه الدقيق ترمي exactAllowWhileIdle استثناءً
+      // على أندرويد 14+ فلا يُجدول شيء؛ التقريبي خير من لا شيء.
+      androidScheduleMode: await canScheduleExact()
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
@@ -336,6 +387,15 @@ class NotificationService {
   }
 
   Future<void> scheduleReminderNotifications() async {
+    try {
+      await _scheduleReminderNotifications();
+    } catch (e) {
+      debugPrint('scheduleReminderNotifications failed: $e');
+    }
+  }
+
+  Future<void> _scheduleReminderNotifications() async {
+    final exact = await canScheduleExact();
     final now = DateTime.now();
     final rng = Random();
 
@@ -372,7 +432,9 @@ class NotificationService {
           ),
           iOS: DarwinNotificationDetails(),
         ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
       );
     }

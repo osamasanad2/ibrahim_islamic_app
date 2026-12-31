@@ -48,7 +48,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: l.settingsPrayerNotifications,
             value: _storage.isPrayerNotificationEnabled(),
             onChanged: (v) async {
+              // الحفظ وحده لا يكفي: التفعيل يحتاج إذنًا وجدولة فعلية،
+              // والإيقاف يحتاج إلغاء التنبيهات المجدولة.
+              if (v) {
+                final result =
+                    await NotificationService().requestPrayerPermissions();
+                if (!result.notifications) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'إذن الإشعارات مرفوض، فلن يصلك تنبيه الأذان. '
+                          'فعّله من إعدادات النظام ثم حاول مجددًا.',
+                        ),
+                      ),
+                    );
+                  }
+                  return;
+                }
+              }
               await _storage.setPrayerNotificationEnabled(v);
+              if (v) {
+                await NotificationService().scheduleAllPrayerNotifications();
+              } else {
+                await NotificationService().cancelPrayerNotifications();
+              }
               setState(() {});
             },
           ),
