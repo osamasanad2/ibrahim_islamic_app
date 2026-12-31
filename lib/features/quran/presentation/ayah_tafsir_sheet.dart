@@ -622,6 +622,9 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
               );
             }
             break;
+          case _StudyTabType.tadabbur:
+            result = (await TadabburData.load()).textForPage(ayah.page);
+            break;
           case _StudyTabType.asbab:
             result = await _loadAsbabAlNuzul(ayah.surah, ayah.number, ayah.text);
             break;
