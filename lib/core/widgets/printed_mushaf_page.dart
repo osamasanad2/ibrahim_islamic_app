@@ -33,6 +33,20 @@ class PrintedMushafPage extends StatelessWidget {
 
   final void Function(int surah, int ayah)? onAyahLongPress;
 
+  /// تظليل كلمات بعينها على الصفحة المطبوعة (للتسميع كلمة بكلمة):
+  /// كل تظليل يقع على صندوق كلمته الحقيقي في تخطيط الطبعة.
+  final List<KhattWordHighlight> wordHighlights;
+
+  /// تظليل آيات كاملة على الصفحة المطبوعة.
+  final List<KhattAyahHighlight> ayahHighlights;
+
+  /// وصول إلى تخطيط الصفحة بعد رسمها (صناديق الكلمات والآيات)،
+  /// مثلًا لرسم أغطية إخفاء فوق كلمات الحفظ في شاشة التسميع.
+  final MushafKhattPageController? controller;
+
+  /// يُنادى بعد تجهيز تخطيط الصفحة (أول مرة وعند تغيّر العرض).
+  final ValueChanged<KhattPageLayout>? onLayoutReady;
+
   const PrintedMushafPage({
     super.key,
     required this.pageNumber,
@@ -41,7 +55,16 @@ class PrintedMushafPage extends StatelessWidget {
     this.fixedWidth,
     this.showPageNumber = false,
     this.onAyahLongPress,
+    this.wordHighlights = const [],
+    this.ayahHighlights = const [],
+    this.controller,
+    this.onLayoutReady,
   });
+
+  /// لون ورق الصفحة المطبوعة، لمن يرسم فوقها (أغطية إخفاء التسميع)
+  /// حتى يطابق الغطاء الورق تمامًا نهارًا وليلًا.
+  static Color paperColorFor(bool isNightMode) =>
+      _FramePalette.of(isNightMode).paper;
 
   /// صندوق رقم الصفحة يقطع شريط الزخرفة السفلي نفسه كالمصحف
   /// المطبوع، فلا ارتفاع إضافيًا له خارج الإطار.
@@ -71,7 +94,6 @@ class PrintedMushafPage extends StatelessWidget {
         .map((c) => digits[int.tryParse(c) ?? 0])
         .join();
   }
-
 
   static const List<String> _surahNames = [
     'الفاتحة',
@@ -241,6 +263,10 @@ class PrintedMushafPage extends StatelessWidget {
           paperColor: palette.paper,
           accentColor: palette.accent,
           tajweedColors: tajweedColors,
+          wordHighlights: wordHighlights,
+          ayahHighlights: ayahHighlights,
+          controller: controller,
+          onReady: onLayoutReady,
           onLongPressAyah: onAyahLongPress == null
               ? null
               : (surah, ayah, details) => onAyahLongPress!(surah, ayah),
@@ -443,22 +469,22 @@ class _PageNumberBox extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Container(
-        key: const ValueKey('printed_mushaf_page_number_box'),
-        constraints: const BoxConstraints(minWidth: 54),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        child: Text(
-          PrintedMushafPage.arabicIndicNumerals(pageNumber),
-          key: const ValueKey('printed_mushaf_page_number'),
-          textAlign: TextAlign.center,
-          textDirection: TextDirection.rtl,
-          style: TextStyle(
-            fontFamily: 'AmiriQuran',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: palette.ink,
-            height: 1.25,
+          key: const ValueKey('printed_mushaf_page_number_box'),
+          constraints: const BoxConstraints(minWidth: 54),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          child: Text(
+            PrintedMushafPage.arabicIndicNumerals(pageNumber),
+            key: const ValueKey('printed_mushaf_page_number'),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              fontFamily: 'AmiriQuran',
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: palette.ink,
+              height: 1.25,
+            ),
           ),
-        ),
         ),
       ),
     );
