@@ -13,7 +13,8 @@ import '../../../core/storage/local_storage.dart';
 import '../../../core/utils/quran_audio.dart';
 import '../../../core/utils/audio_focus.dart';
 
-final prayerStatusProvider = StateNotifierProvider<PrayerStatusNotifier, Map<String, bool>>((ref) {
+final prayerStatusProvider =
+    StateNotifierProvider<PrayerStatusNotifier, Map<String, bool>>((ref) {
   return PrayerStatusNotifier();
 });
 
@@ -46,7 +47,12 @@ class PrayerTimesScreen extends ConsumerWidget {
     final scheduleAsync = ref.watch(prayerScheduleProvider);
     ref.listen(prayerScheduleProvider, (prev, next) {
       if (prev == null && next.hasValue) {
-        recordActivity(id: 'prayer-times', title: 'مواقيت الصلاة', subtitle: 'أوقات الصلاة اليوم', route: '/prayer-times', icon: '🕌');
+        recordActivity(
+            id: 'prayer-times',
+            title: 'مواقيت الصلاة',
+            subtitle: 'أوقات الصلاة اليوم',
+            route: '/prayer-times',
+            icon: '🕌');
       }
     });
 
@@ -65,21 +71,29 @@ class PrayerTimesScreen extends ConsumerWidget {
         ],
       ),
       body: scheduleAsync.when(
-        loading: () => Center(child: CircularProgressIndicator(color: AppColors.gold)),
+        loading: () =>
+            Center(child: CircularProgressIndicator(color: AppColors.gold)),
         error: (e, _) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.location_off, color: AppColors.textOnDarkMuted, size: 48),
+              const Icon(Icons.location_off,
+                  color: AppColors.textOnDarkMuted, size: 48),
               const SizedBox(height: AppDimensions.md),
-              const Text('تعذر تحديد موقعك', style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 20)),
+              const Text('تعذر تحديد موقعك',
+                  style: TextStyle(
+                      color: AppColors.textOnDark,
+                      fontFamily: 'Amiri',
+                      fontSize: 20)),
               const SizedBox(height: AppDimensions.md),
               ElevatedButton(
                 onPressed: () {
                   _showCityPicker(context, ref);
                 },
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
-                child: Text('اختر مدينة', style: TextStyle(color: AppColors.navy)),
+                style:
+                    ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
+                child:
+                    Text('اختر مدينة', style: TextStyle(color: AppColors.navy)),
               ),
             ],
           ),
@@ -111,10 +125,15 @@ class PrayerTimesScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       Text('اختر المدينة',
-                        style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 20, fontWeight: FontWeight.w700)),
+                          style: TextStyle(
+                              color: AppColors.gold,
+                              fontFamily: 'Amiri',
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700)),
                       const Spacer(),
                       IconButton(
-                        icon: const Icon(Icons.close, color: AppColors.textOnDarkMuted),
+                        icon: const Icon(Icons.close,
+                            color: AppColors.textOnDarkMuted),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
@@ -124,11 +143,18 @@ class PrayerTimesScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: TextField(
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16),
+                    style: const TextStyle(
+                        color: AppColors.textOnDark,
+                        fontFamily: 'Amiri',
+                        fontSize: 16),
                     decoration: InputDecoration(
                       hintText: 'ابحث بالعربية أو الإنجليزية في آلاف المدن...',
-                      hintStyle: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 14),
-                      prefixIcon: Icon(Icons.search, color: AppColors.gold, size: 20),
+                      hintStyle: const TextStyle(
+                          color: AppColors.textOnDarkMuted,
+                          fontFamily: 'Amiri',
+                          fontSize: 14),
+                      prefixIcon:
+                          Icon(Icons.search, color: AppColors.gold, size: 20),
                       filled: true,
                       fillColor: AppColors.navy,
                       border: OutlineInputBorder(
@@ -140,15 +166,21 @@ class PrayerTimesScreen extends ConsumerWidget {
                   ),
                 ),
                 ListTile(
-                  leading: Icon(Icons.my_location_rounded, color: AppColors.gold),
+                  leading:
+                      Icon(Icons.my_location_rounded, color: AppColors.gold),
                   title: const Text('استخدام موقعي الدقيق (GPS)',
-                      style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 16)),
+                      style: TextStyle(
+                          color: AppColors.textOnDark,
+                          fontFamily: 'Amiri',
+                          fontSize: 16)),
                   subtitle: const Text('يبقى على جهازك ولا يُرسل لخادم',
-                      style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 12)),
+                      style: TextStyle(
+                          color: AppColors.textOnDarkMuted,
+                          fontFamily: 'Amiri',
+                          fontSize: 12)),
                   onTap: () async {
                     final service = ref.read(locationServiceProvider);
-                    final result =
-                        await service.requestLocationPermission(ctx);
+                    final result = await service.requestLocationPermission(ctx);
                     if (result == 'granted') {
                       await service.setAutoGpsEnabled(true);
                       await service.clearSelectedCity();
@@ -202,8 +234,7 @@ class PrayerTimesScreen extends ConsumerWidget {
                             trailing: Icon(Icons.chevron_left,
                                 color: AppColors.goldMuted),
                             onTap: () async {
-                              final service =
-                                  ref.read(locationServiceProvider);
+                              final service = ref.read(locationServiceProvider);
                               await service.setSelectedCity(city);
                               await service.setAutoGpsEnabled(false);
                               await LocalStorage().saveString(
@@ -249,7 +280,8 @@ class _PrayerTimesBodyState extends ConsumerState<_PrayerTimesBody> {
   Future<void> _checkLocation() async {
     final status = await Geolocator.checkPermission();
     if (mounted) {
-      setState(() => _locationEnabled = status == LocationPermission.always || status == LocationPermission.whileInUse);
+      setState(() => _locationEnabled = status == LocationPermission.always ||
+          status == LocationPermission.whileInUse);
     }
   }
 
@@ -271,7 +303,8 @@ class _PrayerTimesBodyState extends ConsumerState<_PrayerTimesBody> {
 
   Future<void> _playAdhan() async {
     try {
-      await AudioFocus().claim('adhan-preview', () => _adhanPlayer.pause());
+      if (!await AudioFocus()
+          .claim('adhan-preview', () => _adhanPlayer.pause())) return;
       await _adhanPlayer.setUrl(AdhanAudio.getAdhanUrl(makkah: true));
       await _adhanPlayer.play();
     } catch (_) {}
@@ -289,11 +322,15 @@ class _PrayerTimesBodyState extends ConsumerState<_PrayerTimesBody> {
 
     final prayers = [
       _PrayerEntry('الفجر', 'fajr', widget.schedule.fajr, Icons.brightness_3),
-      _PrayerEntry('الشروق', 'sunrise', widget.schedule.sunrise, Icons.wb_sunny),
-      _PrayerEntry('الظهر', 'dhuhr', widget.schedule.dhuhr, Icons.wb_sunny_outlined),
+      _PrayerEntry(
+          'الشروق', 'sunrise', widget.schedule.sunrise, Icons.wb_sunny),
+      _PrayerEntry(
+          'الظهر', 'dhuhr', widget.schedule.dhuhr, Icons.wb_sunny_outlined),
       _PrayerEntry('العصر', 'asr', widget.schedule.asr, Icons.cloud),
-      _PrayerEntry('المغرب', 'maghrib', widget.schedule.maghrib, Icons.wb_twilight),
-      _PrayerEntry('العشاء', 'isha', widget.schedule.isha, Icons.nightlight_round),
+      _PrayerEntry(
+          'المغرب', 'maghrib', widget.schedule.maghrib, Icons.wb_twilight),
+      _PrayerEntry(
+          'العشاء', 'isha', widget.schedule.isha, Icons.nightlight_round),
     ];
 
     return ListView(
@@ -314,11 +351,18 @@ class _PrayerTimesBodyState extends ConsumerState<_PrayerTimesBody> {
                 const SizedBox(width: AppDimensions.sm),
                 const Expanded(
                   child: Text('فعّل الموقع للتحديث التلقائي',
-                    style: TextStyle(color: AppColors.textOnDark, fontFamily: 'Amiri', fontSize: 14)),
+                      style: TextStyle(
+                          color: AppColors.textOnDark,
+                          fontFamily: 'Amiri',
+                          fontSize: 14)),
                 ),
                 TextButton(
                   onPressed: _requestLocation,
-                  child: Text('تفعيل', style: TextStyle(color: AppColors.gold, fontFamily: 'Inter', fontWeight: FontWeight.w600)),
+                  child: Text('تفعيل',
+                      style: TextStyle(
+                          color: AppColors.gold,
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -326,12 +370,15 @@ class _PrayerTimesBodyState extends ConsumerState<_PrayerTimesBody> {
         _NextPrayerBanner(schedule: widget.schedule, onPlayAdhan: _playAdhan),
         const SizedBox(height: AppDimensions.lg),
         ...prayers.map((p) => _PrayerCard(
-          entry: p,
-          isActive: widget.schedule.nextPrayerName == p.name,
-          isDone: statuses[p.key] ?? false,
-          onTap: p.key != 'sunrise' ? () => ref.read(prayerStatusProvider.notifier).toggle(p.key) : null,
-          onAdhanTap: widget.schedule.nextPrayerName == p.name ? _playAdhan : null,
-        )),
+              entry: p,
+              isActive: widget.schedule.nextPrayerName == p.name,
+              isDone: statuses[p.key] ?? false,
+              onTap: p.key != 'sunrise'
+                  ? () => ref.read(prayerStatusProvider.notifier).toggle(p.key)
+                  : null,
+              onAdhanTap:
+                  widget.schedule.nextPrayerName == p.name ? _playAdhan : null,
+            )),
       ],
     );
   }
@@ -406,23 +453,32 @@ class _NextPrayerBannerState extends State<_NextPrayerBanner> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Text('الصلاة القادمة',
-                style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Inter', fontSize: 12)),
+                  style: TextStyle(
+                      color: AppColors.textOnDarkMuted,
+                      fontFamily: 'Inter',
+                      fontSize: 12)),
               const SizedBox(width: AppDimensions.md),
               if (widget.onPlayAdhan != null)
                 GestureDetector(
                   onTap: widget.onPlayAdhan,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.gold.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                      borderRadius:
+                          BorderRadius.circular(AppDimensions.radiusFull),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.volume_up, color: AppColors.gold, size: 16),
                         SizedBox(width: 4),
-                        Text('أذان', style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 12)),
+                        Text('أذان',
+                            style: TextStyle(
+                                color: AppColors.gold,
+                                fontFamily: 'Amiri',
+                                fontSize: 12)),
                       ],
                     ),
                   ),
@@ -431,10 +487,18 @@ class _NextPrayerBannerState extends State<_NextPrayerBanner> {
           ),
           const SizedBox(height: AppDimensions.sm),
           Text(widget.schedule.nextPrayerName,
-            style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 36, fontWeight: FontWeight.w700)),
+              style: TextStyle(
+                  color: AppColors.gold,
+                  fontFamily: 'Amiri',
+                  fontSize: 36,
+                  fontWeight: FontWeight.w700)),
           const SizedBox(height: AppDimensions.xs),
           Text(_fmt(_remaining),
-            style: const TextStyle(color: AppColors.textOnDark, fontFamily: 'Inter', fontSize: 20, letterSpacing: 2)),
+              style: const TextStyle(
+                  color: AppColors.textOnDark,
+                  fontFamily: 'Inter',
+                  fontSize: 20,
+                  letterSpacing: 2)),
         ],
       ),
     );
@@ -448,7 +512,12 @@ class _PrayerCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onAdhanTap;
 
-  const _PrayerCard({required this.entry, required this.isActive, required this.isDone, this.onTap, this.onAdhanTap});
+  const _PrayerCard(
+      {required this.entry,
+      required this.isActive,
+      required this.isDone,
+      this.onTap,
+      this.onAdhanTap});
 
   @override
   Widget build(BuildContext context) {
@@ -470,7 +539,8 @@ class _PrayerCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: AppDimensions.md),
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.lg, vertical: AppDimensions.md),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.lg, vertical: AppDimensions.md),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
@@ -478,21 +548,26 @@ class _PrayerCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(entry.icon, color: isActive ? AppColors.gold : AppColors.textOnDarkMuted, size: 22),
+            Icon(entry.icon,
+                color: isActive ? AppColors.gold : AppColors.textOnDarkMuted,
+                size: 22),
             const SizedBox(width: AppDimensions.md),
             Expanded(
               child: Text(entry.name,
-                style: TextStyle(
-                  color: isActive ? AppColors.gold : AppColors.textOnDark,
-                  fontFamily: 'Amiri', fontSize: 20,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
-                )),
+                  style: TextStyle(
+                    color: isActive ? AppColors.gold : AppColors.textOnDark,
+                    fontFamily: 'Amiri',
+                    fontSize: 20,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
+                  )),
             ),
             Text(
               '${entry.time.hour.toString().padLeft(2, '0')}:${entry.time.minute.toString().padLeft(2, '0')}',
               style: TextStyle(
                 color: isActive ? AppColors.gold : AppColors.textOnDark,
-                fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
               ),
             ),
             if (isActive) ...[
@@ -504,7 +579,11 @@ class _PrayerCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                 ),
                 child: Text('الآن',
-                  style: TextStyle(color: AppColors.navy, fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        color: AppColors.navy,
+                        fontFamily: 'Inter',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700)),
               ),
             ],
             if (onAdhanTap != null) ...[
@@ -515,7 +594,8 @@ class _PrayerCard extends StatelessWidget {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: AppColors.gold.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                    borderRadius:
+                        BorderRadius.circular(AppDimensions.radiusFull),
                   ),
                   child: Icon(Icons.volume_up, color: AppColors.gold, size: 18),
                 ),
@@ -523,7 +603,8 @@ class _PrayerCard extends StatelessWidget {
             ],
             if (isDone) ...[
               const SizedBox(width: AppDimensions.sm),
-              const Icon(Icons.check_circle, color: AppColors.success, size: 20),
+              const Icon(Icons.check_circle,
+                  color: AppColors.success, size: 20),
             ],
           ],
         ),

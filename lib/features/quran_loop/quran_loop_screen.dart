@@ -153,7 +153,11 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
       if (_isEchoing) {
         _startEchoCountdown(_sessionToken, remaining: _echoRemaining);
       } else {
-        await AudioFocus().claim('quran-loop', _pauseSession);
+        if (!await AudioFocus().claim('quran-loop', _pauseSession)) {
+          // رُفض التشغيل (قفل تسميع حصري): ابقَ متوقفًا مؤقتًا.
+          if (mounted) setState(() => _isPaused = true);
+          return;
+        }
         await _audioPlayer.play();
       }
       return;
@@ -228,7 +232,7 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
       if (!mounted || token != _sessionToken) return;
 
       if (!_isPaused) {
-        await AudioFocus().claim('quran-loop', _pauseSession);
+        if (!await AudioFocus().claim('quran-loop', _pauseSession)) return;
         await _audioPlayer.play();
       }
     } catch (e) {
@@ -486,7 +490,8 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    key: ValueKey('to_${_selectedSurah?.number}_${_fromAyah}_$_toAyah'),
+                    key: ValueKey(
+                        'to_${_selectedSurah?.number}_${_fromAyah}_$_toAyah'),
                     initialValue: _toAyah,
                     decoration: InputDecoration(
                       labelText: 'إلى الآية',
@@ -726,9 +731,8 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
                     ),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
-                      value: _echoSeconds > 0
-                          ? _echoRemaining / _echoSeconds
-                          : 0,
+                      value:
+                          _echoSeconds > 0 ? _echoRemaining / _echoSeconds : 0,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ],
@@ -792,8 +796,9 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
         ),
         const SizedBox(width: 8),
         IconButton.filledTonal(
-          onPressed:
-              _currentAyahIndex < range.length - 1 ? () => _jumpToAyah(1) : null,
+          onPressed: _currentAyahIndex < range.length - 1
+              ? () => _jumpToAyah(1)
+              : null,
           icon: const Icon(Icons.skip_previous_rounded),
           tooltip: 'الآية التالية',
         ),

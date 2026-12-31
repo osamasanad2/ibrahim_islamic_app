@@ -163,7 +163,7 @@ class QuranAudioHandler extends BaseAudioHandler {
       onExternalPlay!();
       return;
     }
-    await AudioFocus().claim('quran-surah', () => player.pause());
+    if (!await AudioFocus().claim('quran-surah', () => player.pause())) return;
     // إعادة التشغيل من الإشعار بعد انتهاء السورة تبدأ من الأول.
     if (player.processingState == ProcessingState.completed) {
       await player.seek(Duration.zero);
@@ -273,7 +273,7 @@ class QuranAudioHandler extends BaseAudioHandler {
   Future<void> _playSurah(int number, String url,
       {String? nameStr, String? reciter}) async {
     clearExternalCallbacks();
-    await AudioFocus().claim('quran-surah', () => player.pause());
+    if (!await AudioFocus().claim('quran-surah', () => player.pause())) return;
 
     currentSurah = number;
     _surahName = nameStr ?? kSurahNamesArabic[number] ?? '';

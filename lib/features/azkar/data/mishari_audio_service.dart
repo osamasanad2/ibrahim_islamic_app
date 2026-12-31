@@ -46,11 +46,13 @@ class MishariAzkarAudioService {
   }
 
   Future<void> _playAsset(String path, String category, int total) async {
-    await AudioFocus().claim('azkar-audio', () async {
+    if (!await AudioFocus().claim('azkar-audio', () async {
       await _player.pause();
       _isPlaying = false;
       _isPaused = true;
-    });
+    })) {
+      return;
+    }
 
     await _player.stop();
     _currentCategory = category;
@@ -82,7 +84,8 @@ class MishariAzkarAudioService {
       await _player.pause();
       _isPaused = true;
     } else if (_isPaused) {
-      await AudioFocus().claim('azkar-audio', () => _player.pause());
+      if (!await AudioFocus().claim('azkar-audio', () => _player.pause()))
+        return;
       await _player.play();
       _isPaused = false;
     }

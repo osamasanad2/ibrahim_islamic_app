@@ -202,7 +202,7 @@ class AyahBackgroundPlayer extends ChangeNotifier {
       rangeCurrentRepeat.value = 1;
     }
 
-    await AudioFocus().claim('mushaf-ayah', pause);
+    if (!await AudioFocus().claim('mushaf-ayah', pause)) return;
     unawaited(NotificationService().requestNotificationPermissionOnly());
     _registerAudioHandlerCallbacks();
     currentAyah.value = ayah;
@@ -323,7 +323,7 @@ class AyahBackgroundPlayer extends ChangeNotifier {
   }
 
   Future<void> resume() async {
-    await AudioFocus().claim('mushaf-ayah', pause);
+    if (!await AudioFocus().claim('mushaf-ayah', pause)) return;
     await _ensureAudioSession();
     unawaited(_player.play());
   }
