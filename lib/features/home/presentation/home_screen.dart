@@ -976,7 +976,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(4, 3, 4, 3),
+        padding: const EdgeInsets.fromLTRB(3, 2, 3, 2),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -1011,7 +1011,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                           duration: const Duration(milliseconds: 280),
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           padding: const EdgeInsets.symmetric(
-                            vertical: 2,
+                            vertical: 1,
                             horizontal: 2,
                           ),
                           decoration: isNext
@@ -1049,34 +1049,34 @@ class _TodayPrayerStrip extends ConsumerWidget {
                                       ? Colors.white
                                       : cs.onSurface.withValues(alpha: 0.72),
                                   fontFamily: 'Amiri',
-                                  fontSize: 10.5,
+                                  fontSize: 10,
                                   fontWeight: isNext
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 1),
                               Icon(
                                 icon,
-                                size: 14,
+                                size: 12.5,
                                 color: isNext
                                     ? const Color(0xFF56CCF2)
                                     : const Color(0xFFF5C242),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 1),
                               Text(
                                 _fmt(time),
                                 style: TextStyle(
                                   color: isNext ? Colors.white : cs.onSurface,
                                   fontFamily: 'Inter',
-                                  fontSize: 11.5,
+                                  fontSize: 11,
                                   fontWeight: isNext
                                       ? FontWeight.w800
                                       : FontWeight.w600,
                                 ),
                               ),
                               if (isNext) ...[
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 1),
                                 Container(
                                   width: 24,
                                   height: 2.5,
@@ -1101,7 +1101,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 1),
             Container(
               height: 1,
               margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -1115,7 +1115,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 1),
             FutureBuilder(
               future: ref.read(locationServiceProvider).getSelectedCity(),
               builder: (context, snap) => Row(
@@ -1124,7 +1124,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                 children: [
                   Icon(
                     Icons.location_on_outlined,
-                    size: 12,
+                    size: 11,
                     color: cs.onSurface.withValues(alpha: 0.6),
                   ),
                   const SizedBox(width: 3),
@@ -1133,7 +1133,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                     style: TextStyle(
                       color: cs.onSurface.withValues(alpha: 0.6),
                       fontFamily: 'Amiri',
-                      fontSize: 10,
+                      fontSize: 9.5,
                     ),
                   ),
                 ],
