@@ -788,13 +788,90 @@ class _CustomScriptMushafPageState extends State<_CustomScriptMushafPage> {
     return n.toString().split('').map((c) => d[int.tryParse(c) ?? 0]).join();
   }
 
+  static final RegExp _diacriticsRegex = RegExp(
+    r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]',
+  );
+
+  static const Set<String> _divineWords = {
+    'الله', 'لله', 'بالله', 'تالله', 'والله', 'فالله', 'اللهم',
+    'الرحمن', 'الرحيم', 'رب', 'ربك', 'ربه', 'ربهم', 'بربهم',
+    'ربكم', 'ربنا', 'ربي', 'ربها', 'لربهم', 'لربه', 'لربك',
+    'وهو', 'هو', 'العزيز', 'الغفور', 'العليم', 'الحكيم', 'القدير',
+  };
+
+  bool _isDivineWord(String rawWord) {
+    final cleaned = rawWord
+        .replaceAll(_diacriticsRegex, '')
+        .replaceAll('ٱ', 'ا')
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا')
+        .trim();
+    return _divineWords.contains(cleaned);
+  }
+
+  List<InlineSpan> _buildAyahSpans(
+    BuildContext context,
+    Ayah ayah,
+    bool isGolden,
+    Color textColor,
+    Color accentColor,
+  ) {
+    final rec = TapGestureRecognizer()
+      ..onTap = () => AyahTafsirSheet.show(
+            context,
+            ayahId: ayah.id,
+            isNightMode: widget.isNightMode,
+          );
+    _recognizers.add(rec);
+
+    if (!isGolden) {
+      return [
+        TextSpan(text: '${ayah.text.trim()} ', recognizer: rec),
+        TextSpan(
+          text: '﴿${_toArabicIndic(ayah.number)}﴾ ',
+          style: TextStyle(color: accentColor, fontSize: 19),
+        ),
+      ];
+    }
+
+    const divineRed = Color(0xFFC83226);
+    final words = ayah.text.trim().split(RegExp(r'\s+'));
+    return [
+      for (final w in words)
+        TextSpan(
+          text: '$w ',
+          recognizer: rec,
+          style: _isDivineWord(w) ? const TextStyle(color: divineRed) : null,
+        ),
+      TextSpan(
+        text: '﴿${_toArabicIndic(ayah.number)}﴾ ',
+        style: TextStyle(
+          color: accentColor,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isGolden = widget.edition.isGoldenAllah;
+    final paperColor = isGolden
+        ? (widget.isNightMode
+            ? const Color(0xFF1A1712)
+            : const Color(0xFFFDF8EC))
+        : Colors.transparent;
     final textColor =
         widget.isNightMode ? const Color(0xFFF3EFE6) : const Color(0xFF1A1A1A);
-    final accentColor = widget.isNightMode
-        ? const Color(0xFFD4AF37)
-        : const Color(0xFF1E6B4B);
+    final accentColor = isGolden
+        ? (widget.isNightMode
+            ? const Color(0xFFD4AF37)
+            : const Color(0xFF9C7830))
+        : (widget.isNightMode
+            ? const Color(0xFFD4AF37)
+            : const Color(0xFF1E6B4B));
     final isOpening = widget.pageNumber == 1 || widget.pageNumber == 2;
 
     return FutureBuilder<List<Ayah>>(
@@ -826,107 +903,216 @@ class _CustomScriptMushafPageState extends State<_CustomScriptMushafPage> {
           }
         }
 
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: isOpening ? 16 : 10,
-              vertical: isOpening ? 20 : 10,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final section in sections) ...[
-                  if (section.startsSurah) ...[
-                    Container(
-                      margin: const EdgeInsets.only(top: 4, bottom: 10),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 14,
+        return Container(
+          color: paperColor,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isOpening ? 16 : 10,
+                vertical: isOpening ? 20 : 10,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final section in sections) ...[
+                    if (section.startsSurah) ...[
+                      Builder(
+                        builder: (context) {
+                          final surah = Quran.surah(section.surahNumber);
+                          if (isGolden) {
+                            return Container(
+                              margin: const EdgeInsets.only(top: 4, bottom: 10),
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: accentColor,
+                                  width: 1.6,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    accentColor.withValues(alpha: 0.25),
+                                    accentColor.withValues(alpha: 0.08),
+                                    accentColor.withValues(alpha: 0.25),
+                                  ],
+                                ),
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 7,
+                                  horizontal: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(9),
+                                  border: Border.all(
+                                    color: accentColor.withValues(alpha: 0.6),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: paperColor,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: accentColor),
+                                      ),
+                                      child: Text(
+                                        'ترتيبها\n${_toArabicIndic(surah.number)}',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'Amiri',
+                                          fontSize: 10,
+                                          height: 1.15,
+                                          fontWeight: FontWeight.bold,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        'سُورَةُ ${surah.nameArabic}',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: widget.edition.fontFamily,
+                                          fontSize: 23,
+                                          fontWeight: FontWeight.bold,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: paperColor,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: accentColor),
+                                      ),
+                                      child: Text(
+                                        'آياتها\n${_toArabicIndic(surah.ayahCount)}',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'Amiri',
+                                          fontSize: 10,
+                                          height: 1.15,
+                                          fontWeight: FontWeight.bold,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                          return Container(
+                            margin: const EdgeInsets.only(top: 4, bottom: 10),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: accentColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: accentColor.withValues(alpha: 0.55),
+                                width: 1.2,
+                              ),
+                            ),
+                            child: Text(
+                              'سُورَةُ ${surah.nameArabic}',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: widget.edition.fontFamily,
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: textColor,
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                      decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: accentColor.withValues(alpha: 0.55),
-                          width: 1.2,
+                      if (section.surahNumber != 1 && section.surahNumber != 9)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: isGolden
+                              ? RichText(
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                  text: TextSpan(
+                                    style: TextStyle(
+                                      fontFamily: widget.edition.fontFamily,
+                                      fontSize: 23,
+                                      color: textColor,
+                                    ),
+                                    children: const [
+                                      TextSpan(text: 'بِسْمِ '),
+                                      TextSpan(
+                                        text: 'ٱللَّهِ ',
+                                        style: TextStyle(
+                                          color: Color(0xFFC83226),
+                                        ),
+                                      ),
+                                      TextSpan(text: 'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'),
+                                    ],
+                                  ),
+                                )
+                              : Text(
+                                  'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: widget.edition.fontFamily,
+                                    fontSize: 22,
+                                    color: textColor,
+                                  ),
+                                ),
                         ),
-                      ),
-                      child: Text(
-                        'سُورَةُ ${Quran.surah(section.surahNumber).nameArabic}',
-                        textAlign: TextAlign.center,
+                    ],
+                    RichText(
+                      textAlign:
+                          isOpening ? TextAlign.center : TextAlign.justify,
+                      textDirection: TextDirection.rtl,
+                      text: TextSpan(
                         style: TextStyle(
                           fontFamily: widget.edition.fontFamily,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 23 + widget.edition.fontSizeDelta,
+                          height: widget.edition.lineHeight,
                           color: textColor,
                         ),
+                        children: [
+                          for (final ayah in section.ayahs)
+                            ..._buildAyahSpans(
+                              context,
+                              ayah,
+                              isGolden,
+                              textColor,
+                              accentColor,
+                            ),
+                        ],
                       ),
                     ),
-                    if (section.surahNumber != 1 && section.surahNumber != 9)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: widget.edition.fontFamily,
-                            fontSize: 22,
-                            color: textColor,
-                          ),
-                        ),
-                      ),
+                    const SizedBox(height: 10),
                   ],
-                  RichText(
-                    textAlign:
-                        isOpening ? TextAlign.center : TextAlign.justify,
-                    textDirection: TextDirection.rtl,
-                    text: TextSpan(
+                  Center(
+                    child: Text(
+                      _toArabicIndic(widget.pageNumber),
                       style: TextStyle(
                         fontFamily: widget.edition.fontFamily,
-                        fontSize: 23 + widget.edition.fontSizeDelta,
-                        height: widget.edition.lineHeight,
-                        color: textColor,
+                        fontSize: 15,
+                        color: accentColor,
                       ),
-                      children: [
-                        for (final ayah in section.ayahs) ...[
-                          TextSpan(
-                            text: '${ayah.text.trim()} ',
-                            recognizer: () {
-                              final rec = TapGestureRecognizer()
-                                ..onTap = () => AyahTafsirSheet.show(
-                                      context,
-                                      ayahId: ayah.id,
-                                      isNightMode: widget.isNightMode,
-                                    );
-                              _recognizers.add(rec);
-                              return rec;
-                            }(),
-                          ),
-                          TextSpan(
-                            text: '﴿${_toArabicIndic(ayah.number)}﴾ ',
-                            style: TextStyle(
-                              color: accentColor,
-                              fontSize: 19,
-                            ),
-                          ),
-                        ],
-                      ],
                     ),
                   ),
-                  const SizedBox(height: 10),
                 ],
-                Center(
-                  child: Text(
-                    _toArabicIndic(widget.pageNumber),
-                    style: TextStyle(
-                      fontFamily: widget.edition.fontFamily,
-                      fontSize: 15,
-                      color: accentColor,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         );
