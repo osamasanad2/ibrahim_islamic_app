@@ -511,9 +511,9 @@ class _CompactVerseCard extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                       color: primary,
-                      fontFamily: 'Amiri',
-                      fontSize: 17,
-                      height: 1.7,
+                      fontFamily: 'UthmanicHafs',
+                      fontSize: 19,
+                      height: 1.85,
                       fontWeight: FontWeight.w400,
                     ),
                   ),

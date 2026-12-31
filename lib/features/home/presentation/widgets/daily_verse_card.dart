@@ -115,9 +115,9 @@ class DailyVerseCard extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                       color: primary,
-                      fontFamily: 'Amiri',
-                      fontSize: 20,
-                      height: 1.8,
+                      fontFamily: 'UthmanicHafs',
+                      fontSize: 21,
+                      height: 1.9,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
