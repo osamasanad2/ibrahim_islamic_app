@@ -49,13 +49,13 @@ class PrintedMushafPage extends StatelessWidget {
 
   /// عرض شريط الزخرفة الكثيف والحدود من كل جهة؛ نص الصفحة أضيق
   /// من الإطار بمقدار ضعفها.
-  static const double frameInset = 30;
+  static const double frameInset = 6;
 
   /// الشريط العلوي بخرطوشتي السورة والجزء والفاصل تحته حتى النص.
-  static const double headerHeight = 38;
+  static const double headerHeight = 32;
 
   /// الشريط السفلي بصندوق رقم الصفحة والفاصل فوقه حتى النص.
-  static const double frameVerticalPadding = 38;
+  static const double frameVerticalPadding = 26;
 
   /// الارتفاع الإضافي الكلي حول نص الصفحة داخل الإطار وحوله:
   /// ترويسة + حشوة عمودية + صندوق رقم الصفحة.
