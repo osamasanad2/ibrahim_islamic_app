@@ -66,8 +66,29 @@ android {
         }
     }
 
+    // Per-ABI splits: a fat APK carried sherpa-onnx native libraries for
+    // arm64-v8a + armeabi-v7a + x86_64 (~76 MB) although each phone uses
+    // only one ABI (Galaxy S26 = arm64-v8a). Splits keep every ABI
+    // available as its own small APK; the Play app bundle still serves
+    // all ABIs. Build with: flutter build apk --release --split-per-abi
+    // (or --target-platform android-arm64 for a single arm64 APK).
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
