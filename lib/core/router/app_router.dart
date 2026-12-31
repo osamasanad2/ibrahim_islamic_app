@@ -92,6 +92,8 @@ GoRouter appRouter(AppRouterRef ref) {
           GoRoute(path: '/morning-adhkar', builder: (context, state) => const AdhkarScreen(initialMainTab: 0, initialTimeTab: 0)),
           GoRoute(path: '/evening-adhkar', builder: (context, state) => const AdhkarScreen(initialMainTab: 0, initialTimeTab: 1)),
           GoRoute(path: '/occasions-adhkar', builder: (context, state) => const AdhkarScreen(initialMainTab: 1, initialTimeTab: 0)),
+          GoRoute(path: '/comprehensive-duas', builder: (context, state) => const AdhkarScreen(initialMainTab: 2)),
+          GoRoute(path: '/prophet-duas', builder: (context, state) => const AdhkarScreen(initialMainTab: 3)),
           GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
           GoRoute(path: '/family', builder: (context, state) => const FamilyHubScreen()),
           GoRoute(path: '/womens-section', builder: (context, state) => const WomensSectionScreen()),
