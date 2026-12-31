@@ -117,10 +117,11 @@ void main() {
     test('النص الجزئي لا يغذي ذيلًا غير مستقر', () {
       final e = _engine();
       e.feedPartialTranscript(['الحمد', 'لله', 'رب']);
-      // كلمة مستقرة واحدة فقط غذيت، وحسمها يحتاج نظرة أمامية.
-      expect(e.correctCount, 0);
+      // ذيل غير مستقر من كلمة واحدة، والصحيح يُؤكَّد فورًا.
+      expect(e.correctCount, 2);
+      expect(e.provisionalCorrectIndex, 2);
       e.feedPartialTranscript(['الحمد', 'لله', 'رب', 'العالمين', 'الرحمن']);
-      expect(e.correctCount, greaterThanOrEqualTo(2));
+      expect(e.correctCount, greaterThanOrEqualTo(4));
       e.feedPartialTranscript(
         ['الحمد', 'لله', 'رب', 'العالمين', 'الرحمن', 'الرحيم'],
         isFinal: true,

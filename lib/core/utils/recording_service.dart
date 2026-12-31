@@ -35,7 +35,8 @@ class RecordingService {
 
   Future<void> playRecording(String path) async {
     if (await File(path).exists()) {
-      await AudioFocus().claim('recording-playback', () => _player.pause());
+      if (!await AudioFocus()
+          .claim('recording-playback', () => _player.pause())) return;
       await _player.setFilePath(path);
       await _player.play();
     }
@@ -47,7 +48,11 @@ class RecordingService {
 
   Future<List<File>> getSavedRecordings() async {
     final dir = await getApplicationDocumentsDirectory();
-    final files = dir.listSync().whereType<File>().where((f) => f.path.endsWith('.m4a')).toList();
+    final files = dir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.m4a'))
+        .toList();
     files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
     return files;
   }

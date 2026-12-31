@@ -225,7 +225,8 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
       await _player.setLoopMode(_isRepeat ? LoopMode.one : LoopMode.off);
       _hasLoadedCurrent = true;
       if (autoPlay) {
-        await AudioFocus().claim('sleep-audio', () => _player.pause());
+        if (!await AudioFocus().claim('sleep-audio', () => _player.pause()))
+          return;
         await _player.play();
       }
     } catch (_) {
@@ -249,7 +250,8 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
       await _player.pause();
     } else {
       await _player.setVolume(1.0);
-      await AudioFocus().claim('sleep-audio', () => _player.pause());
+      if (!await AudioFocus().claim('sleep-audio', () => _player.pause()))
+        return;
       await _player.play();
     }
   }
@@ -259,7 +261,9 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
     final target = _position + Duration(seconds: seconds);
     final clamped = target < Duration.zero
         ? Duration.zero
-        : (_duration > Duration.zero && target > _duration ? _duration : target);
+        : (_duration > Duration.zero && target > _duration
+            ? _duration
+            : target);
     await _player.seek(clamped);
   }
 
@@ -490,11 +494,11 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final maxSlider =
-        _duration.inMilliseconds > 0 ? _duration.inMilliseconds.toDouble() : 1.0;
-    final currentSlider = _position.inMilliseconds
-        .toDouble()
-        .clamp(0.0, maxSlider);
+    final maxSlider = _duration.inMilliseconds > 0
+        ? _duration.inMilliseconds.toDouble()
+        : 1.0;
+    final currentSlider =
+        _position.inMilliseconds.toDouble().clamp(0.0, maxSlider);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -632,7 +636,8 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
               decoration: BoxDecoration(
                 color: _oledCard,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+                border:
+                    Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -780,9 +785,7 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                     ),
                   )
                 : Icon(
-                    _isPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
+                    _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     color: _oledBg,
                     size: 42,
                   ),
@@ -818,9 +821,8 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
             children: [
               Icon(
                 icon,
-                color: isActive
-                    ? AppColors.goldLight
-                    : AppColors.Dark.textPrimary,
+                color:
+                    isActive ? AppColors.goldLight : AppColors.Dark.textPrimary,
                 size: 24,
               ),
               const SizedBox(height: 3),
@@ -981,18 +983,14 @@ class _SleepAudioScreenState extends State<SleepAudioScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.gold
-                              : _oledCard,
+                          color: isSelected ? AppColors.gold : _oledCard,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
                           child: Text(
                             '${surah.number}',
                             style: TextStyle(
-                              color: isSelected
-                                  ? _oledBg
-                                  : AppColors.goldLight,
+                              color: isSelected ? _oledBg : AppColors.goldLight,
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
                             ),

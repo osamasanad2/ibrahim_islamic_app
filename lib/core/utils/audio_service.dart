@@ -39,7 +39,7 @@ class AudioService {
       String? surahName,
       String? reciterName,
       String? reciterCode}) async {
-    await AudioFocus().claim('quran-surah', () => _player.pause());
+    if (!await AudioFocus().claim('quran-surah', () => _player.pause())) return;
     final isLocalFile = url.startsWith('file://');
     final localPath = isLocalFile ? Uri.parse(url).toFilePath() : null;
 
@@ -102,7 +102,7 @@ class AudioService {
 
   Future<void> pause() async => _player.pause();
   Future<void> resume() async {
-    await AudioFocus().claim('quran-surah', () => _player.pause());
+    if (!await AudioFocus().claim('quran-surah', () => _player.pause())) return;
     await _player.play();
   }
 

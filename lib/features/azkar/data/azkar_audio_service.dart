@@ -87,7 +87,7 @@ class AzkarAudioService {
     await init();
     if (!_initialized) return;
     if (_queue.isEmpty) return;
-    await AudioFocus().claim('azkar-tts', stop);
+    if (!await AudioFocus().claim('azkar-tts', stop)) return;
     _currentIndex = 0;
     _isPlaying = true;
     _isPaused = false;
@@ -99,7 +99,7 @@ class AzkarAudioService {
     await init();
     if (!_initialized) return;
     if (index < 0 || index >= _queue.length) return;
-    await AudioFocus().claim('azkar-tts', stop);
+    if (!await AudioFocus().claim('azkar-tts', stop)) return;
     await _tts.stop();
     _speaking = false;
     _currentIndex = index;
@@ -128,7 +128,7 @@ class AzkarAudioService {
     await init();
     if (!_initialized) return;
     if (_isPaused) {
-      await AudioFocus().claim('azkar-tts', stop);
+      if (!await AudioFocus().claim('azkar-tts', stop)) return;
       _isPaused = false;
       await _speakCurrent();
     } else {
