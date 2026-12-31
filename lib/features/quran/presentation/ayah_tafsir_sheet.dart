@@ -17,8 +17,9 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/storage/local_storage.dart';
 import '../data/ayah_background_player.dart';
 import '../data/offline_tafsir_manager.dart';
+import '../data/tadabbur_data.dart';
 
-enum _StudyTabType { apiTafsir, asbab, aiAnalysis }
+enum _StudyTabType { apiTafsir, asbab, tadabbur, aiAnalysis }
 
 class _StudySource {
   final String id;
@@ -123,6 +124,15 @@ const List<_StudySource> _kStudySources = [
     type: _StudyTabType.asbab,
   ),
   _StudySource(
+    id: 'tadabbur',
+    title: 'التدبر والعمل بالآيات',
+    shortTitle: 'التدبر والعمل',
+    icon: Icons.eco_rounded,
+    color: Color(0xFF558B2F),
+    type: _StudyTabType.tadabbur,
+  ),
+  _StudySource(id: 'en_sahih', title: 'English — Sahih International', shortTitle: 'الترجمة', icon: Icons.translate_rounded, color: Color(0xFF1E88E5), type: _StudyTabType.apiTafsir),
+  _StudySource(
     id: 'irab',
     title: 'إعراب الآية',
     shortTitle: 'الإعراب',
@@ -152,7 +162,6 @@ const List<_StudySource> _kStudySources = [
     aiPromptTemplate:
         'اذكر معاني الكلمات الغريبة في هذه الآية الكريمة، ثم استخرج أبرز الفوائد التربوية والإيمانية منها في نقاط مختصرة:',
   ),
-  _StudySource(id: 'en_sahih', title: 'English — Sahih International', shortTitle: 'English', icon: Icons.translate_rounded, color: Color(0xFF1E88E5), type: _StudyTabType.apiTafsir),
   _StudySource(id: 'fr_hamidullah', title: 'Français — Hamidullah', shortTitle: 'Français', icon: Icons.translate_rounded, color: Color(0xFF3949AB), type: _StudyTabType.apiTafsir),
   _StudySource(id: 'de_bubenheim', title: 'Deutsch — Bubenheim', shortTitle: 'Deutsch', icon: Icons.translate_rounded, color: Color(0xFF546E7A), type: _StudyTabType.apiTafsir),
   _StudySource(id: 'ru_kuliev', title: 'Русский — Кулиев (الروسية)', shortTitle: 'Русский', icon: Icons.translate_rounded, color: Color(0xFF00897B), type: _StudyTabType.apiTafsir),
@@ -228,6 +237,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   String _surahName = '';
 
   int _selectedSourceIndex = 0;
+  String _defaultSourceId = 'muyassar';
   bool _showBooksList = false;
   bool _loadingContent = true;
   bool _contentLoadFailed = false;
@@ -260,6 +270,13 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
   void initState() {
     super.initState();
     _currentAyahId = widget.initialAyahId;
+    final savedDefault = _storage.getString('ayah_sheet_default_source_id');
+    if (savedDefault.isNotEmpty &&
+        _kStudySources.any((src) => src.id == savedDefault)) {
+      _defaultSourceId = savedDefault;
+      _selectedSourceIndex =
+          _kStudySources.indexWhere((src) => src.id == savedDefault);
+    }
     final savedReciter = _storage.getString('ayah_sheet_reciter_id');
     if (savedReciter.isNotEmpty &&
         _ayahReciters.any((r) => r['id'] == savedReciter)) {
@@ -537,6 +554,18 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
       } catch (_) {}
     }
 
+    if (source.type == _StudyTabType.tadabbur) {
+      final data = await TadabburData.load();
+      if (!mounted) return;
+      final text = data.textForPage(ayah.page);
+      setState(() {
+        _contentText = text;
+        _loadingContent = false;
+        _contentLoadFailed = false;
+      });
+      return;
+    }
+
     // 100% offline downloaded full-Quran tafsir / irab / balagha / gharib
     final offlineText = await OfflineTafsirManager.instance.getAyahTafsir(
       source.id,
@@ -592,6 +621,9 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                 ayah.number,
               );
             }
+            break;
+          case _StudyTabType.tadabbur:
+            result = (await TadabburData.load()).textForPage(ayah.page);
             break;
           case _StudyTabType.asbab:
             result = await _loadAsbabAlNuzul(ayah.surah, ayah.number, ayah.text);
@@ -1643,6 +1675,36 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                                       color: textColor,
                                     ),
                                   ),
+                                ),
+                                IconButton(
+                                  icon: Icon(
+                                    src.id == _defaultSourceId
+                                        ? Icons.star_rounded
+                                        : Icons.star_border_rounded,
+                                    color: src.id == _defaultSourceId
+                                        ? gold
+                                        : mutedColor,
+                                    size: 22,
+                                  ),
+                                  tooltip: 'اجعله الافتراضي عند فتح الآية',
+                                  onPressed: () async {
+                                    final messenger =
+                                        ScaffoldMessenger.of(context);
+                                    await _storage.saveString(
+                                      'ayah_sheet_default_source_id',
+                                      src.id,
+                                    );
+                                    if (!mounted) return;
+                                    setState(() => _defaultSourceId = src.id);
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'أصبح ${src.title} هو الافتراضي عند فتح الآية',
+                                          textDirection: TextDirection.rtl,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                                 if (src.id == 'muyassar')
                                   Container(
