@@ -114,7 +114,11 @@ class DailyVerseCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
-                      color: primary,
+                      // Ivory white on dark cards (approved preview); dark
+                      // text stays readable on light themes.
+                      color: theme.brightness == Brightness.dark
+                          ? const Color(0xFFFFF8E7)
+                          : onSurface,
                       fontFamily: 'UthmanicHafs',
                       fontSize: 21,
                       height: 1.9,

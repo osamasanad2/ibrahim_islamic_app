@@ -730,7 +730,9 @@ class _CompactHadithCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
-                      color: primary,
+                      color: theme.brightness == Brightness.dark
+                          ? const Color(0xFFFFF8E7)
+                          : onSurface,
                       fontFamily: 'Amiri',
                       fontSize: 15,
                       height: 1.6,
@@ -974,7 +976,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
     return GestureDetector(
       onTap: () => context.push('/prayer-times'),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
+        padding: const EdgeInsets.fromLTRB(4, 3, 4, 3),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -1009,7 +1011,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                           duration: const Duration(milliseconds: 280),
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           padding: const EdgeInsets.symmetric(
-                            vertical: 4,
+                            vertical: 2,
                             horizontal: 2,
                           ),
                           decoration: isNext
@@ -1047,34 +1049,34 @@ class _TodayPrayerStrip extends ConsumerWidget {
                                       ? Colors.white
                                       : cs.onSurface.withValues(alpha: 0.72),
                                   fontFamily: 'Amiri',
-                                  fontSize: 11,
+                                  fontSize: 10.5,
                                   fontWeight: isNext
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Icon(
                                 icon,
-                                size: 16,
+                                size: 14,
                                 color: isNext
                                     ? const Color(0xFF56CCF2)
                                     : const Color(0xFFF5C242),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
                                 _fmt(time),
                                 style: TextStyle(
                                   color: isNext ? Colors.white : cs.onSurface,
                                   fontFamily: 'Inter',
-                                  fontSize: 12,
+                                  fontSize: 11.5,
                                   fontWeight: isNext
                                       ? FontWeight.w800
                                       : FontWeight.w600,
                                 ),
                               ),
                               if (isNext) ...[
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 2),
                                 Container(
                                   width: 24,
                                   height: 2.5,
@@ -1099,7 +1101,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 3),
             Container(
               height: 1,
               margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -1113,7 +1115,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 3),
             FutureBuilder(
               future: ref.read(locationServiceProvider).getSelectedCity(),
               builder: (context, snap) => Row(
@@ -1131,7 +1133,7 @@ class _TodayPrayerStrip extends ConsumerWidget {
                     style: TextStyle(
                       color: cs.onSurface.withValues(alpha: 0.6),
                       fontFamily: 'Amiri',
-                      fontSize: 10.5,
+                      fontSize: 10,
                     ),
                   ),
                 ],
