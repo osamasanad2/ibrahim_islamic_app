@@ -8,6 +8,7 @@ import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../core/utils/audio_handler.dart';
 import '../../../core/utils/audio_focus.dart';
+import '../../../core/utils/offline_audio_manager.dart';
 import '../../../core/utils/notification_service.dart';
 
 class AyahBackgroundPlayer extends ChangeNotifier {
@@ -35,6 +36,11 @@ class AyahBackgroundPlayer extends ChangeNotifier {
   final AudioPlayer _player = AudioPlayer();
   bool _sessionConfigured = false;
   bool _isAdvancing = false;
+
+  /// True while playing the whole-surah file downloaded in the listening
+  /// player because the per-ayah file is not on device. Completion then
+  /// ends playback instead of advancing ayah by ayah over the same file.
+  bool _playingWholeSurahFile = false;
   List<Ayah> _allAyahs = [];
 
   final ValueNotifier<bool> isPlaying = ValueNotifier<bool>(false);
@@ -73,6 +79,12 @@ class AyahBackgroundPlayer extends ChangeNotifier {
         notifyListeners();
       }
       if (state.processingState == ProcessingState.completed &&
+          _playingWholeSurahFile) {
+        _playingWholeSurahFile = false;
+        isContinuousMode.value = false;
+        isPlaying.value = false;
+        notifyListeners();
+      } else if (state.processingState == ProcessingState.completed &&
           !_isAdvancing &&
           (isContinuousMode.value || isRangeLoopActive)) {
         unawaited(_handleCompleted());
@@ -222,20 +234,38 @@ class AyahBackgroundPlayer extends ChangeNotifier {
       final url = getAyahAudioUrl(reciter, ayah.id);
       final file = await getAyahAudioFile(reciter, ayah.id);
 
+      _playingWholeSurahFile = false;
       if (await file.exists() && await file.length() > 1024) {
         await _player.setFilePath(file.path);
       } else {
-        final res =
-            await http.get(Uri.parse(url)).timeout(const Duration(seconds: 20));
-        if (res.statusCode == 200 && res.bodyBytes.length > 1024) {
-          try {
-            await file.writeAsBytes(res.bodyBytes, flush: true);
-            await _player.setFilePath(file.path);
-          } catch (_) {
+        var played = false;
+        try {
+          final res = await http
+              .get(Uri.parse(url))
+              .timeout(const Duration(seconds: 20));
+          if (res.statusCode == 200 && res.bodyBytes.length > 1024) {
+            try {
+              await file.writeAsBytes(res.bodyBytes, flush: true);
+              await _player.setFilePath(file.path);
+            } catch (_) {
+              await _player.setUrl(url);
+            }
+            played = true;
+          }
+        } catch (_) {
+          // Offline: fall through to the shared whole-surah download.
+        }
+        if (!played) {
+          // Same surah already downloaded in the listening player:
+          // play it offline instead of asking to download again.
+          final surahFile = await OfflineAudioManager.instance
+              .downloadedSurahFileForAyahReciter(reciter, ayah.surah);
+          if (surahFile != null) {
+            _playingWholeSurahFile = true;
+            await _player.setFilePath(surahFile.path);
+          } else {
             await _player.setUrl(url);
           }
-        } else {
-          await _player.setUrl(url);
         }
       }
 
@@ -352,6 +382,11 @@ class AyahBackgroundPlayer extends ChangeNotifier {
     List<Ayah> surahAyahs,
   ) async {
     if (surahAyahs.isEmpty) return false;
+    // Downloaded as one file in the listening player counts as downloaded.
+    if (await OfflineAudioManager.instance
+        .isSurahDownloadedForAyahReciter(reciterId, surahNumber)) {
+      return true;
+    }
     final audioDir = await _getAyahAudioDir();
     for (final ayah in surahAyahs) {
       if (ayah.surah != surahNumber) continue;
@@ -369,6 +404,12 @@ class AyahBackgroundPlayer extends ChangeNotifier {
     void Function(double progress)? onProgress,
   }) async {
     if (surahAyahs.isEmpty) return;
+    // Already on device via the listening player: nothing to re-download.
+    if (await OfflineAudioManager.instance.isSurahDownloadedForAyahReciter(
+        reciterId, surahAyahs.first.surah)) {
+      onProgress?.call(1.0);
+      return;
+    }
     final audioDir = await _getAyahAudioDir();
     final total = surahAyahs.length;
     int completed = 0;
