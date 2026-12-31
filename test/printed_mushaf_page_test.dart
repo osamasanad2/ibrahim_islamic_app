@@ -91,9 +91,19 @@ void main() {
         1: ('الفاتحة', 1),
         2: ('البقرة', 1),
         203: ('التوبة', 11),
-        312: ('طه', 16),
+        312: ('مريم', 16),
+        106: ('النساء', 6),
+        255: ('الرعد', 13),
+        267: ('الحجر', 14),
+        293: ('الإسراء', 15),
+        313: ('طه', 16),
         315: ('طه', 16),
-        604: ('الناس', 30),
+        359: ('النور', 18),
+        510: ('محمد', 26),
+        511: ('الفتح', 26),
+        587: ('الانفطار', 30),
+        603: ('الكافرون', 30),
+        604: ('الإخلاص', 30),
       };
       for (final e in expected.entries) {
         expect(PrintedMushafPage.surahNameForPage(e.key), e.value.$1,
@@ -224,7 +234,31 @@ void main() {
       expect(320 - ornamental.right, closeTo(ornamental.left, 0.001));
     });
 
-    testWidgets('fixed-width preview shows no page number', (tester) async {
+        testWidgets('small height + large font: page number does not overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 480),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: const Scaffold(
+              body: PrintedMushafPage(pageNumber: 312, showPageNumber: true),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('٣١٢'), findsOneWidget);
+      expect(find.text('سورة مريم'), findsOneWidget);
+    });
+
+testWidgets('fixed-width preview shows no page number', (tester) async {
       await tester.pumpWidget(
         _host(
           const PrintedMushafPage(pageNumber: 312, fixedWidth: 104),
@@ -288,23 +322,23 @@ void main() {
     testWidgets('RTL swipe: right goes to next page, left to previous',
         (tester) async {
       await pumpReader(tester);
-      expect(find.textContaining('صفحة 315'), findsOneWidget);
+      expect(find.textContaining('صفحة ٣١٥'), findsOneWidget);
       expect(find.text('٣١٥'), findsOneWidget);
 
       // سحب نحو اليمين = الصفحة التالية في المصحف العربي.
       await tester.drag(find.byType(PageView), const Offset(320, 0));
       await tester.pumpAndSettle();
-      expect(find.textContaining('صفحة 316'), findsOneWidget);
+      expect(find.textContaining('صفحة ٣١٦'), findsOneWidget);
       expect(find.text('٣١٦'), findsOneWidget);
 
       // سحب نحو اليسار = الصفحة السابقة.
       await tester.drag(find.byType(PageView), const Offset(-320, 0));
       await tester.pumpAndSettle();
-      expect(find.textContaining('صفحة 315'), findsOneWidget);
+      expect(find.textContaining('صفحة ٣١٥'), findsOneWidget);
 
       await tester.drag(find.byType(PageView), const Offset(-320, 0));
       await tester.pumpAndSettle();
-      expect(find.textContaining('صفحة 314'), findsOneWidget);
+      expect(find.textContaining('صفحة ٣١٤'), findsOneWidget);
       expect(find.text('٣١٤'), findsOneWidget);
     });
 
@@ -355,7 +389,7 @@ void main() {
         container.read(mushafStyleProvider),
         MushafScriptEdition.amiriClassic,
       );
-      expect(find.textContaining('صفحة 315'), findsOneWidget);
+      expect(find.textContaining('صفحة ٣١٥'), findsOneWidget);
 
       // إعادة الفتح: العلامة انتقلت للطبعة الجديدة، والعودة للمطبوعة
       // تعيد رقم الصفحة بالتذييل على نفس الصفحة.
@@ -374,7 +408,7 @@ void main() {
         container.read(mushafStyleProvider),
         MushafScriptEdition.madaniPrinted1421,
       );
-      expect(find.textContaining('صفحة 315'), findsOneWidget);
+      expect(find.textContaining('صفحة ٣١٥'), findsOneWidget);
       expect(find.text('٣١٥'), findsOneWidget);
     });
   });

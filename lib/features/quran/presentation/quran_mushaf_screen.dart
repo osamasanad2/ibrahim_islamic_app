@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import '../../../core/constants/app_colors.dart';
@@ -28,7 +26,6 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
   final _storage = LocalStorage();
   bool _isNightMode = false;
   int _bookmarkedPage = 0;
-  List<Map<String, dynamic>>? _surahPages;
 
   @override
   void initState() {
@@ -39,7 +36,6 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
     _pageController = PageController(initialPage: _currentPage - 1);
     _isNightMode = _storage.getBool('mushaf_night_mode', defaultValue: false);
     _bookmarkedPage = _storage.getQuranBookmark();
-    _loadSurahPages();
   }
 
   @override
@@ -81,56 +77,14 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
     }
   }
 
-  Future<void> _loadSurahPages() async {
-    final str = await rootBundle.loadString('assets/quran/surah_pages.json');
-    final data = json.decode(str) as List;
-    _surahPages = data.cast<Map<String, dynamic>>();
-    if (mounted) {
-      setState(() {});
-    }
-  }
 
-  int _getSurahForPage(int page) {
-    if (_surahPages == null) return 1;
-    int surah = 1;
-    for (final entry in _surahPages!) {
-      final surahNum = entry['surah'] as int;
-      final surahPage = entry['page'] as int;
-      if (surahPage <= page) {
-        surah = surahNum;
-      } else {
-        break;
-      }
-    }
-    return surah;
-  }
-
-  static const _surahNames = [
-    '', 'الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس',
-    'هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه',
-    'الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم',
-    'لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر',
-    'فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق',
-    'الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة',
-    'الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج',
-    'نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس',
-    'التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد',
-    'الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات',
-    'القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر',
-    'المسد','الإخلاص','الفلق','الناس',
-  ];
-
-  String _getSurahName(int surah) {
-    if (surah < 1 || surah > 114) return 'سورة $surah';
-    return _surahNames[surah];
-  }
 
   @override
   Widget build(BuildContext context) {
     final mushafColors = _isNightMode ? MushafColors.dark : MushafColors.light;
     final fgColor = _isNightMode ? const Color(0xFFE8DFCE) : const Color(0xFF2C2218);
     final isBookmarked = _bookmarkedPage == _currentPage;
-    final surahName = _getSurahName(_getSurahForPage(_currentPage));
+    final surahName = PrintedMushafPage.surahNameForPage(_currentPage);
     final juzHizb = juzHizbForPage(_currentPage);
 
     return Scaffold(
@@ -147,18 +101,20 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
                 children: [
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
                       _currentPage == 605
                           ? 'دعاء ختم القرآن'
-                          : 'سورة $surahName • صفحة $_currentPage • جزء ${juzHizb.juz} • حزب ${juzHizb.hizb}',
+                          : 'سورة $surahName • صفحة ${PrintedMushafPage.arabicIndicNumerals(_currentPage)} • جزء ${PrintedMushafPage.arabicIndicNumerals(juzHizb.juz)} • حزب ${PrintedMushafPage.arabicIndicNumerals(juzHizb.hizb)}',
                       textAlign: TextAlign.center,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: fgColor,
                         fontFamily: 'Amiri',
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
+                      ),
                       ),
                     ),
                   ),
