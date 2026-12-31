@@ -278,9 +278,6 @@ class PrintedMushafPage extends StatelessWidget {
           height: textHeight + frameExtraHeight,
           child: Stack(
             children: [
-              Positioned.fill(
-                child: CustomPaint(painter: _OrnamentalFramePainter(palette)),
-              ),
               Positioned(
                 left: frameInset,
                 top: headerHeight,
@@ -413,22 +410,6 @@ class _Cartouche extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 86),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
-        color: palette.paper,
-        border: Border.all(color: palette.accent, width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: palette.paper,
-            blurRadius: 0,
-            spreadRadius: 2.2,
-          ),
-          BoxShadow(
-            color: palette.red.withValues(alpha: 0.55),
-            blurRadius: 0,
-            spreadRadius: 3.4,
-          ),
-        ],
-      ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
@@ -448,8 +429,7 @@ class _Cartouche extends StatelessWidget {
   }
 }
 
-/// رقم الصفحة في صندوق صغير يقطع شريط الزخرفة السفلي منتصفًا كما
-/// في المصحف المطبوع (مثل ٢٠٣).
+/// رقم الصفحة في أسفل الصفحة (مثل ٢٠٣).
 class _PageNumberBox extends StatelessWidget {
   final int pageNumber;
   final _FramePalette palette;
@@ -466,22 +446,6 @@ class _PageNumberBox extends StatelessWidget {
         key: const ValueKey('printed_mushaf_page_number_box'),
         constraints: const BoxConstraints(minWidth: 54),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        decoration: BoxDecoration(
-          color: palette.paper,
-          border: Border.all(color: palette.accent, width: 1.1),
-          boxShadow: [
-            BoxShadow(
-              color: palette.paper,
-              blurRadius: 0,
-              spreadRadius: 2.2,
-            ),
-            BoxShadow(
-              color: palette.red.withValues(alpha: 0.55),
-              blurRadius: 0,
-              spreadRadius: 3.4,
-            ),
-          ],
-        ),
         child: Text(
           PrintedMushafPage.arabicIndicNumerals(pageNumber),
           key: const ValueKey('printed_mushaf_page_number'),

@@ -9,7 +9,6 @@ import '../storage/local_storage.dart';
 /// الطبعات السابقة دون حذف أيٍّ منها، وهي الافتراضية.
 enum MushafScriptEdition {
   madaniPrinted1421,
-  goldenAllah,
   madani1405,
   madani1441,
   warshMadinah,
@@ -22,9 +21,6 @@ extension MushafScriptEditionX on MushafScriptEdition {
   /// هل تُرسم هذه الطبعة كصفحة مطبوعة حقيقية (15 سطرًا/604 صفحات)؟
   bool get isPrinted => this == MushafScriptEdition.madaniPrinted1421;
 
-  /// هل هي طبعة المصحف الذهبي بتلوين لفظ الجلالة؟
-  bool get isGoldenAllah => this == MushafScriptEdition.goldenAllah;
-
   /// محرك الرسم المطبوع المقابل، أو null للطبعات النصية.
   MushafScript? get printedScript => isPrinted
       ? MushafScript.modern1421h
@@ -34,8 +30,6 @@ extension MushafScriptEditionX on MushafScriptEdition {
     switch (this) {
       case MushafScriptEdition.madaniPrinted1421:
         return 'مصحف المدينة المطبوع (1421 هـ)';
-      case MushafScriptEdition.goldenAllah:
-        return 'المصحف الذهبي (لفظ الجلالة)';
       case MushafScriptEdition.madani1405:
         return 'المصحف المدني (1405 هـ)';
       case MushafScriptEdition.madani1441:
@@ -52,8 +46,6 @@ extension MushafScriptEditionX on MushafScriptEdition {
     switch (this) {
       case MushafScriptEdition.madaniPrinted1421:
         return 'رسم الصفحة المطبوعة كما في مصحف المسجد • 15 سطراً / 604 صفحة';
-      case MushafScriptEdition.goldenAllah:
-        return 'ورق كريمي وزخرفة ذهبية وتلوين لفظ الجلالة والأسماء الحسنى بالأحمر';
       case MushafScriptEdition.madani1405:
         return 'الرسم العثماني الأصلي لمجمع الملك فهد • 15 سطراً / 604 صفحة';
       case MushafScriptEdition.madani1441:
@@ -68,8 +60,6 @@ extension MushafScriptEditionX on MushafScriptEdition {
   String get fontFamily {
     switch (this) {
       case MushafScriptEdition.madaniPrinted1421:
-        return 'UthmanicHafs';
-      case MushafScriptEdition.goldenAllah:
         return 'UthmanicHafs';
       case MushafScriptEdition.madani1405:
         return 'UthmanicHafs';
@@ -86,8 +76,6 @@ extension MushafScriptEditionX on MushafScriptEdition {
     switch (this) {
       case MushafScriptEdition.madaniPrinted1421:
         return 1.95;
-      case MushafScriptEdition.goldenAllah:
-        return 2.0;
       case MushafScriptEdition.madani1405:
         return 1.95;
       case MushafScriptEdition.madani1441:
@@ -103,8 +91,6 @@ extension MushafScriptEditionX on MushafScriptEdition {
     switch (this) {
       case MushafScriptEdition.madaniPrinted1421:
         return 0.0;
-      case MushafScriptEdition.goldenAllah:
-        return 1.0;
       case MushafScriptEdition.madani1405:
         return 0.0;
       case MushafScriptEdition.madani1441:
