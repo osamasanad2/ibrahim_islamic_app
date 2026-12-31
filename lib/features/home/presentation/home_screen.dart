@@ -488,14 +488,10 @@ class _CompactVerseCard extends StatelessWidget {
         borderRadius: radius,
         child: Stack(
           children: [
-            Positioned(
-              bottom: -14,
-              left: -14,
+            Positioned.fill(
               child: IgnorePointer(
-                child: Icon(
-                  Icons.menu_book_rounded,
-                  size: 96,
-                  color: primary.withValues(alpha: 0.10),
+                child: CustomPaint(
+                  painter: _AyahCardBackdropPainter(primary: primary),
                 ),
               ),
             ),
@@ -585,14 +581,10 @@ class _CompactHadithCard extends StatelessWidget {
         borderRadius: radius,
         child: Stack(
           children: [
-            Positioned(
-              bottom: -14,
-              left: -14,
+            Positioned.fill(
               child: IgnorePointer(
-                child: Icon(
-                  Icons.mosque_rounded,
-                  size: 96,
-                  color: primary.withValues(alpha: 0.10),
+                child: CustomPaint(
+                  painter: _HadithCardBackdropPainter(primary: primary),
                 ),
               ),
             ),
@@ -2215,6 +2207,125 @@ class _FavoriteCard extends StatelessWidget {
     );
   }
 }
+
+class _AyahCardBackdropPainter extends CustomPainter {
+  final Color primary;
+
+  const _AyahCardBackdropPainter({required this.primary});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 1. Ambient luminous bloom in top-right corner
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.85, -0.75),
+        radius: 0.9,
+        colors: [
+          primary.withValues(alpha: 0.24),
+          primary.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), glowPaint);
+
+    // 2. Decorative open Mushaf & geometric medallion silhouette in bottom-left
+    final mushafFill = Paint()
+      ..color = primary.withValues(alpha: 0.14)
+      ..style = PaintingStyle.fill;
+    final mushafStroke = Paint()
+      ..color = primary.withValues(alpha: 0.28)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    canvas.save();
+    canvas.translate(-12, size.height - 62);
+    canvas.rotate(-0.22);
+
+    // Left page of open Mushaf
+    final leftPage = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(0, 0, 56, 72),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(leftPage, mushafFill);
+    canvas.drawRRect(leftPage, mushafStroke);
+
+    // Right page of open Mushaf
+    final rightPage = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(56, 0, 56, 72),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(rightPage, mushafFill);
+    canvas.drawRRect(rightPage, mushafStroke);
+
+    // Ornate medallion circles on cover
+    canvas.drawCircle(const Offset(28, 36), 14, mushafStroke);
+    canvas.drawCircle(const Offset(28, 36), 8, mushafStroke);
+    canvas.drawCircle(const Offset(84, 36), 14, mushafStroke);
+    canvas.drawCircle(const Offset(84, 36), 8, mushafStroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _AyahCardBackdropPainter oldDelegate) =>
+      oldDelegate.primary != primary;
+}
+
+class _HadithCardBackdropPainter extends CustomPainter {
+  final Color primary;
+
+  const _HadithCardBackdropPainter({required this.primary});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 1. Ambient luminous bloom on left & top-right
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.75, 0.35),
+        radius: 0.85,
+        colors: [
+          primary.withValues(alpha: 0.22),
+          primary.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), glowPaint);
+
+    // 2. Atmospheric Mosque dome & minarets silhouette on bottom-left
+    final silhouette = Paint()
+      ..color = primary.withValues(alpha: 0.16)
+      ..style = PaintingStyle.fill;
+
+    final h = size.height;
+    final path = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h - 38)
+      // Tall left minaret
+      ..lineTo(14, h - 38)
+      ..lineTo(14, h - 98)
+      ..lineTo(18, h - 114)
+      ..lineTo(22, h - 98)
+      ..lineTo(22, h - 42)
+      // Main dome
+      ..lineTo(32, h - 42)
+      ..quadraticBezierTo(54, h - 86, 76, h - 42)
+      // Smaller side dome
+      ..lineTo(84, h - 42)
+      ..quadraticBezierTo(98, h - 64, 112, h - 42)
+      // Second slender minaret
+      ..lineTo(118, h - 42)
+      ..lineTo(118, h - 76)
+      ..lineTo(121, h - 88)
+      ..lineTo(124, h - 76)
+      ..lineTo(124, h - 30)
+      ..lineTo(150, h)
+      ..close();
+
+    canvas.drawPath(path, silhouette);
+  }
+
+  @override
+  bool shouldRepaint(covariant _HadithCardBackdropPainter oldDelegate) =>
+      oldDelegate.primary != primary;
+}
+
 
 
 
