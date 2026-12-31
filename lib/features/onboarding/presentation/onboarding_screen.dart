@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/storage/local_storage.dart';
 
@@ -52,9 +51,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
     return Scaffold(
-      backgroundColor: AppColors.navy,
-      body: SafeArea(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              theme.scaffoldBackgroundColor,
+              Color.alphaBlend(
+                  primary.withValues(alpha: 0.10), theme.scaffoldBackgroundColor),
+              theme.scaffoldBackgroundColor,
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: SafeArea(
         child: Column(
           children: [
             Expanded(
@@ -69,23 +83,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          width: 120, height: 120,
-                          decoration: BoxDecoration(
-                            color: AppColors.goldMuted,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.gold, width: 2),
-                          ),
-                          child: Icon(step.icon, color: AppColors.gold, size: 56),
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 132, height: 132,
+                              decoration: BoxDecoration(
+                                color: theme.cardColor,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: primary.withValues(alpha: 0.55),
+                                    width: 1.6),
+                              ),
+                              child: Icon(step.icon, color: primary, size: 58),
+                            ),
+                            Positioned(
+                              top: 2,
+                              right: 6,
+                              child: Icon(Icons.nightlight_round,
+                                  color: primary.withValues(alpha: 0.85),
+                                  size: 22),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppDimensions.xxl),
                         Text(step.title,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColors.gold, fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.w700)),
+                          style: TextStyle(color: primary, fontFamily: 'Amiri', fontSize: 28, fontWeight: FontWeight.w700)),
                         const SizedBox(height: AppDimensions.lg),
                         Text(step.description,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 18, height: 1.8)),
+                          style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.75), fontFamily: 'Amiri', fontSize: 18, height: 1.8)),
                       ],
                     ),
                   );
@@ -101,7 +129,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 width: _currentPage == i ? 24 : 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: _currentPage == i ? AppColors.gold : AppColors.goldMuted,
+                  color: _currentPage == i ? primary : primary.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(4),
                 ),
               )),
@@ -115,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   TextButton(
                     onPressed: _onDone,
-                    child: const Text('تخطي', style: TextStyle(color: AppColors.textOnDarkMuted, fontFamily: 'Amiri', fontSize: 16)),
+                    child: Text('تخطي', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7), fontFamily: 'Amiri', fontSize: 16)),
                   ),
                   ElevatedButton(
                     onPressed: () {
@@ -129,8 +157,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.gold,
-                      foregroundColor: AppColors.navy,
+                      backgroundColor: primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: AppDimensions.xl, vertical: AppDimensions.md),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusFull)),
                     ),
@@ -144,6 +172,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             const SizedBox(height: AppDimensions.xl),
           ],
+        ),
         ),
       ),
     );
