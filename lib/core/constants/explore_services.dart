@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../generated/app_localizations.dart';
 
 class ExploreServiceItem {
   final String id;
@@ -460,4 +461,63 @@ ExploreServiceItem? findExploreServiceById(String id) {
     if (item.id == id) return item;
   }
   return null;
+}
+
+/// Localized (name, detail) for a service; falls back to Arabic constants.
+extension ExploreServiceL10n on ExploreServiceItem {
+  (String, String) localized(AppLocalizations l10n) {
+    final map = <String, (String, String)>{
+      'quran-recitation': (l10n.serviceQuranRecitationName, l10n.serviceQuranRecitationDetail),
+      'mushaf-tajweed': (l10n.serviceMushafTajweedName, l10n.serviceMushafTajweedDetail),
+      'hifz-coach': (l10n.serviceHifzCoachName, l10n.serviceHifzCoachDetail),
+      'smart-khatmah': (l10n.serviceSmartKhatmahName, l10n.serviceSmartKhatmahDetail),
+      'mood-quran': (l10n.serviceMoodQuranName, l10n.serviceMoodQuranDetail),
+      'ayah-card-studio': (l10n.serviceAyahCardStudioName, l10n.serviceAyahCardStudioDetail),
+      'sleep-audio': (l10n.serviceSleepAudioName, l10n.serviceSleepAudioDetail),
+      'quran-loop': (l10n.serviceQuranLoopName, l10n.serviceQuranLoopDetail),
+      'thematic-quran': (l10n.serviceThematicQuranName, l10n.serviceThematicQuranDetail),
+      'seasonal-worship': (l10n.serviceSeasonalWorshipName, l10n.serviceSeasonalWorshipDetail),
+      'quran-journal': (l10n.serviceQuranJournalName, l10n.serviceQuranJournalDetail),
+      'islamic-quiz': (l10n.serviceIslamicQuizName, l10n.serviceIslamicQuizDetail),
+      'weekly-report': (l10n.serviceWeeklyReportName, l10n.serviceWeeklyReportDetail),
+      'zakat': (l10n.serviceZakatName, l10n.serviceZakatDetail),
+      'calendar': (l10n.serviceCalendarName, l10n.serviceCalendarDetail),
+      'hajj': (l10n.serviceHajjName, l10n.serviceHajjDetail),
+      'names': (l10n.serviceNamesName, l10n.serviceNamesDetail),
+      'qibla': (l10n.serviceQiblaName, l10n.serviceQiblaDetail),
+      'tasbeeh': (l10n.serviceTasbeehName, l10n.serviceTasbeehDetail),
+      'morning-adhkar': (l10n.serviceMorningAdhkarName, l10n.serviceMorningAdhkarDetail),
+      'evening-adhkar': (l10n.serviceEveningAdhkarName, l10n.serviceEveningAdhkarDetail),
+      'occasions-adhkar': (l10n.serviceOccasionsAdhkarName, l10n.serviceOccasionsAdhkarDetail),
+      'comprehensive-duas': (l10n.serviceComprehensiveDuasName, l10n.serviceComprehensiveDuasDetail),
+      'prophet-duas': (l10n.serviceProphetDuasName, l10n.serviceProphetDuasDetail),
+      'dua': (l10n.serviceDuaName, l10n.serviceDuaDetail),
+      'hadith-nawawi': (l10n.serviceHadithNawawiName, l10n.serviceHadithNawawiDetail),
+      'hadith-bukhari': (l10n.serviceHadithBukhariName, l10n.serviceHadithBukhariDetail),
+      'hadith-muslim': (l10n.serviceHadithMuslimName, l10n.serviceHadithMuslimDetail),
+      'hadith-riyad': (l10n.serviceHadithRiyadName, l10n.serviceHadithRiyadDetail),
+      'mosque-map': (l10n.serviceMosqueMapName, l10n.serviceMosqueMapDetail),
+      'surah-audio': (l10n.serviceSurahAudioName, l10n.serviceSurahAudioDetail),
+      'sadaqah': (l10n.serviceSadaqahName, l10n.serviceSadaqahDetail),
+      'fiqh': (l10n.serviceFiqhName, l10n.serviceFiqhDetail),
+      'wird': (l10n.serviceWirdName, l10n.serviceWirdDetail),
+      'quran-search': (l10n.serviceQuranSearchName, l10n.serviceQuranSearchDetail),
+      'bookmarks': (l10n.serviceBookmarksName, l10n.serviceBookmarksDetail),
+      'asbab-book': (l10n.serviceAsbabBookName, l10n.serviceAsbabBookDetail),
+      'books': (l10n.serviceBooksName, l10n.serviceBooksDetail),
+      'seerah': (l10n.serviceSeerahName, l10n.serviceSeerahDetail),
+      'raheeq-makhtum': (l10n.serviceRaheeqMakhtumName, l10n.serviceRaheeqMakhtumDetail),
+      'zad-al-maad': (l10n.serviceZadAlMaadName, l10n.serviceZadAlMaadDetail),
+      'womens-section': (l10n.serviceWomensSectionName, l10n.serviceWomensSectionDetail),
+      'ruqyah': (l10n.serviceRuqyahName, l10n.serviceRuqyahDetail),
+      'social': (l10n.serviceSocialName, l10n.serviceSocialDetail),
+      'inheritance-calculator': (l10n.serviceInheritanceCalculatorName, l10n.serviceInheritanceCalculatorDetail),
+      'quran-glossary': (l10n.serviceQuranGlossaryName, l10n.serviceQuranGlossaryDetail),
+      'prayer-tracker': (l10n.servicePrayerTrackerName, l10n.servicePrayerTrackerDetail),
+    };
+    return map[id] ?? (name, detail);
+  }
+
+  String localizedName(AppLocalizations l10n) => localized(l10n).$1;
+  String localizedDetail(AppLocalizations l10n) => localized(l10n).$2;
 }

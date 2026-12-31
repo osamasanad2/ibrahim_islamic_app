@@ -3356,6 +3356,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} saved bookmarks'**
   String savedBookmarksCount(int count);
+
+  /// No description provided for @serviceQuranRecitationName.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Quran Recitation'**
+  String get serviceQuranRecitationName;
+
+  /// No description provided for @serviceQuranRecitationDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Test your memorization with instant correction'**
+  String get serviceQuranRecitationDetail;
+
+  /// No description provided for @serviceMushafTajweedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Color Tajweed Mushaf'**
+  String get serviceMushafTajweedName;
+
+  /// No description provided for @serviceMushafTajweedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'604 pages with tajweed rule colors'**
+  String get serviceMushafTajweedDetail;
+
+  /// No description provided for @serviceHifzCoachName.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Memorization Coach'**
+  String get serviceHifzCoachName;
+
+  /// No description provided for @serviceHifzCoachDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaced-repetition review'**
+  String get serviceHifzCoachDetail;
+
+  /// No description provided for @serviceSmartKhatmahName.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Khatmah Tracker'**
+  String get serviceSmartKhatmahName;
+
+  /// No description provided for @serviceSmartKhatmahDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible plan that redistributes your wird'**
+  String get serviceSmartKhatmahDetail;
+
+  /// No description provided for @serviceMoodQuranName.
+  ///
+  /// In en, this message translates to:
+  /// **'A Verse for Your Moment'**
+  String get serviceMoodQuranName;
+
+  /// No description provided for @serviceMoodQuranDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of feelings, Quran and dua'**
+  String get serviceMoodQuranDetail;
+
+  /// No description provided for @serviceAyahCardStudioName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah Card Studio'**
+  String get serviceAyahCardStudioName;
+
+  /// No description provided for @serviceAyahCardStudioDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Design and share Quran cards as images'**
+  String get serviceAyahCardStudioDetail;
+
+  /// No description provided for @serviceSleepAudioName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedtime Serenity'**
+  String get serviceSleepAudioName;
+
+  /// No description provided for @serviceSleepAudioDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm recitations with a sleep timer'**
+  String get serviceSleepAudioDetail;
+
+  /// No description provided for @serviceQuranLoopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah Repetition & Echo'**
+  String get serviceQuranLoopName;
+
+  /// No description provided for @serviceQuranLoopDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat ayahs and echo for memorization'**
+  String get serviceQuranLoopDetail;
+
+  /// No description provided for @serviceThematicQuranName.
+  ///
+  /// In en, this message translates to:
+  /// **'Thematic Mushaf'**
+  String get serviceThematicQuranName;
+
+  /// No description provided for @serviceThematicQuranDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran verses classified by topic'**
+  String get serviceThematicQuranDetail;
+
+  /// No description provided for @serviceSeasonalWorshipName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan & Seasonal Worship'**
+  String get serviceSeasonalWorshipName;
+
+  /// No description provided for @serviceSeasonalWorshipDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan countdown, white days and fasting'**
+  String get serviceSeasonalWorshipDetail;
+
+  /// No description provided for @serviceQuranJournalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection Journal'**
+  String get serviceQuranJournalName;
+
+  /// No description provided for @serviceQuranJournalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your thoughts on the verses'**
+  String get serviceQuranJournalDetail;
+
+  /// No description provided for @serviceIslamicQuizName.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic Quizzes'**
+  String get serviceIslamicQuizName;
+
+  /// No description provided for @serviceIslamicQuizDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Test your knowledge with points and levels'**
+  String get serviceIslamicQuizDetail;
+
+  /// No description provided for @serviceWeeklyReportName.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Achievement Card'**
+  String get serviceWeeklyReportName;
+
+  /// No description provided for @serviceWeeklyReportDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Shareable summary of your worship'**
+  String get serviceWeeklyReportDetail;
+
+  /// No description provided for @serviceZakatName.
+  ///
+  /// In en, this message translates to:
+  /// **'Zakat Calculator'**
+  String get serviceZakatName;
+
+  /// No description provided for @serviceZakatDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate your zakat accurately'**
+  String get serviceZakatDetail;
+
+  /// No description provided for @serviceCalendarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri Calendar'**
+  String get serviceCalendarName;
+
+  /// No description provided for @serviceCalendarDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasions and dates'**
+  String get serviceCalendarDetail;
+
+  /// No description provided for @serviceHajjName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hajj & Umrah Guide'**
+  String get serviceHajjName;
+
+  /// No description provided for @serviceHajjDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Rites steps clearly explained'**
+  String get serviceHajjDetail;
+
+  /// No description provided for @serviceNamesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Names of Allah'**
+  String get serviceNamesName;
+
+  /// No description provided for @serviceNamesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'99 names and their meanings'**
+  String get serviceNamesDetail;
+
+  /// No description provided for @serviceQiblaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla Direction'**
+  String get serviceQiblaName;
+
+  /// No description provided for @serviceQiblaDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Accurate compass'**
+  String get serviceQiblaDetail;
+
+  /// No description provided for @serviceTasbeehName.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Tasbeeh'**
+  String get serviceTasbeehName;
+
+  /// No description provided for @serviceTasbeehDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter with alerts'**
+  String get serviceTasbeehDetail;
+
+  /// No description provided for @serviceMorningAdhkarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Adhkar'**
+  String get serviceMorningAdhkarName;
+
+  /// No description provided for @serviceMorningAdhkarDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning remembrances'**
+  String get serviceMorningAdhkarDetail;
+
+  /// No description provided for @serviceEveningAdhkarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening Adhkar'**
+  String get serviceEveningAdhkarName;
+
+  /// No description provided for @serviceEveningAdhkarDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening remembrances'**
+  String get serviceEveningAdhkarDetail;
+
+  /// No description provided for @serviceOccasionsAdhkarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Varied Adhkar'**
+  String get serviceOccasionsAdhkarName;
+
+  /// No description provided for @serviceOccasionsAdhkarDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembrances for occasions'**
+  String get serviceOccasionsAdhkarDetail;
+
+  /// No description provided for @serviceComprehensiveDuasName.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive Duas'**
+  String get serviceComprehensiveDuasName;
+
+  /// No description provided for @serviceComprehensiveDuasDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Praise, blessings, istighfar and جامع duas'**
+  String get serviceComprehensiveDuasDetail;
+
+  /// No description provided for @serviceProphetDuasName.
+  ///
+  /// In en, this message translates to:
+  /// **'Duas of the Prophet ﷺ'**
+  String get serviceProphetDuasName;
+
+  /// No description provided for @serviceProphetDuasDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'In Ramadan witr qunut order'**
+  String get serviceProphetDuasDetail;
+
+  /// No description provided for @serviceDuaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Quranic Duas'**
+  String get serviceDuaName;
+
+  /// No description provided for @serviceDuaDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'40+ duas'**
+  String get serviceDuaDetail;
+
+  /// No description provided for @serviceHadithNawawiName.
+  ///
+  /// In en, this message translates to:
+  /// **'The Forty Nawawi'**
+  String get serviceHadithNawawiName;
+
+  /// No description provided for @serviceHadithNawawiDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'42 hadiths'**
+  String get serviceHadithNawawiDetail;
+
+  /// No description provided for @serviceHadithBukhariName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari'**
+  String get serviceHadithBukhariName;
+
+  /// No description provided for @serviceHadithBukhariDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'7,277 hadiths'**
+  String get serviceHadithBukhariDetail;
+
+  /// No description provided for @serviceHadithMuslimName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim'**
+  String get serviceHadithMuslimName;
+
+  /// No description provided for @serviceHadithMuslimDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'7,459 hadiths'**
+  String get serviceHadithMuslimDetail;
+
+  /// No description provided for @serviceHadithRiyadName.
+  ///
+  /// In en, this message translates to:
+  /// **'Riyad as-Salihin'**
+  String get serviceHadithRiyadName;
+
+  /// No description provided for @serviceHadithRiyadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'1,903 hadiths'**
+  String get serviceHadithRiyadDetail;
+
+  /// No description provided for @serviceMosqueMapName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosque Map'**
+  String get serviceMosqueMapName;
+
+  /// No description provided for @serviceMosqueMapDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosques near you'**
+  String get serviceMosqueMapDetail;
+
+  /// No description provided for @serviceSurahAudioName.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to Quran'**
+  String get serviceSurahAudioName;
+
+  /// No description provided for @serviceSurahAudioDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah recitation offline'**
+  String get serviceSurahAudioDetail;
+
+  /// No description provided for @serviceSadaqahName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sadaqah Tracker'**
+  String get serviceSadaqahName;
+
+  /// No description provided for @serviceSadaqahDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your charity'**
+  String get serviceSadaqahDetail;
+
+  /// No description provided for @serviceFiqhName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiqh of Worship'**
+  String get serviceFiqhName;
+
+  /// No description provided for @serviceFiqhDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer, purity, fasting, zakat and hajj rulings'**
+  String get serviceFiqhDetail;
+
+  /// No description provided for @serviceWirdName.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Wird'**
+  String get serviceWirdName;
+
+  /// No description provided for @serviceWirdDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spiritual program'**
+  String get serviceWirdDetail;
+
+  /// No description provided for @serviceQuranSearchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the Quran'**
+  String get serviceQuranSearchName;
+
+  /// No description provided for @serviceQuranSearchDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any verse'**
+  String get serviceQuranSearchDetail;
+
+  /// No description provided for @serviceBookmarksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get serviceBookmarksName;
+
+  /// No description provided for @serviceBookmarksDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved verses'**
+  String get serviceBookmarksDetail;
+
+  /// No description provided for @serviceAsbabBookName.
+  ///
+  /// In en, this message translates to:
+  /// **'Book of Asbab an-Nuzul'**
+  String get serviceAsbabBookName;
+
+  /// No description provided for @serviceAsbabBookDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasons for revelation of verses and surahs'**
+  String get serviceAsbabBookDetail;
+
+  /// No description provided for @serviceBooksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic Library'**
+  String get serviceBooksName;
+
+  /// No description provided for @serviceBooksDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'200+ books'**
+  String get serviceBooksDetail;
+
+  /// No description provided for @serviceSeerahName.
+  ///
+  /// In en, this message translates to:
+  /// **'Prophetic Seerah'**
+  String get serviceSeerahName;
+
+  /// No description provided for @serviceSeerahDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Ar-Raheeq Al-Makhtum and other sources'**
+  String get serviceSeerahDetail;
+
+  /// No description provided for @serviceRaheeqMakhtumName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ar-Raheeq Al-Makhtum'**
+  String get serviceRaheeqMakhtumName;
+
+  /// No description provided for @serviceRaheeqMakhtumDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The complete Prophetic seerah'**
+  String get serviceRaheeqMakhtumDetail;
+
+  /// No description provided for @serviceZadAlMaadName.
+  ///
+  /// In en, this message translates to:
+  /// **'Zad al-Ma’ad'**
+  String get serviceZadAlMaadName;
+
+  /// No description provided for @serviceZadAlMaadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiqh of seerah and Prophetic guidance'**
+  String get serviceZadAlMaadDetail;
+
+  /// No description provided for @serviceWomensSectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Women’s Section'**
+  String get serviceWomensSectionName;
+
+  /// No description provided for @serviceWomensSectionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Special rulings and duas'**
+  String get serviceWomensSectionDetail;
+
+  /// No description provided for @serviceRuqyahName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruqyah'**
+  String get serviceRuqyahName;
+
+  /// No description provided for @serviceRuqyahDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses and duas for protection'**
+  String get serviceRuqyahDetail;
+
+  /// No description provided for @serviceSocialName.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenges'**
+  String get serviceSocialName;
+
+  /// No description provided for @serviceSocialDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran achievements and competitions'**
+  String get serviceSocialDetail;
+
+  /// No description provided for @serviceInheritanceCalculatorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Inheritance Calculator'**
+  String get serviceInheritanceCalculatorName;
+
+  /// No description provided for @serviceInheritanceCalculatorDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Accurate distribution of shares'**
+  String get serviceInheritanceCalculatorDetail;
+
+  /// No description provided for @serviceQuranGlossaryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gharib al-Quran'**
+  String get serviceQuranGlossaryName;
+
+  /// No description provided for @serviceQuranGlossaryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictionary of Quranic word meanings'**
+  String get serviceQuranGlossaryDetail;
+
+  /// No description provided for @servicePrayerTrackerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Tracker'**
+  String get servicePrayerTrackerName;
+
+  /// No description provided for @servicePrayerTrackerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Track obligatory and rawatib prayers'**
+  String get servicePrayerTrackerDetail;
+
+  /// No description provided for @adhkarTabMorningEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning & Evening Adhkar'**
+  String get adhkarTabMorningEvening;
+
+  /// No description provided for @adhkarTabVaried.
+  ///
+  /// In en, this message translates to:
+  /// **'Varied Adhkar'**
+  String get adhkarTabVaried;
+
+  /// No description provided for @adhkarTabComprehensiveDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive Duas'**
+  String get adhkarTabComprehensiveDuas;
+
+  /// No description provided for @adhkarTabProphetDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'Duas of the Prophet ﷺ'**
+  String get adhkarTabProphetDuas;
+
+  /// No description provided for @exploreAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibrahim AI'**
+  String get exploreAiTitle;
+
+  /// No description provided for @exploreAiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your smart Islamic assistant — ask me anything'**
+  String get exploreAiSubtitle;
 }
 
 class _AppLocalizationsDelegate

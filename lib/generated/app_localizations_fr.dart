@@ -1687,4 +1687,320 @@ class AppLocalizationsFr extends AppLocalizations {
   String savedBookmarksCount(int count) {
     return '$count signets enregistrés';
   }
+
+  @override
+  String get serviceQuranRecitationName => 'Récitation du Coran par IA';
+
+  @override
+  String get serviceQuranRecitationDetail =>
+      'Testez votre mémorisation avec correction instantanée';
+
+  @override
+  String get serviceMushafTajweedName => 'Mushaf tajwid en couleur';
+
+  @override
+  String get serviceMushafTajweedDetail =>
+      '604 pages aux couleurs des règles du tajwid';
+
+  @override
+  String get serviceHifzCoachName => 'Coach intelligent de mémorisation';
+
+  @override
+  String get serviceHifzCoachDetail => 'Révision par répétition espacée';
+
+  @override
+  String get serviceSmartKhatmahName => 'Suivi intelligent de la khatma';
+
+  @override
+  String get serviceSmartKhatmahDetail =>
+      'Plan flexible qui redistribue votre wird';
+
+  @override
+  String get serviceMoodQuranName => 'Un verset pour votre moment';
+
+  @override
+  String get serviceMoodQuranDetail =>
+      'Carte des émotions, du Coran et des invocations';
+
+  @override
+  String get serviceAyahCardStudioName => 'Studio de cartes de versets';
+
+  @override
+  String get serviceAyahCardStudioDetail =>
+      'Créez et partagez des cartes coraniques en images';
+
+  @override
+  String get serviceSleepAudioName => 'Sérénité avant le sommeil';
+
+  @override
+  String get serviceSleepAudioDetail => 'Récitations apaisantes avec minuteur';
+
+  @override
+  String get serviceQuranLoopName => 'Répétition et écho des versets';
+
+  @override
+  String get serviceQuranLoopDetail => 'Répétez les versets pour mémoriser';
+
+  @override
+  String get serviceThematicQuranName => 'Mushaf thématique';
+
+  @override
+  String get serviceThematicQuranDetail => 'Versets classés par thèmes';
+
+  @override
+  String get serviceSeasonalWorshipName => 'Ramadan et cultes saisonniers';
+
+  @override
+  String get serviceSeasonalWorshipDetail =>
+      'Compte à rebours du Ramadan, jours blancs et jeûne';
+
+  @override
+  String get serviceQuranJournalName => 'Journal de réflexion';
+
+  @override
+  String get serviceQuranJournalDetail =>
+      'Notez vos réflexions sur les versets';
+
+  @override
+  String get serviceIslamicQuizName => 'Quiz islamiques';
+
+  @override
+  String get serviceIslamicQuizDetail =>
+      'Testez vos connaissances avec points et niveaux';
+
+  @override
+  String get serviceWeeklyReportName => 'Carte hebdomadaire de réussite';
+
+  @override
+  String get serviceWeeklyReportDetail => 'Résumé partageable de vos cultes';
+
+  @override
+  String get serviceZakatName => 'Calculateur de zakat';
+
+  @override
+  String get serviceZakatDetail => 'Calculez votre zakat avec précision';
+
+  @override
+  String get serviceCalendarName => 'Calendrier hégirien';
+
+  @override
+  String get serviceCalendarDetail => 'Dates et occasions';
+
+  @override
+  String get serviceHajjName => 'Guide du hajj et de la omra';
+
+  @override
+  String get serviceHajjDetail => 'Étapes des rites en clarté';
+
+  @override
+  String get serviceNamesName => 'Noms d’Allah';
+
+  @override
+  String get serviceNamesDetail => '99 noms et leurs sens';
+
+  @override
+  String get serviceQiblaName => 'Direction de la qibla';
+
+  @override
+  String get serviceQiblaDetail => 'Boussole précise';
+
+  @override
+  String get serviceTasbeehName => 'Tasbih intelligent';
+
+  @override
+  String get serviceTasbeehDetail => 'Compteur avec alertes';
+
+  @override
+  String get serviceMorningAdhkarName => 'Adhkar du matin';
+
+  @override
+  String get serviceMorningAdhkarDetail => 'Évocations du matin';
+
+  @override
+  String get serviceEveningAdhkarName => 'Adhkar du soir';
+
+  @override
+  String get serviceEveningAdhkarDetail => 'Évocations du soir';
+
+  @override
+  String get serviceOccasionsAdhkarName => 'Adhkar variés';
+
+  @override
+  String get serviceOccasionsAdhkarDetail => 'Évocations pour les occasions';
+
+  @override
+  String get serviceComprehensiveDuasName => 'Invocations complètes';
+
+  @override
+  String get serviceComprehensiveDuasDetail =>
+      'Louange, prières, istighfar et invocations جامع';
+
+  @override
+  String get serviceProphetDuasName => 'Invocations du Prophète ﷺ';
+
+  @override
+  String get serviceProphetDuasDetail =>
+      'Dans l’ordre du qunut du witr de Ramadan';
+
+  @override
+  String get serviceDuaName => 'Invocations coraniques';
+
+  @override
+  String get serviceDuaDetail => 'Plus de 40 invocations';
+
+  @override
+  String get serviceHadithNawawiName => 'Les quarante d’An-Nawawi';
+
+  @override
+  String get serviceHadithNawawiDetail => '42 hadiths';
+
+  @override
+  String get serviceHadithBukhariName => 'Sahih al-Bukhari';
+
+  @override
+  String get serviceHadithBukhariDetail => '7 277 hadiths';
+
+  @override
+  String get serviceHadithMuslimName => 'Sahih Muslim';
+
+  @override
+  String get serviceHadithMuslimDetail => '7 459 hadiths';
+
+  @override
+  String get serviceHadithRiyadName => 'Riyad as-Salihin';
+
+  @override
+  String get serviceHadithRiyadDetail => '1 903 hadiths';
+
+  @override
+  String get serviceMosqueMapName => 'Carte des mosquées';
+
+  @override
+  String get serviceMosqueMapDetail => 'Mosquées près de vous';
+
+  @override
+  String get serviceSurahAudioName => 'Écouter le Coran';
+
+  @override
+  String get serviceSurahAudioDetail => 'Récitation des sourates hors ligne';
+
+  @override
+  String get serviceSadaqahName => 'Suivi de la sadaqa';
+
+  @override
+  String get serviceSadaqahDetail => 'Enregistrez votre charité';
+
+  @override
+  String get serviceFiqhName => 'Fiqh du culte';
+
+  @override
+  String get serviceFiqhDetail =>
+      'Règles de prière, pureté, jeûne, zakat et hajj';
+
+  @override
+  String get serviceWirdName => 'Wird quotidien';
+
+  @override
+  String get serviceWirdDetail => 'Votre programme spirituel';
+
+  @override
+  String get serviceQuranSearchName => 'Rechercher dans le Coran';
+
+  @override
+  String get serviceQuranSearchDetail => 'Trouvez n’importe quel verset';
+
+  @override
+  String get serviceBookmarksName => 'Signets';
+
+  @override
+  String get serviceBookmarksDetail => 'Vos versets enregistrés';
+
+  @override
+  String get serviceAsbabBookName => 'Livre des Asbab an-Nuzul';
+
+  @override
+  String get serviceAsbabBookDetail =>
+      'Circonstances de révélation des versets et sourates';
+
+  @override
+  String get serviceBooksName => 'Bibliothèque islamique';
+
+  @override
+  String get serviceBooksDetail => 'Plus de 200 livres';
+
+  @override
+  String get serviceSeerahName => 'Sira prophétique';
+
+  @override
+  String get serviceSeerahDetail => 'Ar-Rahiq al-Makhtum et autres sources';
+
+  @override
+  String get serviceRaheeqMakhtumName => 'Ar-Rahiq al-Makhtum';
+
+  @override
+  String get serviceRaheeqMakhtumDetail => 'La sira prophétique complète';
+
+  @override
+  String get serviceZadAlMaadName => 'Zad al-Ma’ad';
+
+  @override
+  String get serviceZadAlMaadDetail =>
+      'Fiqh de la sira et guidance prophétique';
+
+  @override
+  String get serviceWomensSectionName => 'Section des femmes';
+
+  @override
+  String get serviceWomensSectionDetail => 'Règles et invocations spéciales';
+
+  @override
+  String get serviceRuqyahName => 'Ruqya';
+
+  @override
+  String get serviceRuqyahDetail => 'Versets et invocations de protection';
+
+  @override
+  String get serviceSocialName => 'Défis';
+
+  @override
+  String get serviceSocialDetail => 'Réussites et concours coraniques';
+
+  @override
+  String get serviceInheritanceCalculatorName => 'Calculateur d’héritage';
+
+  @override
+  String get serviceInheritanceCalculatorDetail =>
+      'Répartition précise des parts';
+
+  @override
+  String get serviceQuranGlossaryName => 'Gharib al-Coran';
+
+  @override
+  String get serviceQuranGlossaryDetail => 'Dictionnaire des mots coraniques';
+
+  @override
+  String get servicePrayerTrackerName => 'Suivi des prières';
+
+  @override
+  String get servicePrayerTrackerDetail =>
+      'Suivez les prières obligatoires et rawatib';
+
+  @override
+  String get adhkarTabMorningEvening => 'Adhkar du matin et du soir';
+
+  @override
+  String get adhkarTabVaried => 'Adhkar variés';
+
+  @override
+  String get adhkarTabComprehensiveDuas => 'Invocations complètes';
+
+  @override
+  String get adhkarTabProphetDuas => 'Invocations du Prophète ﷺ';
+
+  @override
+  String get exploreAiTitle => 'Ibrahim IA';
+
+  @override
+  String get exploreAiSubtitle =>
+      'Votre assistant islamique intelligent — demandez-moi tout';
 }

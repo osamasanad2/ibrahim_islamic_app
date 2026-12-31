@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/explore_services.dart';
 import '../../../core/services/recent_activity_service.dart';
+import '../../../generated/app_localizations.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -15,16 +16,34 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   int _selectedFilter = 0;
 
-  final List<String> _filters = ['الكل', 'الأذكار', 'الأدعية', 'الأحاديث', 'العبادات', 'الكتب', 'التفسير', 'السيرة'];
+  static const List<String> _filterCategories = ['الكل', 'الأذكار', 'الأدعية', 'الأحاديث', 'العبادات', 'الكتب', 'التفسير', 'السيرة'];
+
+  List<String> _filterLabels(AppLocalizations l10n) => [
+        l10n.exploreCategoryAll,
+        l10n.exploreCategoryAzkar,
+        l10n.exploreCategoryDua,
+        l10n.exploreCategoryHadith,
+        l10n.exploreCategoryWorship,
+        l10n.exploreCategoryBooks,
+        l10n.exploreCategoryTafsir,
+        l10n.exploreCategorySeerah,
+      ];
 
   List<ExploreServiceItem> get _filtered {
-    final filter = _filters[_selectedFilter];
+    final filter = _filterCategories[_selectedFilter];
     List<ExploreServiceItem> result = filter == 'الكل'
         ? kAllExploreServices
         : kAllExploreServices.where((i) => i.category == filter).toList();
     final q = _searchCtrl.text;
     if (q.isNotEmpty) {
-      result = result.where((i) => i.name.contains(q) || i.detail.contains(q)).toList();
+      final l10n = AppLocalizations.of(context)!;
+      result = result
+          .where((i) =>
+              i.name.contains(q) ||
+              i.detail.contains(q) ||
+              i.localizedName(l10n).toLowerCase().contains(q.toLowerCase()) ||
+              i.localizedDetail(l10n).toLowerCase().contains(q.toLowerCase()))
+          .toList();
     }
     return result;
   }
@@ -38,11 +57,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final cardBg = theme.cardColor;
     final onSurface = theme.colorScheme.onSurface;
     final mutedText = onSurface.withValues(alpha: 0.65);
+    final l10n = AppLocalizations.of(context)!;
+    final filters = _filterLabels(l10n);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('استكشف'),
+        title: Text(l10n.exploreTitle),
         elevation: 0,
       ),
       body: CustomScrollView(
@@ -59,7 +80,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     textDirection: TextDirection.rtl,
                     style: TextStyle(color: onSurface, fontFamily: 'Amiri', fontSize: 16),
                     decoration: InputDecoration(
-                      hintText: 'ابحث في المكتبة...',
+                      hintText: l10n.exploreSearch,
                       hintStyle: TextStyle(color: mutedText, fontFamily: 'Amiri', fontSize: 16),
                       prefixIcon: Icon(Icons.search, color: primary),
                       filled: true,
@@ -80,7 +101,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     height: 40,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemCount: _filters.length,
+                      itemCount: filters.length,
                       itemBuilder: (context, i) {
                         final selected = i == _selectedFilter;
                         return GestureDetector(
@@ -95,7 +116,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               border: Border.all(color: selected ? primary : primaryMuted),
                             ),
                             child: Text(
-                              _filters[i],
+                              filters[i],
                               style: TextStyle(
                                 color: selected ? onPrimary : onSurface,
                                 fontFamily: 'Inter',
@@ -148,6 +169,7 @@ class _FeaturedAICard extends StatelessWidget {
     final primary = theme.colorScheme.primary;
     final cardBg = theme.cardColor;
     final mutedText = theme.colorScheme.onSurface.withValues(alpha: 0.65);
+    final l10n = AppLocalizations.of(context)!;
 
     return GestureDetector(
       onTap: () => context.push('/ai-assistant'),
@@ -183,7 +205,7 @@ class _FeaturedAICard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'إبراهيم AI',
+                    l10n.exploreAiTitle,
                     style: TextStyle(
                       color: primary,
                       fontFamily: 'Amiri',
@@ -192,7 +214,7 @@ class _FeaturedAICard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'مساعدك الإسلامي الذكي — اسألني أي شيء',
+                    l10n.exploreAiSubtitle,
                     style: TextStyle(
                       color: mutedText,
                       fontFamily: 'Amiri',
@@ -221,13 +243,14 @@ class _ExploreCard extends StatelessWidget {
     final cardBg = theme.cardColor;
     final onSurface = theme.colorScheme.onSurface;
     final mutedText = onSurface.withValues(alpha: 0.65);
+    final l10n = AppLocalizations.of(context)!;
 
     return GestureDetector(
       onTap: () {
         recordActivity(
           id: 'explore-${item.id}',
-          title: item.name,
-          subtitle: item.detail,
+          title: item.localizedName(l10n),
+          subtitle: item.localizedDetail(l10n),
           route: item.route,
           icon: '',
         );
@@ -266,7 +289,7 @@ class _ExploreCard extends StatelessWidget {
             ),
             const SizedBox(height: AppDimensions.sm),
             Text(
-              item.name,
+              item.localizedName(l10n),
               style: TextStyle(
                 color: onSurface,
                 fontFamily: 'Amiri',
@@ -276,7 +299,7 @@ class _ExploreCard extends StatelessWidget {
               maxLines: 2,
             ),
             Text(
-              item.detail,
+              item.localizedDetail(l10n),
               style: TextStyle(
                 color: mutedText,
                 fontFamily: 'Inter',

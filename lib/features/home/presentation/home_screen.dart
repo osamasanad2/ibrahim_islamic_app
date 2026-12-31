@@ -902,7 +902,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     child: Icon(item.icon, color: item.color, size: 20),
                                   ),
                                   title: Text(
-                                    item.name,
+                                    item.localizedName(AppLocalizations.of(context)!),
                                     style: TextStyle(
                                       color: onSurface,
                                       fontFamily: 'Amiri',
@@ -911,7 +911,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    item.detail,
+                                    item.localizedDetail(AppLocalizations.of(context)!),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1009,7 +1009,8 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
             final remaining = kAllExploreServices.where((s) {
               if (_pinnedIds.contains(s.id)) return false;
               if (q.isEmpty) return true;
-              return s.name.contains(q) || s.detail.contains(q);
+              final l10n = AppLocalizations.of(ctx)!;
+              return s.name.contains(q) || s.detail.contains(q) || s.localizedName(l10n).toLowerCase().contains(q.toLowerCase()) || s.localizedDetail(l10n).toLowerCase().contains(q.toLowerCase());
             }).toList();
 
             return Container(
@@ -1128,7 +1129,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     child: Icon(item.icon, color: item.color, size: 20),
                                   ),
                                   title: Text(
-                                    item.name,
+                                    item.localizedName(AppLocalizations.of(context)!),
                                     style: TextStyle(
                                       color: onSurface,
                                       fontFamily: 'Amiri',
@@ -1137,7 +1138,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    item.detail,
+                                    item.localizedDetail(AppLocalizations.of(context)!),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1284,7 +1285,7 @@ class _PinnedShortcutsSectionState extends State<_PinnedShortcutsSection> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        item.name,
+                        item.localizedName(AppLocalizations.of(context)!),
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
