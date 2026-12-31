@@ -555,6 +555,17 @@ class _CompactVerseCard extends StatelessWidget {
                 ),
               ),
             ),
+            // طبقة تعتيم خفيفة بلون الثيم فوق الصورة لتحسين قراءة النص
+            // دون إخفاء الصورة.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: theme.scaffoldBackgroundColor.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.28 : 0.10,
+                  ),
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.all(AppDimensions.md),
               child: Column(
@@ -649,6 +660,17 @@ class _CompactHadithCard extends StatelessWidget {
                     'assets/images/hadith_mosque_bg.jpg',
                     fit: BoxFit.cover,
                     alignment: Alignment.bottomLeft,
+                  ),
+                ),
+              ),
+            ),
+            // طبقة تعتيم خفيفة بلون الثيم فوق الصورة لتحسين قراءة النص
+            // دون إخفاء الصورة.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: theme.scaffoldBackgroundColor.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.28 : 0.10,
                   ),
                 ),
               ),

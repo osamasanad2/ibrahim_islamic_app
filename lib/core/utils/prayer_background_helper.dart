@@ -54,9 +54,9 @@ class PrayerBackgroundHelper {
                 begin: Alignment.centerRight,
                 end: Alignment.centerLeft,
                 colors: [
-                  const Color(0xFF020B1C).withValues(alpha: 0.86),
-                  const Color(0xFF041430).withValues(alpha: 0.56),
-                  accentColor.withValues(alpha: 0.14),
+                  const Color(0xFF020B1C).withValues(alpha: 0.92),
+                  const Color(0xFF041430).withValues(alpha: 0.68),
+                  accentColor.withValues(alpha: 0.22),
                 ],
                 stops: const [0.0, 0.52, 1.0],
               ),
