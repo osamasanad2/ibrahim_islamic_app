@@ -43,18 +43,19 @@ class PrintedMushafPage extends StatelessWidget {
     this.onAyahLongPress,
   });
 
-  /// ارتفاع شريط رقم الصفحة أسفل الإطار (فاصل + الصندوق).
-  static const double pageNumberHeight = 38;
+  /// صندوق رقم الصفحة يقطع شريط الزخرفة السفلي نفسه كالمصحف
+  /// المطبوع، فلا ارتفاع إضافيًا له خارج الإطار.
+  static const double pageNumberHeight = 0;
 
-  /// الحشوة الأفقية داخل الإطار المزخرف من كل جهة (شريط الزخرفة
-  /// والحدود الداخلية)؛ نص الصفحة أضيق من الإطار بمقدار ضعفها.
-  static const double frameInset = 16;
+  /// عرض شريط الزخرفة الكثيف والحدود من كل جهة؛ نص الصفحة أضيق
+  /// من الإطار بمقدار ضعفها.
+  static const double frameInset = 30;
 
-  /// ارتفاع ترويسة السورة/الجزء داخل الإطار مع الفاصل تحتها.
-  static const double headerHeight = 36;
+  /// الشريط العلوي بخرطوشتي السورة والجزء والفاصل تحته حتى النص.
+  static const double headerHeight = 38;
 
-  /// الحشوة العمودية داخل الإطار فوق الترويسة وتحت النص.
-  static const double frameVerticalPadding = 22;
+  /// الشريط السفلي بصندوق رقم الصفحة والفاصل فوقه حتى النص.
+  static const double frameVerticalPadding = 38;
 
   /// الارتفاع الإضافي الكلي حول نص الصفحة داخل الإطار وحوله:
   /// ترويسة + حشوة عمودية + صندوق رقم الصفحة.
@@ -270,42 +271,44 @@ class PrintedMushafPage extends StatelessWidget {
         }
 
         final textWidth = math.max(0.0, width - 2 * frameInset);
+        final textHeight = MushafKhattPage.heightFor(textWidth, page);
         final framed = SizedBox(
           key: const ValueKey('printed_mushaf_ornamental_frame'),
           width: width,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          height: textHeight + frameExtraHeight,
+          child: Stack(
             children: [
-              CustomPaint(
-                painter: _OrnamentalFramePainter(palette),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    frameInset,
-                    10,
-                    frameInset,
-                    12,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        height: headerHeight,
-                        child: _FrameHeader(page: page, palette: palette),
-                      ),
-                      SizedBox(
-                        key: const ValueKey('printed_mushaf_page_frame'),
-                        width: textWidth,
-                        height: MushafKhattPage.heightFor(textWidth, page),
-                        child: printedPage(textWidth),
-                      ),
-                    ],
-                  ),
+              Positioned.fill(
+                child: CustomPaint(painter: _OrnamentalFramePainter(palette)),
+              ),
+              Positioned(
+                left: frameInset,
+                top: headerHeight,
+                width: textWidth,
+                height: textHeight,
+                child: SizedBox(
+                  key: const ValueKey('printed_mushaf_page_frame'),
+                  child: printedPage(textWidth),
                 ),
               ),
-              SizedBox(
-                height: pageNumberHeight,
-                width: width,
-                child: _PageNumberBox(pageNumber: page, palette: palette),
+              // خرطوشتا السورة والجزء تقطعان شريط الزخرفة العلوي
+              // كما في المصحف المطبوع.
+              Positioned(
+                left: frameInset + 6,
+                right: frameInset + 6,
+                top: 3,
+                height: 30,
+                child: _FrameHeader(page: page, palette: palette),
+              ),
+              // صندوق رقم الصفحة يقطع الشريط السفلي منتصفًا.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 3,
+                height: 30,
+                child: Center(
+                  child: _PageNumberBox(pageNumber: page, palette: palette),
+                ),
               ),
             ],
           ),
@@ -324,13 +327,14 @@ class PrintedMushafPage extends StatelessWidget {
   }
 }
 
-/// ألوان الإطار المزخرف بهوية التطبيق: ورق كريمي وأخضر وذهبي نهارًا،
-/// وورق داكن دافئ وذهبي وأخضر مطفأ ليلًا.
+/// ألوان برواز المصحف المطبوع: ورق كريمي وأحمر وأخضر وذهبي نهارًا
+/// كالمصحف الورقي، وورق داكن دافئ بالألوان نفسها مقروءة ليلًا.
 class _FramePalette {
   final Color ink;
   final Color paper;
-  final Color accent; // الأخضر نهارًا، الذهبي ليلًا
+  final Color accent; // الأخضر
   final Color gold;
+  final Color red;
   final Color band; // خلفية شريط الزخرفة والخراطيش
 
   const _FramePalette({
@@ -338,28 +342,31 @@ class _FramePalette {
     required this.paper,
     required this.accent,
     required this.gold,
+    required this.red,
     required this.band,
   });
 
   factory _FramePalette.of(bool isNightMode) => isNightMode
       ? const _FramePalette(
-          ink: Color(0xFFE8DFCE),
-          paper: Color(0xFF171410),
-          accent: Color(0xFFD4AF37),
+          ink: Color(0xFFEDE3CC),
+          paper: Color(0xFF161310),
+          accent: Color(0xFF4CAF83),
           gold: Color(0xFFD4AF37),
-          band: Color(0xFF241E14),
+          red: Color(0xFFD96C5F),
+          band: Color(0xFF211A12),
         )
       : const _FramePalette(
-          ink: Color(0xFF1E1914),
-          paper: Color(0xFFFDF7E7),
-          accent: Color(0xFF2E7D5B),
-          gold: Color(0xFFC59B27),
-          band: Color(0xFFF3E8C8),
+          ink: Color(0xFF201913),
+          paper: Color(0xFFFBF3DC),
+          accent: Color(0xFF1E6B4F),
+          gold: Color(0xFFB8860B),
+          red: Color(0xFFA93226),
+          band: Color(0xFFF6EAC6),
         );
 }
 
-/// ترويسة الإطار كالمصحف المطبوع: خرطوشة اسم السورة يمينًا (بداية
-/// الاتجاه العربي) وخرطوشة الجزء يسارًا وبينهما زخرفة معيّن.
+/// ترويسة الإطار كالمصحف المطبوع: خرطوشة اسم السورة يمينًا وخرطوشة
+/// الجزء يسارًا، تقطعان شريط الزخرفة العلوي وبينهما الشريط نفسه.
 class _FrameHeader extends StatelessWidget {
   final int page;
   final _FramePalette palette;
@@ -372,47 +379,29 @@ class _FrameHeader extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: _Cartouche(
-              key: const ValueKey('printed_mushaf_surah_header'),
-              text: 'سورة ${PrintedMushafPage.surahNameForPage(page)}',
-              palette: palette,
-            ),
-          ),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _diamond(palette.gold, 7),
-                const SizedBox(width: 6),
-                _diamond(palette.accent, 9),
-                const SizedBox(width: 6),
-                _diamond(palette.gold, 7),
-              ],
-            ),
-          ),
+              child: _Cartouche(
+            key: const ValueKey('printed_mushaf_surah_header'),
+            text: 'سورة ${PrintedMushafPage.surahNameForPage(page)}',
+            palette: palette,
+          )),
+          const SizedBox(width: 40),
           Flexible(
-            child: _Cartouche(
-              key: const ValueKey('printed_mushaf_juz_header'),
-              text: 'الجزء ${PrintedMushafPage.arabicIndicNumerals(juz)}',
-              palette: palette,
-            ),
-          ),
+              child: _Cartouche(
+            key: const ValueKey('printed_mushaf_juz_header'),
+            text: 'الجزء ${PrintedMushafPage.arabicIndicNumerals(juz)}',
+            palette: palette,
+          )),
         ],
       ),
     );
   }
-
-  static Widget _diamond(Color color, double size) {
-    return Transform.rotate(
-      angle: math.pi / 4,
-      child: Container(width: size, height: size, color: color),
-    );
-  }
 }
 
-/// خرطوشة ترويسة: نص أميري داخل إطار مزدوج الحواف بخلفية مذهّبة خفيفة.
+/// خرطوشة ترويسة مستطيلة كالمطبوع: حدّ مزدوج رفيع وخلفية ورقية
+/// تحجب زخرفة الشريط خلفها.
 class _Cartouche extends StatelessWidget {
   final String text;
   final _FramePalette palette;
@@ -422,16 +411,21 @@ class _Cartouche extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      constraints: const BoxConstraints(minWidth: 86),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(
-        color: palette.band,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.gold, width: 1.2),
+        color: palette.paper,
+        border: Border.all(color: palette.accent, width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: palette.accent.withValues(alpha: 0.35),
+            color: palette.paper,
             blurRadius: 0,
-            spreadRadius: 1.6,
+            spreadRadius: 2.2,
+          ),
+          BoxShadow(
+            color: palette.red.withValues(alpha: 0.55),
+            blurRadius: 0,
+            spreadRadius: 3.4,
           ),
         ],
       ),
@@ -442,10 +436,10 @@ class _Cartouche extends StatelessWidget {
           textDirection: TextDirection.rtl,
           maxLines: 1,
           style: TextStyle(
-            fontFamily: 'Amiri',
+            fontFamily: 'AmiriQuran',
             fontSize: 15,
             fontWeight: FontWeight.bold,
-            color: palette.accent,
+            color: palette.ink,
             height: 1.25,
           ),
         ),
@@ -454,8 +448,8 @@ class _Cartouche extends StatelessWidget {
   }
 }
 
-/// رقم الصفحة في صندوق صغير أسفل الإطار منتصفًا كما في المصحف
-/// المطبوع (مثل ٢٠٣)، تحفّه خطوط زخرفية بمعيّنات.
+/// رقم الصفحة في صندوق صغير يقطع شريط الزخرفة السفلي منتصفًا كما
+/// في المصحف المطبوع (مثل ٢٠٣).
 class _PageNumberBox extends StatelessWidget {
   final int pageNumber;
   final _FramePalette palette;
@@ -464,143 +458,207 @@ class _PageNumberBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = palette.gold.withValues(alpha: 0.7);
     return Semantics(
       label: 'صفحة ${PrintedMushafPage.arabicIndicNumerals(pageNumber)}',
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _ornamentalLine(lineColor, palette.accent),
-          const SizedBox(width: 10),
-          Container(
-            key: const ValueKey('printed_mushaf_page_number_box'),
-            constraints: const BoxConstraints(minWidth: 52),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-            decoration: BoxDecoration(
-              color: palette.band,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: palette.gold, width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                  color: palette.accent.withValues(alpha: 0.35),
-                  blurRadius: 0,
-                  spreadRadius: 1.6,
-                ),
-              ],
+        child: Container(
+        key: const ValueKey('printed_mushaf_page_number_box'),
+        constraints: const BoxConstraints(minWidth: 54),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        decoration: BoxDecoration(
+          color: palette.paper,
+          border: Border.all(color: palette.accent, width: 1.1),
+          boxShadow: [
+            BoxShadow(
+              color: palette.paper,
+              blurRadius: 0,
+              spreadRadius: 2.2,
             ),
-            child: Text(
-              PrintedMushafPage.arabicIndicNumerals(pageNumber),
-              key: const ValueKey('printed_mushaf_page_number'),
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: palette.accent,
-                height: 1.25,
-              ),
+            BoxShadow(
+              color: palette.red.withValues(alpha: 0.55),
+              blurRadius: 0,
+              spreadRadius: 3.4,
             ),
+          ],
+        ),
+        child: Text(
+          PrintedMushafPage.arabicIndicNumerals(pageNumber),
+          key: const ValueKey('printed_mushaf_page_number'),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+          style: TextStyle(
+            fontFamily: 'AmiriQuran',
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: palette.ink,
+            height: 1.25,
           ),
-          const SizedBox(width: 10),
-          _ornamentalLine(lineColor, palette.accent),
-        ],
+        ),
         ),
       ),
     );
   }
-
-  static Widget _ornamentalLine(Color line, Color diamond) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Transform.rotate(
-          angle: math.pi / 4,
-          child: Container(width: 6, height: 6, color: diamond),
-        ),
-        Container(width: 34, height: 1.2, color: line),
-      ],
-    );
-  }
 }
 
-/// رسم الإطار المزخرف: حدّ خارجي سميك بلون الهوية، شريط زخرفة
-/// بسلسلة معيّنات متناوبة الألوان، حدّ داخلي ذهبي، وزخرفة معيّن
-/// مزدوجة في الزوايا الأربع كإطارات المصحف المطبوع.
+/// برواز المصحف المطبوع الحقيقي برسم متجهي: شريط زخرفة كثيف متكرر
+/// (بتلة حمراء ومعيّن أخضر ونقاط ذهبية وأقواس) بين حدّين رفيعين
+/// مزدوجين من الداخل والخارج، ووردات في الزوايا الأربع، على ورق
+/// كريمي نهارًا وداكن دافئ ليلًا. لا يمسّ نص الصفحة.
 class _OrnamentalFramePainter extends CustomPainter {
   final _FramePalette palette;
 
   const _OrnamentalFramePainter(this.palette);
 
+  static const double _bandCenter = 15;
+  static const double _step = 16;
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    // شريط الزخرفة بين الحدّين.
-    final bandPaint = Paint()..color = palette.band;
-    canvas.drawRect(rect, bandPaint);
-    canvas.drawRect(
-      rect.deflate(11),
+    canvas.drawRect(rect, Paint()..color = palette.paper);
+    // خلفية الشريط بين الحدّين الخارجي والداخلي.
+    canvas.drawRect(rect.deflate(3), Paint()..color = palette.band);
+    canvas.drawRect(rect.deflate(27), Paint()..color = palette.paper);
+
+    _motifs(canvas, size);
+    _corners(canvas, size);
+
+    void rule(double inset, Color color, double width) {
+      canvas.drawRect(
+        rect.deflate(inset),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width,
+      );
+    }
+
+    // حدّان رفيعان مزدوجان خارج الشريط وداخله كالمطبوع.
+    rule(1.6, palette.accent, 1.6);
+    rule(4.2, palette.red.withValues(alpha: 0.8), 0.8);
+    rule(25.8, palette.red.withValues(alpha: 0.8), 0.8);
+    rule(28.4, palette.accent, 1.6);
+  }
+
+  /// وحدة الزخرفة المتكررة على الجهات الأربع، بتلتها نحو الخارج.
+  void _motifs(Canvas canvas, Size size) {
+    void side(double length, Offset origin, double angle) {
+      final count = (length / _step).floor();
+      if (count < 1) return;
+      final start = (length - (count - 1) * _step) / 2;
+      for (var i = 0; i < count; i++) {
+        canvas.save();
+        canvas.translate(origin.dx, origin.dy);
+        canvas.rotate(angle);
+        canvas.translate(start + i * _step, 0);
+        _motif(canvas, i.isEven);
+        canvas.restore();
+      }
+    }
+
+    side(size.width - 2 * _bandCenter, const Offset(_bandCenter, _bandCenter),
+        0);
+    side(size.width - 2 * _bandCenter,
+        Offset(size.width - _bandCenter, size.height - _bandCenter), math.pi);
+    side(size.height - 2 * _bandCenter,
+        Offset(_bandCenter, size.height - _bandCenter), -math.pi / 2);
+    side(size.height - 2 * _bandCenter,
+        Offset(size.width - _bandCenter, _bandCenter), math.pi / 2);
+  }
+
+  /// وحدة واحدة: بتلة حمراء للخارج، معيّن أخضر، نقطتان ذهبيتان،
+  /// وقوسان أخضران صغيران على الجانبين.
+  void _motif(Canvas canvas, bool alternate) {
+    final petal = Path()
+      ..moveTo(0, -10.5)
+      ..quadraticBezierTo(4.6, -5.5, 3.4, -1)
+      ..quadraticBezierTo(1.6, 1.6, 0, 2.2)
+      ..quadraticBezierTo(-1.6, 1.6, -3.4, -1)
+      ..quadraticBezierTo(-4.6, -5.5, 0, -10.5)
+      ..close();
+    canvas.drawPath(petal, Paint()..color = palette.red);
+    canvas.drawCircle(
+      const Offset(0, -5.2),
+      1.5,
       Paint()..color = palette.paper,
     );
 
-    final outer = Paint()
-      ..color = palette.accent
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4;
-    canvas.drawRect(rect.deflate(1.2), outer);
-
-    final inner = Paint()
-      ..color = palette.gold
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    canvas.drawRect(rect.deflate(11), inner);
-    canvas.drawRect(
-      rect.deflate(13.5),
-      Paint()
-        ..color = palette.accent.withValues(alpha: 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8,
+    final diamond = Path()
+      ..moveTo(0, 2.6)
+      ..lineTo(4.4, 7)
+      ..lineTo(0, 11.4)
+      ..lineTo(-4.4, 7)
+      ..close();
+    canvas.drawPath(
+      diamond,
+      Paint()..color = alternate ? palette.accent : palette.gold,
+    );
+    canvas.drawCircle(
+      const Offset(0, 7),
+      1.4,
+      Paint()..color = palette.paper,
     );
 
-    // سلسلة معيّنات على منتصف الشريط (إزاحة 6.5 من الحافة).
-    const inset = 6.5;
-    const step = 22.0;
-    var i = 0;
-    void diamondAt(Offset center, double radius, Color color) {
-      final path = Path()
-        ..moveTo(center.dx, center.dy - radius)
-        ..lineTo(center.dx + radius, center.dy)
-        ..lineTo(center.dx, center.dy + radius)
-        ..lineTo(center.dx - radius, center.dy)
-        ..close();
-      canvas.drawPath(path, Paint()..color = color);
+    for (final dx in [-7.2, 7.2]) {
+      canvas.drawCircle(
+        Offset(dx, -3.4),
+        1.7,
+        Paint()..color = palette.gold,
+      );
+      canvas.drawCircle(
+        Offset(dx, 4.6),
+        1.7,
+        Paint()..color = palette.red,
+      );
+      final arc = Path()
+        ..moveTo(dx - 2.6, 9.6)
+        ..quadraticBezierTo(dx, 5.8, dx + 2.6, 9.6);
+      canvas.drawPath(
+        arc,
+        Paint()
+          ..color = palette.accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.3,
+      );
     }
+  }
 
-    Color chainColor(int n) => n.isEven ? palette.gold : palette.accent;
-    for (var x = inset + step; x < size.width - inset - 4; x += step) {
-      diamondAt(Offset(x, inset), 3.2, chainColor(i));
-      diamondAt(Offset(x, size.height - inset), 3.2, chainColor(i + 1));
-      i++;
-    }
-    i = 0;
-    for (var y = inset + step; y < size.height - inset - 4; y += step) {
-      diamondAt(Offset(inset, y), 3.2, chainColor(i + 1));
-      diamondAt(Offset(size.width - inset, y), 3.2, chainColor(i));
-      i++;
-    }
-
-    // زخارف الزوايا: معيّن كبير بلون الهوية داخله معيّن ذهبي ونقطة.
+  /// وردة زاوية: مربع بمعيّنات متداخلة حمراء وخضراء وذهبية ونقاط.
+  void _corners(Canvas canvas, Size size) {
     for (final corner in [
-      const Offset(inset, inset),
-      Offset(size.width - inset, inset),
-      Offset(inset, size.height - inset),
-      Offset(size.width - inset, size.height - inset),
+      const Offset(_bandCenter, _bandCenter),
+      Offset(size.width - _bandCenter, _bandCenter),
+      Offset(_bandCenter, size.height - _bandCenter),
+      Offset(size.width - _bandCenter, size.height - _bandCenter),
     ]) {
-      diamondAt(corner, 6.5, palette.accent);
-      diamondAt(corner, 4.2, palette.gold);
-      canvas.drawCircle(corner, 1.6, Paint()..color = palette.paper);
+      canvas.drawRect(
+        Rect.fromCenter(center: corner, width: 25, height: 25),
+        Paint()..color = palette.band,
+      );
+      void diamond(double radius, Color color) {
+        final path = Path()
+          ..moveTo(corner.dx, corner.dy - radius)
+          ..lineTo(corner.dx + radius, corner.dy)
+          ..lineTo(corner.dx, corner.dy + radius)
+          ..lineTo(corner.dx - radius, corner.dy)
+          ..close();
+        canvas.drawPath(path, Paint()..color = color);
+      }
+
+      diamond(11.5, palette.red);
+      diamond(8.6, palette.paper);
+      diamond(7.2, palette.accent);
+      diamond(4.4, palette.gold);
+      canvas.drawCircle(corner, 1.8, Paint()..color = palette.red);
+      for (final d in [
+        const Offset(-10, -10),
+        const Offset(10, -10),
+        const Offset(-10, 10),
+        const Offset(10, 10),
+      ]) {
+        canvas.drawCircle(corner + d, 1.6, Paint()..color = palette.gold);
+      }
     }
   }
 
