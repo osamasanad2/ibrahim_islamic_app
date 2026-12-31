@@ -47,9 +47,11 @@ void main() {
         showPageNumber: true,
       );
       expect(width, 360);
-      // نسبة الصفحة المطبوعة محفوظة كما هي (~1.485) دون تشويه.
+      // نسبة نص الصفحة داخل الإطار محفوظة كما هي (~1.485) دون تشويه؛
+      // النص أضيق من الإطار بحشوة الزخرفة من الجهتين.
+      final textWidth = width - 2 * PrintedMushafPage.frameInset;
       expect(
-        MushafKhattPage.heightFor(width, 315) / width,
+        MushafKhattPage.heightFor(textWidth, 315) / textWidth,
         closeTo(1.485, 0.01),
       );
     });
@@ -62,9 +64,13 @@ void main() {
         showPageNumber: true,
       );
       expect(width, lessThan(800));
+      // الإطار كاملًا (نص + ترويسة + حشوة + صندوق الرقم) يملأ الارتفاع.
       expect(
-        MushafKhattPage.heightFor(width, 315) +
-            PrintedMushafPage.pageNumberHeight,
+        MushafKhattPage.heightFor(
+              width - 2 * PrintedMushafPage.frameInset,
+              315,
+            ) +
+            PrintedMushafPage.frameExtraHeight,
         closeTo(500, 0.001),
       );
     });
@@ -72,15 +78,33 @@ void main() {
     test('arabic-indic numerals', () {
       expect(PrintedMushafPage.arabicIndicNumerals(1), '١');
       expect(PrintedMushafPage.arabicIndicNumerals(2), '٢');
+      expect(PrintedMushafPage.arabicIndicNumerals(203), '٢٠٣');
       expect(PrintedMushafPage.arabicIndicNumerals(305), '٣٠٥');
       expect(PrintedMushafPage.arabicIndicNumerals(312), '٣١٢');
       expect(PrintedMushafPage.arabicIndicNumerals(315), '٣١٥');
       expect(PrintedMushafPage.arabicIndicNumerals(604), '٦٠٤');
     });
+
+    test('surah/juz header data for key pages', () {
+      // صفحة 203 من صورة المصحف المطبوع: سورة التوبة، الجزء 11.
+      final expected = <int, (String, int)>{
+        1: ('الفاتحة', 1),
+        2: ('البقرة', 1),
+        203: ('التوبة', 11),
+        312: ('طه', 16),
+        315: ('طه', 16),
+        604: ('الناس', 30),
+      };
+      for (final e in expected.entries) {
+        expect(PrintedMushafPage.surahNameForPage(e.key), e.value.$1,
+            reason: 'page ${e.key}');
+        expect(juzHizbForPage(e.key).juz, e.value.$2, reason: 'page ${e.key}');
+      }
+    });
   });
 
   group('PrintedMushafPage layout', () {
-    for (final page in [1, 2, 305, 312, 315, 604]) {
+    for (final page in [1, 2, 203, 312, 315, 604]) {
       testWidgets('page $page centered with footer page number',
           (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -105,19 +129,42 @@ void main() {
           find.text(PrintedMushafPage.arabicIndicNumerals(page)),
           findsOneWidget,
         );
-        // تملأ العرض، ومتمركزة أفقيًا داخل الحاوية (390-360)/2=15.
-        expect(frame.width, closeTo(360, 0.001));
-        expect(frame.left, closeTo(15, 0.001));
+        // الإطار المزخرف يملأ العرض ومتمركز أفقيًا (390-360)/2=15،
+        // ونص الصفحة داخله أضيق بحشوة الزخرفة من الجهتين دون قصّ.
+        final ornamental = tester.getRect(
+          find.byKey(const ValueKey('printed_mushaf_ornamental_frame')),
+        );
+        expect(ornamental.width, closeTo(360, 0.001));
+        expect(ornamental.left, closeTo(15, 0.001));
+        expect(
+          frame.width,
+          closeTo(360 - 2 * PrintedMushafPage.frameInset, 0.001),
+        );
+        expect(frame.left, closeTo(15 + PrintedMushafPage.frameInset, 0.001));
+        // ترويسة السورة والجزء وصندوق رقم الصفحة أسفل الإطار منتصفًا.
+        expect(
+          find.byKey(const ValueKey('printed_mushaf_surah_header')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('printed_mushaf_juz_header')),
+          findsOneWidget,
+        );
+        final box = tester.getRect(
+          find.byKey(const ValueKey('printed_mushaf_page_number_box')),
+        );
+        expect(box.top, greaterThanOrEqualTo(ornamental.bottom - 38));
+        expect((box.center.dx - ornamental.center.dx).abs(), lessThan(1));
         // لا فراغ متراكم أسفل: التذييل ثابت في أسفل الحاوية،
         // والفراغ حول الصفحة موزع فوقها وتحتها بالتساوي تقريبًا.
         const containerTop = (844 - 720) / 2;
         const containerBottom = containerTop + 720;
         expect(number.bottom, lessThanOrEqualTo(containerBottom));
-        expect(containerBottom - number.bottom, lessThan(12));
-        final gapAbove = frame.top - containerTop;
-        final gapBelowPage = number.top - frame.bottom;
+        // الإطار متمركز عموديًا: الفراغ فوقه وتحته متساوٍ تقريبًا.
+        final gapAbove = ornamental.top - containerTop;
+        final gapBelow = containerBottom - ornamental.bottom;
         expect(gapAbove, greaterThan(0));
-        expect((gapAbove - gapBelowPage).abs(), lessThan(40));
+        expect((gapAbove - gapBelow).abs(), lessThan(2));
       });
     }
 
@@ -128,7 +175,7 @@ void main() {
           await tester.pumpWidget(
             _host(
               PrintedMushafPage(
-                pageNumber: 315,
+                pageNumber: 203,
                 isNightMode: night,
                 tajweedColors: tajweed,
                 showPageNumber: true,
@@ -138,7 +185,10 @@ void main() {
           );
           await tester.pump();
           expect(tester.takeException(), isNull);
-          expect(find.text('٣١٥'), findsOneWidget);
+          // كصورة المصحف المطبوع صفحة 203: التوبة، الجزء ١١، الرقم ٢٠٣.
+          expect(find.text('سورة التوبة'), findsOneWidget);
+          expect(find.text('الجزء ١١'), findsOneWidget);
+          expect(find.text('٢٠٣'), findsOneWidget);
         }
       }
     });
@@ -160,14 +210,18 @@ void main() {
       final frame = tester.getRect(
         find.byKey(const ValueKey('printed_mushaf_page_frame')),
       );
-      // الارتفاع هو القيد هنا: الصفحة + التذييل = الارتفاع المتاح.
+      // الارتفاع هو القيد هنا: الإطار كاملًا = الارتفاع المتاح.
+      final ornamental = tester.getRect(
+        find.byKey(const ValueKey('printed_mushaf_ornamental_frame')),
+      );
+      expect(ornamental.height, closeTo(420, 0.001));
       expect(
-        frame.height + PrintedMushafPage.pageNumberHeight,
+        frame.height + PrintedMushafPage.frameExtraHeight,
         closeTo(420, 0.001),
       );
-      expect(frame.width, lessThan(320));
-      expect(frame.left, greaterThan(0));
-      expect(320 - frame.right, closeTo(frame.left, 0.001));
+      expect(ornamental.width, lessThan(320));
+      expect(ornamental.left, greaterThan(0));
+      expect(320 - ornamental.right, closeTo(ornamental.left, 0.001));
     });
 
     testWidgets('fixed-width preview shows no page number', (tester) async {
@@ -180,6 +234,10 @@ void main() {
       await tester.pump();
       expect(
         find.byKey(const ValueKey('printed_mushaf_page_number')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('printed_mushaf_ornamental_frame')),
         findsNothing,
       );
     });

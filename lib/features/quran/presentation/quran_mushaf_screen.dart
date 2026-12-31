@@ -412,6 +412,41 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
         ? const Color(0xFFD4AF37).withValues(alpha: 0.45)
         : const Color(0xFFC59B27);
 
+    final pageWidget = mushafEdition.isPrinted
+        ? PrintedMushafPage(
+            pageNumber: pageNumber.clamp(1, 604),
+            isNightMode: isNightMode,
+            showPageNumber: true,
+            tajweedColors:
+                tajweedMode || ref.watch(mushafTajweedColorsProvider),
+            onAyahLongPress: (surah, ayah) => AyahTafsirSheet.show(
+              context,
+              ayahId: globalAyahId(surah, ayah),
+              isNightMode: isNightMode,
+            ),
+          )
+        : (!tajweedMode && mushafEdition != MushafScriptEdition.madani1405)
+            ? _CustomScriptMushafPage(
+                pageNumber: pageNumber.clamp(1, 604),
+                edition: mushafEdition,
+                isNightMode: isNightMode,
+              )
+            : MushafPage(
+                page: pageNumber.clamp(1, 604),
+                tajweed:
+                    tajweedMode || ref.watch(mushafTajweedColorsProvider),
+                colors: mushafColors,
+                maxFontSize: 34 + mushafEdition.fontSizeDelta,
+                onAyahTap: (ayahId) => AyahTafsirSheet.show(
+                  context,
+                  ayahId: ayahId,
+                  isNightMode: isNightMode,
+                ),
+                onTajweedTap: tajweedMode
+                    ? (hit) => _showTajweedRuleSheet(context, hit, isNightMode)
+                    : null,
+              );
+
     return InteractiveViewer(
       transformationController: _transformController,
       // عند عدم التكبير لا يُفعَّل التحريك حتى لا يسرق سحبة تقليب
@@ -422,57 +457,28 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
       child: Container(
         color: mushafColors.paper,
         padding: const EdgeInsets.all(6),
-        child: Container(
-          decoration: BoxDecoration(
-            color: mushafColors.paper,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: borderColor, width: 2.2),
-          ),
-          padding: const EdgeInsets.all(3),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(color: innerBorderColor, width: 1.2),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: mushafEdition.isPrinted
-                ? PrintedMushafPage(
-                    pageNumber: pageNumber.clamp(1, 604),
-                    isNightMode: isNightMode,
-                    showPageNumber: true,
-                    tajweedColors:
-                        tajweedMode || ref.watch(mushafTajweedColorsProvider),
-                    onAyahLongPress: (surah, ayah) => AyahTafsirSheet.show(
-                      context,
-                      ayahId: globalAyahId(surah, ayah),
-                      isNightMode: isNightMode,
-                    ),
-                  )
-                : (!tajweedMode &&
-                        mushafEdition != MushafScriptEdition.madani1405)
-                    ? _CustomScriptMushafPage(
-                        pageNumber: pageNumber.clamp(1, 604),
-                        edition: mushafEdition,
-                        isNightMode: isNightMode,
-                      )
-                    : MushafPage(
-                        page: pageNumber.clamp(1, 604),
-                        tajweed: tajweedMode ||
-                            ref.watch(mushafTajweedColorsProvider),
-                    colors: mushafColors,
-                    maxFontSize: 34 + mushafEdition.fontSizeDelta,
-                    onAyahTap: (ayahId) => AyahTafsirSheet.show(
-                      context,
-                      ayahId: ayahId,
-                      isNightMode: isNightMode,
-                    ),
-                        onTajweedTap: tajweedMode
-                            ? (hit) => _showTajweedRuleSheet(
-                                context, hit, isNightMode)
-                            : null,
-                      ),
-          ),
-        ),
+        // الطبعة المطبوعة تحمل إطارها المزخرف الخاص (حدود وترويسة
+        // سورة/جزء وصندوق رقم صفحة) فلا يُرسم حولها حدّ ثانٍ؛ بقية
+        // الطبعات تبقى بإطارها المزدوج المعتاد كما هي.
+        child: mushafEdition.isPrinted
+            ? pageWidget
+            : Container(
+                decoration: BoxDecoration(
+                  color: mushafColors.paper,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: borderColor, width: 2.2),
+                ),
+                padding: const EdgeInsets.all(3),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(color: innerBorderColor, width: 1.2),
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  child: pageWidget,
+                ),
+              ),
       ),
     );
   }
