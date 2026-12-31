@@ -180,7 +180,7 @@ class HomeScreen extends ConsumerWidget {
                   verseAsync.when(
                     loading: () => const SizedBox.shrink(),
                     error: (_, __) => const SizedBox.shrink(),
-                    data: (verse) => _CompactVerseCard(verse: verse),
+                    data: (verse) => CompactVerseCard(verse: verse),
                   ),
                   if (verseAsync.hasValue) const SizedBox(height: AppDimensions.xs),
 
@@ -512,9 +512,9 @@ class _CompactPrayerCardState extends State<_CompactPrayerCard> {
   }
 }
 
-class _CompactVerseCard extends StatelessWidget {
+class CompactVerseCard extends StatelessWidget {
   final DailyVerse verse;
-  const _CompactVerseCard({required this.verse});
+  const CompactVerseCard({required this.verse});
 
   @override
   Widget build(BuildContext context) {
@@ -588,7 +588,11 @@ class _CompactVerseCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
-                      color: primary,
+                      // Ivory white on dark cards (approved preview); dark
+                      // text stays readable on light themes.
+                      color: theme.brightness == Brightness.dark
+                          ? const Color(0xFFFFF8E7)
+                          : onSurface,
                       fontFamily: 'UthmanicHafs',
                       fontSize: 19,
                       height: 1.85,
