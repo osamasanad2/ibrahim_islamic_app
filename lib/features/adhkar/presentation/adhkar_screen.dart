@@ -7,6 +7,8 @@ import '../../../core/constants/app_dimensions.dart';
 import '../../../core/services/recent_activity_service.dart';
 import '../../azkar/data/azkar_audio_service.dart';
 import '../../azkar/data/mishari_audio_service.dart';
+import '../data/comprehensive_duas.dart';
+import 'dua_collection_tab.dart';
 
 class Zikr {
   final int id;
@@ -172,6 +174,14 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
             children: [
               _buildMorningEveningTab(),
               _buildOccasionsTab(),
+              const DuaCollectionTab(
+                entries: kComprehensiveDuas,
+                intro: 'بترتيب آداب الدعاء: حمد الله والثناء، ثم الصلاة على النبي ﷺ، ثم الاستغفار والتوبة، ثم جوامع الدعاء من القرآن والسنة.',
+              ),
+              const DuaCollectionTab(
+                entries: kProphetDuas,
+                intro: 'بترتيب قنوت وتر رمضان كما يقرؤها الشيوخ: يبدأ بدعاء القنوت، ثم الثناء والمغفرة وجوامع دعاء النبي ﷺ.',
+              ),
             ],
           ),
         ),
@@ -184,26 +194,30 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.goldMuted, width: 0.5)),
       ),
-      child: Row(
-        children: [
-          _buildTabButton('أذكار الصباح والمساء', 0),
-          _buildTabButton('الأذكار المنوعة', 1),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _buildTabButton('أذكار الصباح والمساء', 0),
+            _buildTabButton('الأذكار المنوعة', 1),
+            _buildTabButton('الأدعية الشاملة', 2),
+            _buildTabButton('أدعية الرسول ﷺ', 3),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildTabButton(String label, int index) {
     final selected = _mainTabIndex == index;
-    return Expanded(
-      child: GestureDetector(
+    return GestureDetector(
         onTap: () {
           ref.read(azkarAudioServiceProvider).stop();
           ref.read(mishariAzkarAudioProvider).stop();
           setState(() => _mainTabIndex = index);
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -223,7 +237,6 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
             ),
           ),
         ),
-      ),
     );
   }
 
