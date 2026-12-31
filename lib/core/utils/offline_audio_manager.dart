@@ -1,14 +1,46 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'quran_audio.dart';
 
+/// Single source of truth for offline Quran audio.
+///
+/// The listening player downloads one MP3 per surah under
+/// `quran_audio/<playerCode>/<001>.mp3`, while ayah playback uses
+/// per-ayah files keyed by islamic.network reciter ids (`ar.shaatree`…).
+/// [playerCodeForAyahReciter] bridges the two key spaces so a surah
+/// downloaded in the player is recognised by the mushaf ayah sheet
+/// (and vice versa) instead of asking to download it again.
 class OfflineAudioManager {
   OfflineAudioManager._();
 
   static final OfflineAudioManager instance = OfflineAudioManager._();
+
+  /// Ayah-playback reciter id → listening-player reciter code.
+  static const Map<String, String> ayahReciterToPlayerCode = {
+    'ar.shaatree': 'shatri',
+    'ar.husary': 'husr',
+    'ar.minshawi': 'minsh',
+    'ar.mahermuaiqly': 'maher',
+    'ar.alafasy': 'afs',
+    'ar.abdulbasitmurattal': 'basit',
+    'ar.abdurrahmaansudais': 'sds',
+    'ar.saoodshuraym': 'shur',
+    'ar.ahmedajamy': 'ajm',
+    'ar.hudhaify': 'hthfi',
+    'ar.muhammadayyoub': 'ayyub',
+    'ar.muhammadjibreel': 'jbrl',
+  };
+
+  static String? playerCodeForAyahReciter(String ayahReciterId) =>
+      ayahReciterToPlayerCode[ayahReciterId];
+
+  /// Test seam: override the documents directory.
+  @visibleForTesting
+  Directory? documentsDirOverride;
 
   final Dio _dio = Dio(
     BaseOptions(
@@ -18,9 +50,32 @@ class OfflineAudioManager {
   );
 
   Future<Directory> _getReciterDir(String reciterCode) async {
-    final appDocsDir = await getApplicationDocumentsDirectory();
+    final appDocsDir =
+        documentsDirOverride ?? await getApplicationDocumentsDirectory();
     return Directory('${appDocsDir.path}/quran_audio/$reciterCode');
   }
+
+  /// Whole-surah file downloaded by the listening player for the reciter
+  /// known to ayah playback as [ayahReciterId], or null when that reciter
+  /// has no player counterpart or the surah was never downloaded there.
+  /// Existing downloads are recognised in place — no migration or
+  /// re-download needed.
+  Future<File?> downloadedSurahFileForAyahReciter(
+    String ayahReciterId,
+    int surahNumber,
+  ) async {
+    final code = playerCodeForAyahReciter(ayahReciterId);
+    if (code == null) return null;
+    if (!await isDownloaded(code, surahNumber)) return null;
+    return getLocalFile(code, surahNumber);
+  }
+
+  Future<bool> isSurahDownloadedForAyahReciter(
+    String ayahReciterId,
+    int surahNumber,
+  ) async =>
+      await downloadedSurahFileForAyahReciter(ayahReciterId, surahNumber) !=
+      null;
 
   /// Returns the local file path `<appDocsDir>/quran_audio/<reciterCode>/<001>.mp3`.
   Future<File> getLocalFile(String reciterCode, int surahNumber) async {
