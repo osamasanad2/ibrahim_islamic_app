@@ -162,6 +162,16 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
                       ),
                     ),
                   ),
+                  // تبديل رسمة المصحف (الطبعة) من القارئ مباشرة، بجانب
+                  // زر الفهرس، دون الذهاب إلى الملف الشخصي.
+                  IconButton(
+                    key: const ValueKey('mushaf_edition_button'),
+                    icon: Icon(Icons.menu_book_outlined, color: fgColor, size: 20),
+                    onPressed: () => _showEditionSheet(context),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    tooltip: 'رسمة المصحف',
+                  ),
                   IconButton(
                     icon: Icon(Icons.format_list_bulleted, color: fgColor, size: 20),
                     onPressed: () => _showIndexSheet(context),
@@ -196,26 +206,42 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
             ),
             // Full, unobstructed 604-page Mushaf view
             Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: 605,
-                reverse: true,
-                onPageChanged: _onPageChanged,
-                itemBuilder: (context, idx) {
-                  if (idx == 604) {
-                    return _DuaKhatmPage(isNightMode: _isNightMode);
-                  }
-                  return _MushafPage(
-                    pageNumber: idx + 1,
-                    isNightMode: _isNightMode,
-                    tajweedMode: widget.tajweedMode,
-                  );
-                },
+              // المصحف العربي يُقلَّب من اليمين إلى اليسار دائمًا مهما
+              // كانت لغة الواجهة: الصفحة التالية على اليسار، والسحب
+              // نحو اليمين يأتي بها. Directionality.rtl وحدها تحقق
+              // ذلك؛ reverse: true فوقها كانت تعكس الاتجاه خطأً في
+              // الواجهة العربية.
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: 605,
+                  onPageChanged: _onPageChanged,
+                  itemBuilder: (context, idx) {
+                    if (idx == 604) {
+                      return _DuaKhatmPage(isNightMode: _isNightMode);
+                    }
+                    return _MushafPage(
+                      pageNumber: idx + 1,
+                      isNightMode: _isNightMode,
+                      tajweedMode: widget.tajweedMode,
+                    );
+                  },
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  void _showEditionSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => _EditionSheet(isNightMode: _isNightMode),
     );
   }
 
@@ -234,7 +260,107 @@ class _QuranMushafScreenState extends ConsumerState<QuranMushafScreen> {
   }
 }
 
-class _MushafPage extends ConsumerWidget {
+/// ورقة تبديل رسمة المصحف من داخل القارئ: الطبعة المطبوعة 1421
+/// (الافتراضية) بجانب الطبعات السابقة، بعلامة على المختارة حاليًا.
+/// الاختيار يُحفظ فورًا ويُطبَّق على نفس الصفحة دون مغادرتها.
+class _EditionSheet extends ConsumerWidget {
+  final bool isNightMode;
+  const _EditionSheet({required this.isNightMode});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activeEdition = ref.watch(mushafStyleProvider);
+    final bgColor = isNightMode ? AppColors.navy : const Color(0xFFFDF7E7);
+    final fgColor = isNightMode ? const Color(0xFFE8DFCE) : const Color(0xFF2C2218);
+    final accent = isNightMode ? AppColors.gold : const Color(0xFF2E7D5B);
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Material(
+        key: const ValueKey('mushaf_edition_sheet'),
+        color: bgColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: fgColor.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'رسمة المصحف',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Amiri',
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: fgColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final edition in MushafScriptEdition.values)
+              ListTile(
+                key: ValueKey('mushaf_edition_${edition.id}'),
+                leading: Icon(
+                  edition == activeEdition
+                      ? Icons.check_circle_rounded
+                      : Icons.circle_outlined,
+                  color: edition == activeEdition
+                      ? accent
+                      : fgColor.withValues(alpha: 0.45),
+                  size: 22,
+                ),
+                title: Text(
+                  edition.title,
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 17,
+                    fontWeight: edition == activeEdition
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color: fgColor,
+                  ),
+                ),
+                subtitle: Text(
+                  edition.subtitle,
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 13,
+                    color: fgColor.withValues(alpha: 0.65),
+                  ),
+                ),
+                selected: edition == activeEdition,
+                selectedTileColor: accent.withValues(alpha: 0.10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                onTap: () {
+                  // التبديل فوري على نفس الصفحة والحفظ يكمل في الخلفية؛
+                  // لا ننتظر كتابة التخزين قبل إغلاق الورقة.
+                  ref.read(mushafStyleProvider.notifier).setEdition(edition);
+                  Navigator.pop(context);
+                },
+              ),
+          ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MushafPage extends ConsumerStatefulWidget {
   final int pageNumber;
   final bool isNightMode;
   final bool tajweedMode;
@@ -245,7 +371,38 @@ class _MushafPage extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MushafPage> createState() => _MushafPageState();
+}
+
+class _MushafPageState extends ConsumerState<_MushafPage> {
+  final _transformController = TransformationController();
+  bool _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _transformController.addListener(_onTransformChanged);
+  }
+
+  @override
+  void dispose() {
+    _transformController.removeListener(_onTransformChanged);
+    _transformController.dispose();
+    super.dispose();
+  }
+
+  void _onTransformChanged() {
+    final zoomed = _transformController.value.getMaxScaleOnAxis() > 1.01;
+    if (zoomed != _zoomed && mounted) {
+      setState(() => _zoomed = zoomed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pageNumber = widget.pageNumber;
+    final isNightMode = widget.isNightMode;
+    final tajweedMode = widget.tajweedMode;
     final mushafEdition = ref.watch(mushafStyleProvider);
     final mushafColors = isNightMode ? MushafColors.dark : MushafColors.light;
     final borderColor = isNightMode
@@ -256,6 +413,10 @@ class _MushafPage extends ConsumerWidget {
         : const Color(0xFFC59B27);
 
     return InteractiveViewer(
+      transformationController: _transformController,
+      // عند عدم التكبير لا يُفعَّل التحريك حتى لا يسرق سحبة تقليب
+      // الصفحة من PageView؛ بعد التكبير بالأصبعين يعود التحريك.
+      panEnabled: _zoomed,
       minScale: 1.0,
       maxScale: 3.0,
       child: Container(
@@ -278,6 +439,7 @@ class _MushafPage extends ConsumerWidget {
                 ? PrintedMushafPage(
                     pageNumber: pageNumber.clamp(1, 604),
                     isNightMode: isNightMode,
+                    showPageNumber: true,
                     tajweedColors:
                         tajweedMode || ref.watch(mushafTajweedColorsProvider),
                     onAyahLongPress: (surah, ayah) => AyahTafsirSheet.show(

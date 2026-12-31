@@ -1428,15 +1428,20 @@ class _QuranRecitationScreenState extends ConsumerState<QuranRecitationScreen> {
                   ),
                 ),
               Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: 604,
-                  reverse: true,
-                  onPageChanged: _onPageChanged,
-                  itemBuilder: (context, index) {
-                    final pageNumber = index + 1;
-                    return _buildMushafPage(pageNumber, onSurface);
-                  },
+                // تقليب المصحف العربي من اليمين إلى اليسار دائمًا:
+                // الصفحة التالية على اليسار والسحب نحو اليمين يأتي
+                // بها. reverse: true فوق واجهة RTL كانت تعكسها خطأً.
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: 604,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (context, index) {
+                      final pageNumber = index + 1;
+                      return _buildMushafPage(pageNumber, onSurface);
+                    },
+                  ),
                 ),
               ),
               _buildBottomDock(onSurface),
