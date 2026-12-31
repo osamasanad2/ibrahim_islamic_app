@@ -181,6 +181,15 @@ class QuranAudio {
     );
   }
 
+  /// صورة القارئ لعرضها في إشعار الوسائط/شاشة القفل، أو null
+  /// إن لم تتوفر صورة موثقة لهذا الكود.
+  static String? reciterImageUrl(String reciterCode) {
+    for (final info in reciters.values) {
+      if (info.code == reciterCode) return info.imageUrl;
+    }
+    return null;
+  }
+
   static String getSurahUrl(int surahNumber, {String reciterCode = 'afs'}) {
     final num = surahNumber.toString().padLeft(3, '0');
     final entry = reciters.values.firstWhere(
