@@ -6,7 +6,25 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mushaf_text/mushaf_text.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/utils/audio_focus.dart';
+
+/// خطوة التكرار التالية: إعادة الآية، أو الانتقال تتابعًا للآية التالية
+/// داخل النطاق، أو توسيع النطاق للآية التالية في السورة، أو الانتهاء.
+enum RepeatStep { repeatSame, nextInRange, expandToNextAyah, finished }
+
+RepeatStep repeatNextStep({
+  required int currentRepeat,
+  required int repeatPerAyah,
+  required int currentIndex,
+  required int rangeLength,
+  required bool hasNextAyahInSurah,
+}) {
+  if (currentRepeat < repeatPerAyah) return RepeatStep.repeatSame;
+  if (currentIndex < rangeLength - 1) return RepeatStep.nextInRange;
+  if (hasNextAyahInSurah) return RepeatStep.expandToNextAyah;
+  return RepeatStep.finished;
+}
 
 class QuranLoopScreen extends StatefulWidget {
   const QuranLoopScreen({super.key});
@@ -38,6 +56,22 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
   bool _isEchoing = false;
   int _echoRemaining = 0;
 
+  static const Map<String, String> _reciters = {
+    'ar.alafasy': 'مشاري العفاسي',
+    'ar.shaatree': 'أبو بكر الشاطري',
+    'ar.husary': 'محمود الحصري',
+    'ar.minshawi': 'المنشاوي',
+    'ar.mahermuaiqly': 'ماهر المعيقلي',
+    'ar.abdulbasitmurattal': 'عبد الباسط عبد الصمد',
+    'ar.abdurrahmaansudais': 'عبد الرحمن السديس',
+    'ar.saoodshuraym': 'سعود الشريم',
+    'ar.ahmedajamy': 'أحمد العجمي',
+    'ar.hudhaify': 'علي الحذيفي',
+    'ar.muhammadayyoub': 'محمد أيوب',
+    'ar.muhammadjibreel': 'محمد جبريل',
+  };
+  String _reciterId = 'ar.alafasy';
+
   int _currentAyahIndex = 0;
   int _currentRepeat = 1;
   String? _errorMessage;
@@ -56,6 +90,13 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
     } else {
       _loadingAyahs = false;
     }
+
+    SharedPreferences.getInstance().then((prefs) {
+      final saved = prefs.getString('quran_loop_reciter');
+      if (saved != null && _reciters.containsKey(saved) && mounted) {
+        setState(() => _reciterId = saved);
+      }
+    });
 
     _playerStateSub = _audioPlayer.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed &&
@@ -126,14 +167,14 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
     if (!audioDir.existsSync()) {
       await audioDir.create(recursive: true);
     }
-    final file = File('${audioDir.path}/$ayahId.mp3');
+    final file = File('${audioDir.path}/${_reciterId}_$ayahId.mp3');
     if (file.existsSync() && file.lengthSync() > 0) {
       return file;
     }
 
     final url =
-        'https://cdn.islamic.network/quran/audio/128/ar.alafasy/$ayahId.mp3';
-    final tmpFile = File('${audioDir.path}/$ayahId.mp3.tmp');
+        'https://cdn.islamic.network/quran/audio/128/$_reciterId/$ayahId.mp3';
+    final tmpFile = File('${audioDir.path}/${_reciterId}_$ayahId.mp3.tmp');
     await _dio.download(url, tmpFile.path);
     if (tmpFile.existsSync() && tmpFile.lengthSync() > 0) {
       return tmpFile.rename(file.path);
@@ -293,35 +334,61 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
       _stopSession();
       return;
     }
-
-    if (_currentRepeat < _repeatPerAyah) {
-      setState(() {
-        _currentRepeat++;
-      });
-      _playCurrentAyah(token);
-    } else if (_currentAyahIndex < range.length - 1) {
-      setState(() {
-        _currentAyahIndex++;
-        _currentRepeat = 1;
-      });
-      _playCurrentAyah(token);
-    } else {
-      _stopSession();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('أحسنت! تم إتمام جلسة التكرار والحفظ بنجاح.'),
-          ),
-        );
-      }
+    final current = _currentAyah;
+    final hasNextInSurah = current != null &&
+        _surahAyahs.isNotEmpty &&
+        current.number < _surahAyahs.last.number;
+    switch (repeatNextStep(
+      currentRepeat: _currentRepeat,
+      repeatPerAyah: _repeatPerAyah,
+      currentIndex: _currentAyahIndex,
+      rangeLength: range.length,
+      hasNextAyahInSurah: hasNextInSurah,
+    )) {
+      case RepeatStep.repeatSame:
+        setState(() => _currentRepeat++);
+        _playCurrentAyah(token);
+      case RepeatStep.nextInRange:
+        setState(() {
+          _currentAyahIndex++;
+          _currentRepeat = 1;
+        });
+        _playCurrentAyah(token);
+      case RepeatStep.expandToNextAyah:
+        // تتابع تلقائي: بعد إتمام تكرار آخر آية في النطاق نكمل للآية
+        // التالية في السورة ونوسّع النطاق ليشملها.
+        setState(() {
+          _toAyah = current!.number + 1;
+          _currentAyahIndex = _selectedRangeAyahs.length - 1;
+          _currentRepeat = 1;
+        });
+        _playCurrentAyah(token);
+      case RepeatStep.finished:
+        _stopSession();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('أحسنت! تم إتمام جلسة التكرار والحفظ بنجاح.'),
+            ),
+          );
+        }
     }
   }
 
   void _jumpToAyah(int delta) {
     final range = _selectedRangeAyahs;
-    if (range.isEmpty) return;
-    final nextIndex = (_currentAyahIndex + delta).clamp(0, range.length - 1);
-    if (nextIndex == _currentAyahIndex) return;
+    if (range.isEmpty || _surahAyahs.isEmpty) return;
+    var nextIndex = _currentAyahIndex + delta;
+    // عند حدود النطاق نوسّعه لآية مجاورة في السورة بدل تعطيل الزر.
+    if (nextIndex >= range.length) {
+      if (_toAyah >= _surahAyahs.last.number) return;
+      setState(() => _toAyah++);
+      nextIndex = _selectedRangeAyahs.length - 1;
+    } else if (nextIndex < 0) {
+      if (_fromAyah <= _surahAyahs.first.number) return;
+      setState(() => _fromAyah--);
+      nextIndex = 0;
+    }
 
     _sessionToken++;
     final token = _sessionToken;
@@ -449,6 +516,38 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
                   _selectedSurah = surah;
                 });
                 _loadSurahAyahs(value);
+              },
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              key: ValueKey('reciter_$_reciterId'),
+              initialValue: _reciterId,
+              decoration: InputDecoration(
+                labelText: 'القارئ المفضل',
+                prefixIcon: const Icon(Icons.record_voice_over_rounded),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+              ),
+              items: _reciters.entries.map((e) {
+                return DropdownMenuItem<String>(
+                  value: e.key,
+                  child: Text(e.value),
+                );
+              }).toList(),
+              onChanged: (value) async {
+                if (value == null) return;
+                setState(() => _reciterId = value);
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setString('quran_loop_reciter', value);
+                if (_isSessionActive && !_isPaused && !_isEchoing) {
+                  _sessionToken++;
+                  _playCurrentAyah(_sessionToken);
+                }
               },
             ),
             const SizedBox(height: 12),
@@ -763,7 +862,7 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton.filledTonal(
-          onPressed: _currentAyahIndex > 0 ? () => _jumpToAyah(-1) : null,
+          onPressed: range.isNotEmpty ? () => _jumpToAyah(-1) : null,
           icon: const Icon(Icons.skip_next_rounded),
           tooltip: 'الآية السابقة',
         ),
@@ -796,9 +895,7 @@ class _QuranLoopScreenState extends State<QuranLoopScreen> {
         ),
         const SizedBox(width: 8),
         IconButton.filledTonal(
-          onPressed: _currentAyahIndex < range.length - 1
-              ? () => _jumpToAyah(1)
-              : null,
+          onPressed: range.isNotEmpty ? () => _jumpToAyah(1) : null,
           icon: const Icon(Icons.skip_previous_rounded),
           tooltip: 'الآية التالية',
         ),
