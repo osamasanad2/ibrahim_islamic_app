@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/storage/local_storage.dart';
+import 'scholar_quiz_bank.dart';
 
 /// فئة مسابقة إسلامية
 class _QuizCategory {
@@ -169,7 +170,61 @@ class _QuizProgress {
   }
 }
 
-enum _QuizStep { categories, levels, playing }
+/// خطأ محفوظ في مسودة الأخطاء لمراجعته وإعادة الاختبار عليه
+class _QuizMistake {
+  final String question;
+  final List<String> options;
+  final int correctIndex;
+  final String wrongAnswer;
+  final String correctAnswer;
+  final String explanation;
+  final String category;
+
+  const _QuizMistake({
+    required this.question,
+    required this.options,
+    required this.correctIndex,
+    required this.wrongAnswer,
+    required this.correctAnswer,
+    required this.explanation,
+    required this.category,
+  });
+
+  factory _QuizMistake.fromJson(Map<String, dynamic> json) {
+    final rawOptions = (json['options'] as List<dynamic>? ?? const [])
+        .map((e) => e.toString())
+        .toList();
+    return _QuizMistake(
+      question: (json['question'] ?? '').toString(),
+      options: rawOptions,
+      correctIndex: (json['correctIndex'] as num?)?.toInt() ?? 0,
+      wrongAnswer: (json['wrongAnswer'] ?? '').toString(),
+      correctAnswer: (json['correctAnswer'] ?? '').toString(),
+      explanation: (json['explanation'] ?? '').toString(),
+      category: (json['category'] ?? '').toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'question': question,
+        'options': options,
+        'correctIndex': correctIndex,
+        'wrongAnswer': wrongAnswer,
+        'correctAnswer': correctAnswer,
+        'explanation': explanation,
+        'category': category,
+      };
+
+  _QuizQuestion toQuizQuestion() => _QuizQuestion(
+        categoryId: category,
+        question: question,
+        options: options,
+        correctIndex: correctIndex,
+        explanation: explanation,
+      );
+}
+
+enum _QuizStep { categories, levels, playing, mistakes }
 
 /// شاشة المسابقات الإسلامية التفاعلية (1,050+ سؤال بنظام المستويات والأقسام)
 class IslamicQuizScreen extends StatefulWidget {
@@ -181,6 +236,7 @@ class IslamicQuizScreen extends StatefulWidget {
 
 class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
   static const String _storageKey = 'islamic_quiz_levels_v2';
+  static const String _mistakesStorageKey = 'quiz_mistakes_notebook';
   static const int _questionsPerLevel = 10;
 
   /// ذاكرة مؤقتة لبنك الأسئلة بعد فك الضغط
@@ -192,13 +248,14 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
   String? _loadError;
   List<_QuizQuestion> _bank = const [];
   final Map<String, List<_QuizQuestion>> _byCategory = {};
+  List<_QuizMistake> _mistakes = const [];
 
   _QuizProgress _progress = const _QuizProgress();
 
-  // حالة التنقل بين الخطوات الثلاث
+  // حالة التنقل بين الخطوات
   _QuizStep _step = _QuizStep.categories;
   _QuizCategory? _selectedCategory;
-  int _activeLevelNumber = 1; // 1-indexed (0 = تحدي شامل)
+  int _activeLevelNumber = 1; // 1-indexed (0 = تحدي شامل، -1 = اختبار الأخطاء)
 
   // حالة جلسة اللعب الحالية
   List<_QuizQuestion> _sessionQuestions = const [];
@@ -210,6 +267,13 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
   bool _showResult = false;
 
   static const List<_QuizCategory> _categories = [
+    _QuizCategory(
+      id: 'scholars_hard',
+      title: 'تحدي العلماء (صعب)',
+      subtitle: 'أسئلة علمية دقيقة في علوم القرآن والحديث والفقه والسيرة والتاريخ',
+      icon: Icons.psychology_alt_rounded,
+      accent: Color(0xFFB91C1C),
+    ),
     _QuizCategory(
       id: 'quran',
       title: 'القرآن الكريم',
@@ -244,6 +308,7 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
   void initState() {
     super.initState();
     _loadProgress();
+    _loadMistakes();
     _loadQuestionBank();
   }
 
@@ -265,6 +330,67 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
     await _storage.saveString(_storageKey, jsonEncode(next.toJson()));
   }
 
+  void _loadMistakes() {
+    final raw = _storage.getString(_mistakesStorageKey);
+    if (raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _mistakes = decoded
+            .whereType<Map<String, dynamic>>()
+            .map(_QuizMistake.fromJson)
+            .where((m) => m.question.isNotEmpty)
+            .toList();
+      }
+    } catch (_) {
+      // تجاهل البيانات غير الصالحة
+    }
+  }
+
+  Future<void> _saveMistakes(List<_QuizMistake> next) async {
+    setState(() => _mistakes = next);
+    await _storage.saveString(
+      _mistakesStorageKey,
+      jsonEncode(next.map((m) => m.toJson()).toList()),
+    );
+  }
+
+  String _categoryTitleFor(String categoryId) {
+    for (final cat in _categories) {
+      if (cat.id == categoryId) return cat.title;
+    }
+    return _selectedCategory?.title ?? 'عام';
+  }
+
+  Future<void> _recordMistake(_QuizQuestion question, int wrongIndex) async {
+    if (wrongIndex < 0 || wrongIndex >= question.options.length) return;
+    if (question.correctIndex < 0 ||
+        question.correctIndex >= question.options.length) {
+      return;
+    }
+    final normalizedQ = question.question.trim();
+    final mistake = _QuizMistake(
+      question: normalizedQ,
+      options: List<String>.from(question.options),
+      correctIndex: question.correctIndex,
+      wrongAnswer: question.options[wrongIndex],
+      correctAnswer: question.options[question.correctIndex],
+      explanation: question.explanation,
+      category: _categoryTitleFor(question.categoryId),
+    );
+    final updated = List<_QuizMistake>.from(_mistakes)
+      ..removeWhere((m) => m.question.trim() == normalizedQ)
+      ..insert(0, mistake);
+    await _saveMistakes(updated);
+  }
+
+  Future<void> _removeMistake(String questionText) async {
+    final normalized = questionText.trim();
+    final updated = List<_QuizMistake>.from(_mistakes)
+      ..removeWhere((m) => m.question.trim() == normalized);
+    await _saveMistakes(updated);
+  }
+
   Future<void> _loadQuestionBank() async {
     try {
       List<_QuizQuestion> loaded;
@@ -279,11 +405,23 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
         );
         final jsonStr = utf8.decode(gzip.decode(compressed));
         final decoded = jsonDecode(jsonStr) as List<dynamic>;
-        loaded = decoded
+        final assetQuestions = decoded
             .whereType<Map<String, dynamic>>()
             .map(_QuizQuestion.fromJson)
             .where((q) => q.options.length == 4 && q.question.isNotEmpty)
             .toList();
+        final scholarQuestions = scholarHardQuizBank
+            .map(
+              (s) => _QuizQuestion(
+                categoryId: 'scholars_hard',
+                question: s.question,
+                options: s.options,
+                correctIndex: s.correctIndex,
+                explanation: '${s.topic}: ${s.explanation}',
+              ),
+            )
+            .toList();
+        loaded = [...scholarQuestions, ...assetQuestions];
         _cachedBank = loaded;
       }
 
@@ -372,6 +510,40 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
     });
   }
 
+  void _openMistakesNotebook() {
+    setState(() {
+      _step = _QuizStep.mistakes;
+      _showResult = false;
+    });
+  }
+
+  void _startMistakesQuiz() {
+    final quizQuestions = _mistakes
+        .where((m) => m.options.length == 4)
+        .map((m) => m.toQuizQuestion())
+        .toList();
+    if (quizQuestions.isEmpty) return;
+    quizQuestions.shuffle(math.Random());
+    setState(() {
+      _selectedCategory = const _QuizCategory(
+        id: 'mistakes_review',
+        title: 'اختبار مسودة الأخطاء',
+        subtitle: 'أعد اختبار الأسئلة التي أخطأت فيها سابقاً',
+        icon: Icons.edit_note_rounded,
+        accent: Color(0xFFDC2626),
+      );
+      _activeLevelNumber = -1;
+      _sessionQuestions = quizQuestions;
+      _currentIndex = 0;
+      _selectedOption = null;
+      _correctCount = 0;
+      _earnedPoints = 0;
+      _earnedStars = 0;
+      _showResult = false;
+      _step = _QuizStep.playing;
+    });
+  }
+
   void _selectOption(int index) {
     if (_selectedOption != null) return;
     final question = _sessionQuestions[_currentIndex];
@@ -383,6 +555,9 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
         _earnedPoints += 20;
       }
     });
+    if (!isCorrect) {
+      _recordMistake(question, index);
+    }
   }
 
   int _starsFromPercentage(int percentage) {
@@ -446,7 +621,13 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
 
   void _handleBack() {
     if (_step == _QuizStep.playing) {
-      if (_activeLevelNumber == 0) {
+      if (_activeLevelNumber == -1) {
+        setState(() {
+          _step = _QuizStep.mistakes;
+          _selectedCategory = null;
+          _showResult = false;
+        });
+      } else if (_activeLevelNumber == 0) {
         setState(() {
           _step = _QuizStep.categories;
           _selectedCategory = null;
@@ -458,7 +639,7 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
           _showResult = false;
         });
       }
-    } else if (_step == _QuizStep.levels) {
+    } else if (_step == _QuizStep.levels || _step == _QuizStep.mistakes) {
       setState(() {
         _step = _QuizStep.categories;
         _selectedCategory = null;
@@ -472,7 +653,12 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
         return 'مسابقات إسلامية';
       case _QuizStep.levels:
         return _selectedCategory?.title ?? 'المستويات';
+      case _QuizStep.mistakes:
+        return 'مسودة الأخطاء (${_mistakes.length})';
       case _QuizStep.playing:
+        if (_activeLevelNumber == -1) {
+          return 'اختبار مسودة الأخطاء';
+        }
         if (_activeLevelNumber == 0) {
           return 'تحدي شامل';
         }
@@ -548,6 +734,8 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
         return _buildCategoriesStep(theme, colorScheme);
       case _QuizStep.levels:
         return _buildLevelsStep(theme, colorScheme);
+      case _QuizStep.mistakes:
+        return _buildMistakesStep(theme, colorScheme);
       case _QuizStep.playing:
         return _showResult
             ? _buildResultView(theme, colorScheme)
@@ -723,6 +911,41 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 10),
+
+        // زر مسودة الأخطاء
+        OutlinedButton.icon(
+          onPressed: _openMistakesNotebook,
+          icon: Icon(
+            Icons.edit_note_rounded,
+            color: _mistakes.isNotEmpty
+                ? colorScheme.error
+                : colorScheme.primary,
+          ),
+          label: Text(
+            'مسودة الأخطاء (${_mistakes.length})',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: _mistakes.isNotEmpty
+                  ? colorScheme.error
+                  : colorScheme.onSurface,
+            ),
+          ),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+            side: BorderSide(
+              color: _mistakes.isNotEmpty
+                  ? colorScheme.error.withValues(alpha: 0.6)
+                  : colorScheme.outlineVariant,
+            ),
+            backgroundColor: _mistakes.isNotEmpty
+                ? colorScheme.error.withValues(alpha: 0.08)
+                : colorScheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
         const SizedBox(height: 20),
 
         Text(
@@ -733,7 +956,7 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
         ),
         const SizedBox(height: 12),
 
-        // بطاقات الأقسام الأربعة
+        // بطاقات الأقسام
         ..._categories.map((cat) {
           final qCount = _byCategory[cat.id]?.length ?? 0;
           final totalLevels = _levelCountFor(cat.id);
@@ -850,6 +1073,266 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
             ),
           );
         }),
+      ],
+    );
+  }
+
+  // ── مسودة الأخطاء ────────────────────────────────────────────
+  Widget _buildMistakesStep(ThemeData theme, ColorScheme colorScheme) {
+    if (_mistakes.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF16A34A).withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.verified_rounded,
+                  size: 52,
+                  color: Color(0xFF16A34A),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'مسودة الأخطاء فارغة!',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'أي سؤال تخطئ فيه أثناء المسابقات سيُحفظ هنا تلقائياً لمراجعته وإعادة الاختبار عليه حتى تتقنه.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    const correctGreen = Color(0xFF16A34A);
+
+    return Column(
+      children: [
+        // شريط علوي لإعادة اختبار الأخطاء
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: colorScheme.error.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.edit_note_rounded,
+                    color: colorScheme.error,
+                    size: 26,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'لديك ${_mistakes.length} سؤال للمراجعة والإتقان',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _startMistakesQuiz,
+                icon: const Icon(Icons.replay_circle_filled_rounded),
+                label: const Text('أعد اختبار أخطائي'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // قائمة الأخطاء المحفوظة
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+            itemCount: _mistakes.length,
+            itemBuilder: (context, index) {
+              final mistake = _mistakes[index];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // القسم + زر الإتقان والحذف
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer
+                                .withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            mistake.category,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        TextButton.icon(
+                          onPressed: () => _removeMistake(mistake.question),
+                          icon: const Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 18,
+                          ),
+                          label: const Text('تم الإتقان / حذف'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: correctGreen,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // نص السؤال
+                    Text(
+                      mistake.question,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // إجابة المستخدم الخاطئة بالأحمر
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colorScheme.error.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: colorScheme.error.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.cancel_rounded,
+                            color: colorScheme.error,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'إجابتك: ${mistake.wrongAnswer}',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.error,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // الإجابة الصحيحة + الشرح بالأخضر
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: correctGreen.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: correctGreen.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                color: correctGreen,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'الصحيح: ${mistake.correctAnswer}',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: correctGreen,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (mistake.explanation.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              mistake.explanation,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurface
+                                    .withValues(alpha: 0.85),
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }
@@ -1321,7 +1804,9 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
               width: double.infinity,
               child: FilledButton.tonalIcon(
                 onPressed: () {
-                  if (_activeLevelNumber == 0) {
+                  if (_activeLevelNumber == -1) {
+                    _startMistakesQuiz();
+                  } else if (_activeLevelNumber == 0) {
                     _startMixedChallenge();
                   } else if (cat != null) {
                     _startLevel(cat, _activeLevelNumber);
@@ -1345,9 +1830,11 @@ class _IslamicQuizScreenState extends State<IslamicQuizScreen> {
                 onPressed: _handleBack,
                 icon: const Icon(Icons.grid_view_rounded),
                 label: Text(
-                  _activeLevelNumber == 0
-                      ? 'العودة للأقسام'
-                      : 'العودة لقائمة المستويات',
+                  _activeLevelNumber == -1
+                      ? 'العودة لمسودة الأخطاء'
+                      : _activeLevelNumber == 0
+                          ? 'العودة للأقسام'
+                          : 'العودة لقائمة المستويات',
                 ),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),

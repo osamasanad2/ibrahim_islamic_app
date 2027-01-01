@@ -142,10 +142,13 @@ class MutashabihatScreen extends StatefulWidget {
 
 class _MutashabihatScreenState extends State<MutashabihatScreen> {
   final _searchCtrl = TextEditingController();
+  final _surahStripCtrl = ScrollController();
   String _query = '';
   int _selectedSurah = 2; // البقرة by default
   _QuranMutashabihatIndex? _index;
   bool _loadingIndex = true;
+
+  static const double _surahChipApproxWidth = 112.0;
 
   static const List<_MutashabihGroup> _curatedGroups = [
     _MutashabihGroup(
@@ -258,11 +261,40 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
       _index = idx;
       _loadingIndex = false;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToSelectedSurah(_selectedSurah, animate: false);
+    });
+  }
+
+  void _selectSurah(int surahNumber) {
+    if (surahNumber < 1 || surahNumber > 114) return;
+    setState(() => _selectedSurah = surahNumber);
+    _scrollToSelectedSurah(surahNumber);
+  }
+
+  void _scrollToSelectedSurah(int surahNumber, {bool animate = true}) {
+    if (!_surahStripCtrl.hasClients) return;
+    final viewport = _surahStripCtrl.position.viewportDimension;
+    final maxScroll = _surahStripCtrl.position.maxScrollExtent;
+    final target = ((surahNumber - 1) * _surahChipApproxWidth -
+            (viewport / 2) +
+            (_surahChipApproxWidth / 2))
+        .clamp(0.0, maxScroll);
+    if (animate) {
+      _surahStripCtrl.animateTo(
+        target,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      _surahStripCtrl.jumpTo(target);
+    }
   }
 
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _surahStripCtrl.dispose();
     super.dispose();
   }
 
@@ -359,7 +391,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                             ),
                           ),
                           onTap: () {
-                            setState(() => _selectedSurah = s.number);
+                            _selectSurah(s.number);
                             Navigator.pop(ctx);
                           },
                         );
@@ -418,6 +450,136 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
     );
   }
 
+  BoxDecoration _glassCardDecoration(ThemeData theme, ColorScheme cs) {
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [
+          Color.alphaBlend(cs.primary.withValues(alpha: 0.14), theme.cardColor),
+          theme.cardColor,
+        ],
+      ),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(
+        color: cs.primary.withValues(alpha: 0.45),
+        width: 1.1,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: cs.primary.withValues(alpha: 0.14),
+          blurRadius: 14,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSurahScrollStrip(ThemeData theme, ColorScheme cs) {
+    final surahs = Quran.surahs;
+    return SizedBox(
+      height: 46,
+      child: ListView.builder(
+        controller: _surahStripCtrl,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.lg),
+        itemCount: surahs.length,
+        itemBuilder: (context, index) {
+          final s = surahs[index];
+          final selected = s.number == _selectedSurah;
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _selectSurah(s.number),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  gradient: selected
+                      ? LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: [
+                            cs.primary,
+                            Color.alphaBlend(
+                              cs.primary.withValues(alpha: 0.78),
+                              theme.cardColor,
+                            ),
+                          ],
+                        )
+                      : LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: [
+                            Color.alphaBlend(
+                              cs.primary.withValues(alpha: 0.08),
+                              theme.cardColor,
+                            ),
+                            theme.cardColor,
+                          ],
+                        ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selected
+                        ? cs.primary
+                        : cs.primary.withValues(alpha: 0.30),
+                    width: selected ? 1.3 : 1.0,
+                  ),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: cs.primary.withValues(alpha: 0.30),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? cs.onPrimary.withValues(alpha: 0.22)
+                            : cs.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${s.number}',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: selected ? cs.onPrimary : cs.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      s.nameArabic,
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: selected ? cs.onPrimary : cs.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildAllSurahsTab(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
@@ -456,67 +618,133 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
 
     return Column(
       children: [
+        const SizedBox(height: AppDimensions.sm),
+        // Fast Horizontal Surah Scroll Strip (1..114)
+        _buildSurahScrollStrip(theme, cs),
+        // Active Surah summary + glowing count pill + quick "فهرس 114" button
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppDimensions.lg,
-            AppDimensions.md,
+            AppDimensions.sm,
             AppDimensions.lg,
             AppDimensions.sm,
           ),
           child: Row(
             children: [
-              IconButton(
-                tooltip: 'السورة السابقة',
-                onPressed: _selectedSurah > 1
-                    ? () => setState(() => _selectedSurah--)
-                    : null,
-                icon: Icon(Icons.chevron_right_rounded, color: cs.primary),
-              ),
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: _showSurahPicker,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: cs.primary.withValues(alpha: 0.45),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'سورة ${surah.nameArabic}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: onSurface,
+                        ),
                       ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'سورة ${surah.nameArabic} (${matches.length} متشابه)',
-                          style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: cs.primary,
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color.alphaBlend(
+                              cs.primary.withValues(alpha: 0.22),
+                              theme.cardColor,
+                            ),
+                            Color.alphaBlend(
+                              cs.primary.withValues(alpha: 0.10),
+                              theme.cardColor,
+                            ),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: cs.primary.withValues(alpha: 0.50),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: cs.primary.withValues(alpha: 0.20),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
+                        ],
+                      ),
+                      child: Text(
+                        '${matches.length} متشابه',
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
                           color: cs.primary,
-                          size: 20,
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-              IconButton(
-                tooltip: 'السورة التالية',
-                onPressed: _selectedSurah < 114
-                    ? () => setState(() => _selectedSurah++)
-                    : null,
-                icon: Icon(Icons.chevron_left_rounded, color: cs.primary),
+              const SizedBox(width: 8),
+              InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: _showSurahPicker,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Color.alphaBlend(
+                          cs.primary.withValues(alpha: 0.16),
+                          theme.cardColor,
+                        ),
+                        theme.cardColor,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: cs.primary.withValues(alpha: 0.45),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: cs.primary.withValues(alpha: 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 16,
+                        color: cs.primary,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        'فهرس 114',
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: cs.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -534,11 +762,38 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
             decoration: InputDecoration(
               hintText: 'ابحث داخل متشابهات السورة...',
               prefixIcon: Icon(Icons.search_rounded, color: cs.primary),
+              suffixIcon: _query.isNotEmpty
+                  ? IconButton(
+                      tooltip: 'مسح البحث',
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: onSurface.withValues(alpha: 0.6),
+                      ),
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        setState(() => _query = '');
+                      },
+                    )
+                  : null,
               filled: true,
-              fillColor: theme.cardColor,
+              fillColor: Color.alphaBlend(
+                cs.primary.withValues(alpha: 0.06),
+                theme.cardColor,
+              ),
               isDense: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: cs.primary.withValues(alpha: 0.30),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: cs.primary,
+                  width: 1.3,
+                ),
               ),
             ),
           ),
@@ -549,7 +804,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'لا توجد آيات متشابهة لفظياً في سورة ${surah.nameArabic}. اختر سورة أخرى من الفهرس بالأعلى.',
+                      'لا توجد آيات متشابهة لفظياً في سورة ${surah.nameArabic}. اختر سورة أخرى من الشريط بالأعلى.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: 'Amiri',
@@ -570,15 +825,9 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                   itemBuilder: (context, index) {
                     final item = matches[index];
                     return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: cs.primary.withValues(alpha: 0.35),
-                        ),
-                      ),
+                      margin: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.all(15),
+                      decoration: _glassCardDecoration(theme, cs),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -586,15 +835,23 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 3,
+                                  horizontal: 11,
+                                  vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: cs.primary.withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(10),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      cs.primary.withValues(alpha: 0.22),
+                                      cs.primary.withValues(alpha: 0.10),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: cs.primary.withValues(alpha: 0.40),
+                                  ),
                                 ),
                                 child: Text(
-                                  '${surah.nameArabic}: ${item.source.number}',
+                                  '${surah.nameArabic} • آية ${item.source.number}',
                                   style: TextStyle(
                                     fontFamily: 'Amiri',
                                     fontSize: 13,
@@ -606,10 +863,11 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                               const Spacer(),
                               IconButton(
                                 tooltip: 'نسخ',
+                                visualDensity: VisualDensity.compact,
                                 icon: Icon(
                                   Icons.copy_rounded,
                                   size: 18,
-                                  color: onSurface.withValues(alpha: 0.6),
+                                  color: cs.primary.withValues(alpha: 0.8),
                                 ),
                                 onPressed: () {
                                   final buf = StringBuffer()
@@ -632,60 +890,79 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 8),
                           Text(
                             item.source.text,
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
                               fontFamily: 'UthmanicHafs',
-                              fontSize: 19,
-                              height: 1.85,
+                              fontSize: 19.5,
+                              height: 1.9,
                               color: onSurface,
                             ),
                           ),
-                          const Divider(height: 16),
+                          Divider(
+                            height: 20,
+                            color: cs.primary.withValues(alpha: 0.22),
+                          ),
                           Text(
                             'المواضع المتشابهة في القرآن (${item.matches.length}):',
                             style: TextStyle(
                               fontFamily: 'Amiri',
-                              fontSize: 13,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.bold,
                               color: cs.primary,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           for (final m in item.matches)
                             Container(
-                              margin: const EdgeInsets.only(bottom: 6),
-                              padding: const EdgeInsets.all(10),
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(11),
                               decoration: BoxDecoration(
-                                color: cs.surface.withValues(alpha: 0.55),
-                                borderRadius: BorderRadius.circular(12),
+                                color: Color.alphaBlend(
+                                  cs.primary.withValues(alpha: 0.05),
+                                  theme.cardColor,
+                                ),
+                                borderRadius: BorderRadius.circular(13),
                                 border: Border.all(
-                                  color: cs.outlineVariant
-                                      .withValues(alpha: 0.35),
+                                  color: cs.primary.withValues(alpha: 0.24),
                                 ),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(
-                                    'سورة ${Quran.surah(m.surah).nameArabic} • آية ${m.number}',
-                                    style: TextStyle(
-                                      fontFamily: 'Amiri',
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: cs.primary,
+                                  Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            cs.primary.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        'سورة ${Quran.surah(m.surah).nameArabic} • آية ${m.number}',
+                                        style: TextStyle(
+                                          fontFamily: 'Amiri',
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: cs.primary,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 3),
+                                  const SizedBox(height: 5),
                                   Text(
                                     m.text,
                                     textDirection: TextDirection.rtl,
                                     style: TextStyle(
                                       fontFamily: 'UthmanicHafs',
                                       fontSize: 17.5,
-                                      height: 1.8,
+                                      height: 1.85,
                                       color: onSurface.withValues(alpha: 0.92),
                                     ),
                                   ),
@@ -713,47 +990,92 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
       itemBuilder: (context, index) {
         final group = _curatedGroups[index];
         return Container(
-          margin: const EdgeInsets.only(bottom: 14),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: cs.primary.withValues(alpha: 0.35)),
-          ),
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(15),
+          decoration: _glassCardDecoration(theme, cs),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                group.title,
-                style: TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: cs.primary,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      group.title,
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.bold,
+                        color: cs.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: cs.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: cs.primary.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Text(
+                      group.category,
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                        color: cs.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               for (final v in group.verses)
                 Container(
                   margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    color: cs.surface.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(12),
+                    color: Color.alphaBlend(
+                      cs.primary.withValues(alpha: 0.05),
+                      theme.cardColor,
+                    ),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: cs.primary.withValues(alpha: 0.24),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        v.surahRef,
-                        style: TextStyle(
-                          fontFamily: 'Amiri',
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: cs.primary,
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.primary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            v.surahRef,
+                            style: TextStyle(
+                              fontFamily: 'Amiri',
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: cs.primary,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Text(
                         v.text,
                         textDirection: TextDirection.rtl,
@@ -768,17 +1090,27 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                   ),
                 ),
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [
+                      cs.primary.withValues(alpha: 0.16),
+                      cs.primary.withValues(alpha: 0.08),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: cs.primary.withValues(alpha: 0.35),
+                  ),
                 ),
                 child: Text(
                   'ضابط الحفظ: ${group.memorizationTip}',
                   style: TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 14,
-                    height: 1.5,
+                    height: 1.55,
                     color: onSurface,
                   ),
                 ),
