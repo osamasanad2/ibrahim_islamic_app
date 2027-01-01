@@ -63,6 +63,7 @@ import '../../features/seasonal_worship/seasonal_worship_screen.dart';
 import '../../features/inheritance/presentation/inheritance_calculator_screen.dart';
 import '../../features/quran_glossary/presentation/quran_glossary_screen.dart';
 import '../../features/prayer_tracker/presentation/prayer_tracker_screen.dart';
+import '../../features/mutashabihat/presentation/mutashabihat_screen.dart';
 import '../../features/quran_journal/quran_journal_screen.dart';
 import '../../features/islamic_quiz/islamic_quiz_screen.dart';
 import '../../features/weekly_report/weekly_report_screen.dart';
@@ -216,6 +217,7 @@ GoRouter appRouter(AppRouterRef ref) {
       GoRoute(path: '/inheritance-calculator', builder: (context, state) => const InheritanceCalculatorScreen()),
       GoRoute(path: '/quran-glossary', builder: (context, state) => const QuranGlossaryScreen()),
       GoRoute(path: '/prayer-tracker', builder: (context, state) => const PrayerTrackerScreen()),
+      GoRoute(path: '/mutashabihat', builder: (context, state) => const MutashabihatScreen()),
     ],
   );
 }

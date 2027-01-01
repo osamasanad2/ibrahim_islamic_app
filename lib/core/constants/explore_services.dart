@@ -445,6 +445,15 @@ const List<ExploreServiceItem> kAllExploreServices = [
     category: 'العبادات',
     route: '/prayer-tracker',
   ),
+  ExploreServiceItem(
+    id: 'mutashabihat',
+    icon: Icons.compare_arrows_rounded,
+    color: Color(0xFF8B5CF6),
+    name: 'متشابهات القرآن',
+    detail: 'الآيات المتشابهة وضوابط الحفظ',
+    category: 'القرآن',
+    route: '/mutashabihat',
+  ),
 ];
 
 const List<String> kDefaultHomeServiceIds = [
