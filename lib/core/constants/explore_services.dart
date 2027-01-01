@@ -523,6 +523,15 @@ extension ExploreServiceL10n on ExploreServiceItem {
       'inheritance-calculator': (l10n.serviceInheritanceCalculatorName, l10n.serviceInheritanceCalculatorDetail),
       'quran-glossary': (l10n.serviceQuranGlossaryName, l10n.serviceQuranGlossaryDetail),
       'prayer-tracker': (l10n.servicePrayerTrackerName, l10n.servicePrayerTrackerDetail),
+      'mutashabihat': switch (l10n.localeName) {
+        'en' => ('Quran Mutashabihat', 'Similar verses & memorization tips'),
+        'fr' => ('Versets similaires', 'Versets semblables et astuces de mémorisation'),
+        'de' => ('Ähnliche Koranverse', 'Mutaschabihat & Merkhilfen'),
+        'es' => ('Versículos similares', 'Mutashabihat y consejos de memorización'),
+        'ru' => ('Похожие аяты Корана', 'Муташабихат и советы по заучиванию'),
+        'tr' => ('Müteşabih Ayetler', 'Benzer ayetler ve ezber ipuçları'),
+        _ => ('متشابهات القرآن', 'الآيات المتشابهة وضوابط الحفظ'),
+      },
     };
     return map[id] ?? (name, detail);
   }
